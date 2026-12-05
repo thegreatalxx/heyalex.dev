@@ -14,7 +14,10 @@ one cloudflare worker serves everything:
   - github: repos i pushed to in the last 30 days and my recent commit subject lines. when it rains, the rain is those words; the labelled fish in the lake dive are those repos
 - `/resume` résumé mode: one fast, printable page for people hiring, built from the `resume-data` block and the project list in `src/index.html`
 - `/fast` things people in toronto and the rest of canada did fast, fastest first, from `src/fast.json` (see below)
-- `/llms.txt` the site as markdown for language models (llmstxt.org), built from the same data blocks as `/resume`. school is left out on purpose
+- `/llms.txt` the site as markdown for language models (llmstxt.org), built from the same data blocks as `/resume`, with a "when to use this site" section for agents. school is left out on purpose
+- markdown for agents: `/`, `/resume`, `/work/*`, the standalone pages, `/about`, `/contact`, `/privacy`, `/mcp` and the 404 page answer `Accept: text/markdown` with markdown (and `Vary: Accept`); browsers still get html
+- `/about`, `/contact`, `/privacy` plain pages in résumé style, from the `TRUST` block in `src/worker.js` (update the privacy page if the site starts collecting anything new)
+- `/mcp` a read-only mcp server (streamable http, json responses, no sessions) with `get_profile`, `list_projects`, `get_project`, `get_resume`; a browser GET shows its docs. discovery: `/.well-known/ai-catalog.json` → `/mcp/server-card` (also at `/.well-known/mcp/server-card.json`)
 - `/api/pets` the cats' shared pet counter (kv key `pets`, batched so kv sees a write every few minutes at most)
 - `/api/photos`, `/photo/<id>.jpg` the photo contact sheet (see below)
 - `/api/push` last push; `/api/game` the old games endpoint, kept for cached pages
