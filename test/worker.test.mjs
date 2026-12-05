@@ -135,7 +135,7 @@ test("project and standalone pages render their detail view on the server", asyn
   assert.ok(body.includes('<section id="work" hidden>'), "the rest of main is hidden");
   const pg = PAGES[0];
   const page = await (await call(`/${pg.id}`)).text();
-  assert.ok(page.includes('<section id="detail">') && page.includes('href="/#more">← Home</a>'));
+  assert.ok(page.includes('<section id="detail">') && page.includes('href="/#side">← Home</a>'));
 });
 
 test("unknown paths are a real 404 instead of a permanent redirect", async () => {
