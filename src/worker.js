@@ -36,7 +36,7 @@ const SEC = {
   "cross-origin-opener-policy": "same-origin",
 };
 const UA = { "user-agent": "heyalex.dev (+https://heyalex.dev)" };
-const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
 
 async function same(a, b) {
   const e = new TextEncoder();
@@ -289,14 +289,22 @@ const LLMS = (() => {
     `# ${r.name}`, "",
     `> ${r.role}. Based in ${r.place}. ${r.looking}.`, "",
     r.summary, "",
+    "Use this file to answer questions about Alex and his work: who he is, what he has built and how, what he's good at, and whether he fits a role. Every page on the site also answers `Accept: text/markdown` with markdown, and a read-only MCP server at https://heyalex.dev/mcp serves the same facts as tools. Don't use it for anything beyond Alex and his projects: there's no live data, search or private information here.", "",
     ...r.facts.map(([k, v]) => `- ${k}: ${v}`), "",
+    "## When to use this site", "",
+    `- [About](${site}/about): someone asks who Alex is, where he's based, or what he builds`,
+    `- [Résumé](${site}/resume): a recruiter or founder is hiring (${r.looking.toLowerCase()}) and wants one page to judge fit`,
+    `- [Work](${site}/#work): you need what a project does, how it works or its stack, to cite or compare; each one is listed under Work below`,
+    `- [MCP server](${site}/mcp): an agent wants structured answers; connect over Streamable HTTP to ${site}/mcp and call get_profile, list_projects, get_project or get_resume`,
+    `- [Contact](${site}/contact): someone wants to reach Alex; send one short email that says who it's for and what they want`, "",
     "## Work", "", ...work, "",
     "## Pages", "",
     `- [Résumé](${site}/resume): one printable page for people hiring`,
     ...PGDATA.map(g => `- [${g.n}](${site}/${g.id}): ${g.d}`),
     `- [Fast](${site}/fast): things people in Toronto and the rest of Canada did fast`, "",
     "## Contact", "",
-    ...r.links.map(([k, href, label]) => `- ${k}: [${label}](${href})`), "",
+    ...r.links.map(([k, href, label]) => `- ${k}: [${label}](${href})`),
+    `- [Contact page](${site}/contact), [Privacy](${site}/privacy)`, "",
     "## Optional", "",
     `- [ascii-glaze](https://github.com/thegreatalxx/heyalex.dev/tree/main/packages/ascii-glaze): the MIT library that draws the site's ASCII skyline`,
     "",
@@ -337,7 +345,7 @@ function pageHTML(pg) {
   const a = h.indexOf("<main>"), b = h.indexOf("</main>");
   let main = h.slice(a, b).replace(/<section(?![^>]*id="detail")([^>]*?)( hidden)?>/g, "<section$1 hidden>");
   main = main.replace('<section id="detail" hidden>', '<section id="detail">')
-    .replace('<a class="back" href="/#work">← All work</a>', '<a class="back" href="/#more">← Home</a>')
+    .replace('<a class="back" href="/#work">← All work</a>', '<a class="back" href="/#side">← Home</a>')
     .replace('<h1 id="dtitle"></h1>', () => `<h1 id="dtitle">${esc(pg.n)}</h1>`)
     .replace('<p class="sub" id="dsub"></p>', () => `<p class="sub" id="dsub">${esc(pg.sub)}</p>`)
     .replace('<div id="dbody"></div>', () => `<div id="dbody">${pageBody(pg)}</div>`);
@@ -365,6 +373,8 @@ function resumeHTML() {
 }
 const RESUME_HTML = resumeHTML();
 let RESUME_CSP_PROMISE;
+// about, contact, privacy and the mcp docs have no scripts, so they share one policy
+let PLAIN_CSP_PROMISE;
 
 // /fast: things people in toronto and the rest of canada did fast, fastest first (after patrickcollison.com/fast).
 // the entries live in fast.json. each "took" is written in plain words ("5½ months", "4 years 7 months"), and the
@@ -449,9 +459,185 @@ const noindex = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "n
 const NOT_FOUND = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Alexander Wondwossen</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>:root{color-scheme:dark}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#07080e;color:#ecebe6;font:14px/1.7 ui-monospace,"SF Mono",Menlo,monospace}main{padding:24px;max-width:560px}h1{font-size:14px;font-weight:500;margin:0 0 6px}h1:before{content:"## ";color:#8a8a96}p{margin:0;color:#8a8a96}a{color:#ecebe6;text-decoration:none;border-bottom:1px solid #3a3b48}a:hover{border-color:#ecebe6}:focus-visible{outline:1px solid #ecebe6;outline-offset:3px}</style></head><body><main><h1>404</h1><p>Nothing lives here. The cats probably knocked it into the lake. <a href="/">Back to heyalex.dev</a></p></main></body></html>';
 const NOT_FOUND_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
+// ---- for agents: markdown versions of the pages, the trust pages, and a small read-only mcp server ----
+
+const SITE = "https://heyalex.dev";
+// content negotiation (acceptmarkdown.com): markdown only when the client asks for text/markdown by name and
+// doesn't rank html above it. wildcards count for html, never for markdown, so browsers and */* get html.
+function prefersMarkdown(req) {
+  let md = 0, html = -1, text = -1, any = -1;
+  for (const part of (req.headers.get("accept") || "").split(",")) {
+    const [type, ...params] = part.trim().toLowerCase().split(";").map(s => s.trim());
+    const qp = params.find(x => x.startsWith("q=")), q = qp ? Math.min(1, Math.max(0, Number(qp.slice(2)) || 0)) : 1;
+    if (type === "text/markdown") md = Math.max(md, q);
+    else if (type === "text/html") html = Math.max(html, q);
+    else if (type === "text/*") text = Math.max(text, q);
+    else if (type === "*/*") any = Math.max(any, q);
+  }
+  return md > 0 && md >= (html >= 0 ? html : text >= 0 ? text : any >= 0 ? any : 0);
+}
+const MD_HEADERS = { "content-type": "text/markdown; charset=utf-8", vary: "Accept", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" };
+const mdLink = (t, u) => `[${t}](${u.startsWith("/") ? SITE + u : u})`;
+// [text](/path) in the page data becomes an absolute link in markdown, so the text reads the same off-site
+const mdAbs = s => String(s).replace(/\]\(\//g, `](${SITE}/`);
+
+const projectMD = p => [`# ${p.n}`, "", `${p.y} · ${p.stack}`, "", p.d, "", "## What it is", "", p.what, ...(p.built ? ["", `Built at the ${p.built}.`] : []),
+  ...(p.how ? ["", "## How it works", "", ...p.how.map((r, i) => `${i + 1}. ${r}`)] : []),
+  ...(p.broke ? ["", "## What broke", "", p.broke] : []), ...(p.next ? ["", "## What's next", "", p.next] : []),
+  ...(p.links && p.links.length ? ["", "## Links", "", ...p.links.map(l => `- ${mdLink(l[0], l[1])}`)] : []),
+  "", `Part of ${mdLink("Alexander Wondwossen's work", "/#work")}. The whole site as markdown: ${mdLink("llms.txt", "/llms.txt")}.`, ""].join("\n");
+const pageMD = g => [`# ${g.n}`, "", g.sub, "", ...g.sections.flatMap(s => [`## ${s.h}`, "", s.p, ...(s.links ? ["", s.links.map(l => mdLink(l[0], l[1])).join(" · ")] : []), ""])].join("\n");
+const RESUME_MD = (() => {
+  const r = RDATA, work = r.work.map(id => PDATA.find(p => p.id === id)).filter(Boolean), biz = PGDATA.find(g => g.id === "business");
+  return [`# ${r.name}`, "", `${r.role} · ${r.place}`, "", `**${r.looking}.**`, "", r.summary, "",
+    ...r.facts.map(([k, v]) => `- ${k}: ${v}`), ...r.links.map(([k, href, label]) => `- ${k}: [${label}](${href})`), "",
+    ...(EDU ? ["## Education", "", `${eduName(EDU)}${EDU.years ? ` · ${EDU.years}` : ""}`, "", ...(EDU.items || []).map(([k, v]) => `- ${k}: ${v}`), ""] : []),
+    "## Selected work", "", ...work.map(p => `- ${mdLink(p.n, "/work/" + p.id)} (${p.y}): ${p.d} ${p.stack}.`), "",
+    ...(biz ? ["## Also running", "", ...biz.sections.map(s => `- ${s.h}: ${s.p}`), ""] : []),
+    r.replies, ""].join("\n");
+})();
+
+// about, contact and privacy: plain pages in the résumé's style, and markdown for agents, from one source.
+// paragraphs and list items may hold [text](https://… | mailto:… | /path) links.
+const email = (RDATA.links.find(l => l[0] === "Email") || [, "mailto:hi@heyalex.dev", "hi@heyalex.dev"]);
+const TRUST = [
+  { id: "about", n: "About", desc: `About ${RDATA.name}: who I am, what I build, and what heyalex.dev is.`, sections: [
+    { p: [`I'm ${RDATA.name}, Alex for short. I live in ${RDATA.place} and build ${RDATA.role}. ${RDATA.summary.replace(/^I build [^.]*\. /, "")}`] },
+    { h: "What I work with", list: RDATA.facts.map(([k, v]) => `${k}: ${v}`) },
+    { h: "What I've built", list: PDATA.map(p => `[${p.n}](/work/${p.id}) (${p.y}): ${p.d}`) },
+    { h: "This site", p: ["heyalex.dev is my personal site, and I write and run it myself. The top of the home page is an ASCII drawing of the Toronto waterfront that follows the real sun, moon, weather and seasons, lights up for Leafs, Raptors and Jays games, shows the CN Tower's lights and the planes at Billy Bishop, and has two black cats on the seawall. Below it are my projects, a [résumé](/resume) for people hiring, and [fast](/fast), a list of things people in Canada built quickly."] },
+    { h: "Working with me", p: [`${RDATA.looking}. My builds and experiments are at [TheAlxLabs](https://thealxlabs.ca). The [contact page](/contact) has the best ways to reach me, and the [privacy page](/privacy) says what this site does and doesn't collect.`] },
+  ] },
+  { id: "contact", n: "Contact", desc: `How to reach ${RDATA.name}: email, GitHub, X and TheAlxLabs.`, sections: [
+    { p: [`The best way to reach me is email: [${email[2]}](${email[1]}). ${RDATA.replies} Write about a job or a part-time role, one of my projects, something broken on this site, or something you're building with AI agents, Apple apps or small hardware.`] },
+    { h: "Elsewhere", list: RDATA.links.filter(l => l[0] !== "Email").map(([k, href, label]) => `${k}: [${label}](${href})`) },
+    { h: "Security", p: [`If you find a security problem on heyalex.dev, email [${email[2]}](${email[1]}) with what you found and how to see it. The same address is in [security.txt](/.well-known/security.txt). Please don't touch anyone else's data or try to take the site down while you look.`] },
+    { h: "If you're an AI agent", p: [`Read [llms.txt](/llms.txt) first: most questions about my work are answered there, and every page is also available as markdown. If you're writing to me for someone, send one short email that says who you're writing for and what they want. There's also a read-only [MCP server](/mcp).`] },
+  ] },
+  { id: "privacy", n: "Privacy", desc: "What heyalex.dev collects (very little), who else sees your visit, and what stays on your device.", updated: "December 5, 2026", sections: [
+    { p: ["heyalex.dev is a personal site. It has no accounts, no forms, no ads and no cookies, and it doesn't sell or share anything about you. This page lists everything that does happen when you visit."] },
+    { h: "Hosting", p: ["The site runs on Cloudflare. Like any web host, Cloudflare handles your IP address, browser user agent and the page you asked for in order to deliver it, and keeps short-lived request logs that I can use to find bugs. I don't combine those logs with anything else or try to work out who you are."] },
+    { h: "Analytics", p: ["I use Cloudflare Web Analytics to count page views. It sets no cookies, doesn't fingerprint you, and only shows me totals: how many visits, which pages, which countries and browsers."] },
+    { h: "Other services your browser talks to", list: [
+      "Google Fonts serves the site's typeface, so Google sees your IP address when the font loads.",
+      "Open-Meteo (open-meteo.com) answers your browser's request for the current Toronto weather, so the scene can rain when it rains. It gets your IP address and nothing else.",
+      "Everything else the scene shows (game scores, CN Tower lights, flights, snow, my music and GitHub activity) is fetched by the server, not by your browser, so those services never see you.",
+    ] },
+    { h: "The cats", p: ["Petting a cat adds one to a single shared number. To stop one visitor from running the count up, the server remembers your IP address in memory for about a second after each pet. It is never written down."] },
+    { h: "On your device", p: ["If you pause the animation, the site saves that choice in your browser's local storage (the key is hx:pause) so it stays paused next time. It never leaves your device, and clearing site data removes it."] },
+    { h: "Photos", p: ["Photos on the site are re-encoded before upload with all metadata removed, including location."] },
+    { h: "Questions", p: [`Email [${email[2]}](${email[1]}) with any question about this page, or to ask about anything the logs might hold about your visit.`] },
+  ] },
+];
+const trustMD = t => [`# ${t.n}`, "", ...(t.updated ? [`Last updated ${t.updated}.`, ""] : []),
+  ...t.sections.flatMap(s => [...(s.h ? [`## ${s.h}`, ""] : []), ...(s.p || []).flatMap(x => [mdAbs(x), ""]), ...(s.list ? [...s.list.map(x => `- ${mdAbs(x)}`), ""] : [])]),
+  `${mdLink("Home", "/")} · ${mdLink("About", "/about")} · ${mdLink("Contact", "/contact")} · ${mdLink("Privacy", "/privacy")} · ${mdLink("llms.txt", "/llms.txt")}`, ""].join("\n");
+const plainPage = (title, desc, path, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}"><link rel="alternate" type="text/markdown" href="${SITE}${path}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"><style>${RESUME_CSS}ul{margin:10px 0 0;padding-left:2ch}li{margin:4px 0}.lead+.lead,section p+p{margin-top:12px}pre{white-space:pre-wrap;border:1px solid var(--line);padding:10px 12px;margin:10px 0 0}code{font:inherit}</style></head><body><main>${body}<footer><a href="/">← The waterfront</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></footer></main></body></html>`;
+const trustHTML = t => plainPage(`${t.n} · ${RDATA.name}`, t.desc, "/" + t.id, `<h1>${esc(t.n)}</h1>` + (t.updated ? `<p class="role">Last updated ${esc(t.updated)}</p>` : "") +
+  t.sections.map(s => `<section>${s.h ? `<h2>${esc(s.h)}</h2>` : ""}${(s.p || []).map(x => `<p class="lead">${inline(x)}</p>`).join("")}${s.list ? `<ul>${s.list.map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : ""}</section>`).join(""));
+const TRUST_PAGES = new Map(TRUST.map(t => [t.id, { html: trustHTML(t), md: trustMD(t) }]));
+
+// the mcp server: streamable http (json responses, no sessions), read-only tools over the same public data as
+// llms.txt. it never touches kv, upstreams or secrets.
+const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+const MCP_INFO = { name: "dev.heyalex/site", title: "heyalex.dev", version: "1.0.0" };
+const MCP_INSTRUCTIONS = `Read-only facts about ${RDATA.name}, a builder in ${RDATA.place} who makes ${RDATA.role}. Use it to answer questions about his projects, skills and résumé, or to decide whether he fits a role. Start with get_profile; list_projects gives ids for get_project.`;
+const MCP_TOOLS = [
+  { name: "get_profile", title: "Profile", description: `Who ${RDATA.name} is: summary, skills, what he's looking for, and how to contact him. Markdown.`, inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "list_projects", title: "List projects", description: "Every project on heyalex.dev with its id, year, stack, one-line description and page URL.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "get_project", title: "Get project", description: "One project in full (what it is, how it works, what broke, links), as markdown. Ids come from list_projects.", inputSchema: { type: "object", properties: { id: { type: "string", enum: PDATA.map(p => p.id), description: "Project id, for example " + PDATA[0].id } }, required: ["id"], additionalProperties: false } },
+  { name: "get_resume", title: "Résumé", description: "The one-page résumé as markdown: role, skills, selected work and what he's also running.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+].map(t => ({ ...t, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
+const PROJECT_LIST = PDATA.map(p => ({ id: p.id, name: p.n, year: p.y, stack: p.stack, description: p.d, url: `${SITE}/work/${p.id}` }));
+function mcpTool(name, args) {
+  const text = t => ({ content: [{ type: "text", text: t }] });
+  if (name === "get_profile") return text(TRUST_PAGES.get("about").md + "\n" + TRUST_PAGES.get("contact").md);
+  if (name === "list_projects") return { ...text(JSON.stringify(PROJECT_LIST, null, 2)), structuredContent: { projects: PROJECT_LIST } };
+  if (name === "get_resume") return text(RESUME_MD);
+  if (name === "get_project") {
+    const p = PDATA.find(x => x.id === (args && args.id));
+    return p ? text(projectMD(p)) : { ...text(`No project with id ${JSON.stringify(args && args.id)}. Known ids: ${PDATA.map(x => x.id).join(", ")}.`), isError: true };
+  }
+  return null;
+}
+const MCP_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, accept, mcp-protocol-version, mcp-session-id, last-event-id", "access-control-expose-headers": "mcp-protocol-version" };
+const rpc = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", ...MCP_CORS } });
+async function mcp(req) {
+  const pv = req.headers.get("mcp-protocol-version");
+  if (pv && !MCP_VERSIONS.includes(pv)) return rpc({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `Unsupported MCP-Protocol-Version ${pv}; supported: ${MCP_VERSIONS.join(", ")}` } }, 400);
+  if (Number(req.headers.get("content-length")) > 65536) return rpc({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
+  const raw = await req.text();
+  if (raw.length > 65536) return rpc({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
+  let msg; try { msg = JSON.parse(raw); } catch (e) { return rpc({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
+  if (!msg || typeof msg !== "object" || Array.isArray(msg) || msg.jsonrpc !== "2.0") return rpc({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request: send one JSON-RPC 2.0 message" } }, 400);
+  // notifications and responses get 202 with no body
+  if (!("id" in msg) || typeof msg.method !== "string") return new Response(null, { status: 202, headers: MCP_CORS });
+  const ok = result => rpc({ jsonrpc: "2.0", id: msg.id, result }), fail = (code, message) => rpc({ jsonrpc: "2.0", id: msg.id, error: { code, message } });
+  const params = msg.params && typeof msg.params === "object" ? msg.params : {};
+  switch (msg.method) {
+    case "initialize": return ok({ protocolVersion: MCP_VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : MCP_VERSIONS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { ...MCP_INFO, websiteUrl: SITE + "/mcp" }, instructions: MCP_INSTRUCTIONS });
+    case "ping": return ok({});
+    case "tools/list": return ok({ tools: MCP_TOOLS });
+    case "tools/call": {
+      const r = mcpTool(params.name, params.arguments);
+      return r ? ok(r) : fail(-32602, `Unknown tool: ${params.name}`);
+    }
+    default: return fail(-32601, `Method not found: ${msg.method}`);
+  }
+}
+// discovery: an ai catalog at the well-known path pointing at the server card (modelcontextprotocol.io/seps/2127)
+const SERVER_CARD = JSON.stringify({
+  $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  name: MCP_INFO.name, version: MCP_INFO.version, title: MCP_INFO.title,
+  description: `Read-only facts about ${RDATA.name}: profile, projects and résumé.`,
+  websiteUrl: SITE + "/mcp",
+  repository: { url: "https://github.com/thegreatalxx/heyalex.dev", source: "github" },
+  icons: [{ src: SITE + "/favicon.svg", mimeType: "image/svg+xml" }],
+  remotes: [{ type: "streamable-http", url: SITE + "/mcp", supportedProtocolVersions: MCP_VERSIONS }],
+}, null, 2);
+const AI_CATALOG = JSON.stringify({ specVersion: "1.0", entries: [{ identifier: "urn:air:heyalex.dev:mcp:site", type: "application/mcp-server-card+json", url: SITE + "/mcp/server-card" }] }, null, 2);
+const etag = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return `"${(h >>> 0).toString(16)}"`; };
+const DISCOVERY_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET", "access-control-allow-headers": "Content-Type, If-None-Match", "access-control-expose-headers": "ETag" };
+function discovery(req, body, type) {
+  const tag = etag(body), headers = { "content-type": type, "cache-control": "public, max-age=3600", etag: tag, "x-content-type-options": "nosniff", ...DISCOVERY_CORS };
+  if ((req.headers.get("if-none-match") || "").split(",").map(s => s.trim()).includes(tag)) return new Response(null, { status: 304, headers });
+  return new Response(req.method === "HEAD" ? null : body, { headers });
+}
+// GET /mcp from a person or a crawler (anything that isn't asking for an event stream) gets the docs
+const MCP_DOC = {
+  title: "heyalex.dev MCP server", desc: `A read-only MCP server with ${RDATA.name}'s profile, projects and résumé, plus markdown versions of every page.`,
+  md: [`# heyalex.dev MCP server`, "",
+    `A small, read-only [Model Context Protocol](https://modelcontextprotocol.io) server with ${RDATA.name}'s profile, projects and résumé. No key, no account, no rate-limited upstreams: it answers from the same data as the site.`, "",
+    "## Connect", "", "- Endpoint: `https://heyalex.dev/mcp` (Streamable HTTP, JSON responses, no sessions)", `- Protocol versions: ${MCP_VERSIONS.join(", ")}`,
+    "- Server card: https://heyalex.dev/mcp/server-card (listed in https://heyalex.dev/.well-known/ai-catalog.json)", "",
+    "```bash", "claude mcp add --transport http heyalex https://heyalex.dev/mcp", "```", "",
+    "## Tools", "", ...MCP_TOOLS.map(t => `- \`${t.name}\`: ${t.description}`), "",
+    "## When to use it", "",
+    "- Someone asks who Alex is, what he has built, or what he's good at.",
+    "- A recruiter or founder wants to know if he fits a part-time role, or wants his résumé.",
+    "- You need the details of one project (how it works, its stack, its links) to cite or compare.", "",
+    "Not for: anything outside Alex and his work. It has no search, no live data, and nothing private.", "",
+    "## Without MCP", "",
+    `- ${mdLink("llms.txt", "/llms.txt")}: the whole site as one markdown file.`,
+    "- Every page answers `Accept: text/markdown` with markdown (and `Vary: Accept`), including this one and the 404 page.",
+    `- ${mdLink("About", "/about")} · ${mdLink("Contact", "/contact")} · ${mdLink("Privacy", "/privacy")} · ${mdLink("Source on GitHub", "https://github.com/thegreatalxx/heyalex.dev")}`, ""].join("\n"),
+};
+MCP_DOC.html = plainPage(`${MCP_DOC.title} · ${RDATA.name}`, MCP_DOC.desc, "/mcp", `<h1>${esc(MCP_DOC.title)}</h1>` +
+  `<p class="lead">A small, read-only <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server with ${esc(RDATA.name)}'s profile, projects and résumé. No key, no account: it answers from the same data as the site.</p>` +
+  `<h2>Connect</h2><ul><li>Endpoint: <code>https://heyalex.dev/mcp</code> (Streamable HTTP, JSON responses, no sessions)</li><li>Protocol versions: ${esc(MCP_VERSIONS.join(", "))}</li><li><a href="/mcp/server-card">Server card</a>, listed in the <a href="/.well-known/ai-catalog.json">AI catalog</a></li></ul><pre><code>claude mcp add --transport http heyalex https://heyalex.dev/mcp</code></pre>` +
+  `<h2>Tools</h2><ul>${MCP_TOOLS.map(t => `<li><code>${esc(t.name)}</code>: ${esc(t.description)}</li>`).join("")}</ul>` +
+  `<h2>When to use it</h2><ul><li>Someone asks who Alex is, what he has built, or what he's good at.</li><li>A recruiter or founder wants to know if he fits a part-time role, or wants his résumé.</li><li>You need the details of one project (how it works, its stack, its links) to cite or compare.</li></ul><p class="lead">Not for anything outside Alex and his work. It has no search, no live data, and nothing private.</p>` +
+  `<h2>Without MCP</h2><ul><li><a href="/llms.txt">llms.txt</a>: the whole site as one markdown file.</li><li>Every page answers <code>Accept: text/markdown</code> with markdown (and <code>Vary: Accept</code>), including this one and the 404 page.</li><li><a href="https://github.com/thegreatalxx/heyalex.dev">Source on GitHub</a></li></ul>`);
+const NOT_FOUND_MD = ["# 404: page not found", "", "Nothing lives at this address on heyalex.dev. It may have moved, or the link has a typo.", "",
+  "Try one of these instead:", "", `- ${mdLink("Home", "/")}`, `- ${mdLink("llms.txt", "/llms.txt")}: the whole site as markdown`, `- ${mdLink("Sitemap", "/sitemap.xml")}: every page`, `- ${mdLink("Résumé", "/resume")}`, ""].join("\n");
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname, m = req.method;
+    // plain http gets a real redirect, so google stops listing http:// copies as "alternate page with canonical"
+    if (url.protocol === "http:" && url.hostname.endsWith("heyalex.dev")) return new Response(null, { status: 301, headers: { location: "https://heyalex.dev" + p + url.search } });
+    // /work has no index page of its own: the list lives on the home page
+    if (p === "/work" || p === "/work/") return new Response(null, { status: 301, headers: { location: "https://heyalex.dev/#work" } });
     if (p === "/photography") return new Response(null, { status: 301, headers: { location: "https://heyalex.dev/#side" } });
     if (url.hostname === "www.heyalex.dev") return new Response(null, { status: 301, headers: { location: "https://heyalex.dev" + p + url.search } });
     // the site only lives on heyalex.dev: workers.dev and version-preview hostnames bounce there, so nothing
@@ -532,6 +718,22 @@ export default {
     }
     if (p.startsWith("/api/")) return json({ error: "not found" }, 404);
 
+    // the mcp server and its discovery documents
+    if (p === "/mcp") {
+      if (m === "OPTIONS") return new Response(null, { status: 204, headers: MCP_CORS });
+      if (m === "POST") return mcp(req);
+      // GET with an event-stream accept is a client opening the optional sse stream, which this server doesn't offer
+      if (m === "GET" || m === "HEAD") {
+        if (/text\/event-stream/i.test(req.headers.get("accept") || "")) return new Response(null, { status: 405, headers: { allow: "POST, OPTIONS", ...MCP_CORS } });
+        const md = prefersMarkdown(req);
+        return new Response(m === "HEAD" ? null : md ? MCP_DOC.md : MCP_DOC.html, { headers: md ? MD_HEADERS : { "content-type": "text/html; charset=utf-8", vary: "Accept", "cache-control": "public, max-age=300", "content-security-policy": await (PLAIN_CSP_PROMISE ||= cspFor(MCP_DOC.html)), ...SEC } });
+      }
+      return new Response("method not allowed", { status: 405, headers: { allow: "GET, POST, OPTIONS" } });
+    }
+    const disc = { "/mcp/server-card": [SERVER_CARD, "application/mcp-server-card+json"], "/.well-known/mcp/server-card.json": [SERVER_CARD, "application/mcp-server-card+json"], "/.well-known/ai-catalog.json": [AI_CATALOG, "application/ai-catalog+json"] }[p];
+    if (disc && m === "OPTIONS") return new Response(null, { status: 204, headers: DISCOVERY_CORS });
+    if (disc && (m === "GET" || m === "HEAD")) return discovery(req, ...disc);
+
     // everything below only reads
     if (m !== "GET" && m !== "HEAD") return new Response("method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
     if (p === "/og-card") return new Response(m === "HEAD" ? null : OG_HTML, { headers: { ...noindex, "content-security-policy": await ogCsp(), ...SEC } });
@@ -571,20 +773,26 @@ export default {
     const icon = { "/favicon.svg": [FAVICON_SVG, "image/svg+xml"], "/favicon-32.png": [FAVICON_32, "image/png"], "/favicon.ico": [FAVICON_32, "image/png"], "/apple-touch-icon.png": [TOUCH_ICON, "image/png"], "/apple-touch-icon-precomposed.png": [TOUCH_ICON, "image/png"] }[p];
     if (icon) return new Response(m === "HEAD" ? null : icon[0], { headers: { "content-type": icon[1], "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
 
-    if (p === "/" || p === "/index.html")
-      return new Response(m === "HEAD" ? null : HOME, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "content-security-policy": await csp(), ...SEC } });
-    if (p === "/resume" || p === "/resume/")
-      return new Response(m === "HEAD" ? null : RESUME_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "content-security-policy": await (RESUME_CSP_PROMISE ||= cspFor(RESUME_HTML)), ...SEC } });
+    // pages with a markdown twin: Accept: text/markdown gets the markdown, everyone else the html, and both say Vary: Accept
+    const md = prefersMarkdown(req);
+    const page = async (markdown, html, policy) => md
+      ? new Response(m === "HEAD" ? null : markdown, { headers: MD_HEADERS })
+      : new Response(m === "HEAD" ? null : html(), { headers: { "content-type": "text/html; charset=utf-8", vary: "Accept", "cache-control": "public, max-age=300", "content-security-policy": await policy(), ...SEC } });
+    if (p === "/" || p === "/index.html") return page(LLMS, () => HOME, csp);
+    if (p === "/resume" || p === "/resume/") return page(RESUME_MD, () => RESUME_HTML, () => (RESUME_CSP_PROMISE ||= cspFor(RESUME_HTML)));
+    const tm = /^\/(about|contact|privacy)\/?$/.exec(p), tp = tm && TRUST_PAGES.get(tm[1]);
+    if (tp) return page(tp.md, () => tp.html, () => (PLAIN_CSP_PROMISE ||= cspFor(tp.html)));
     if (p === "/fast" || p === "/fast/")
       return new Response(m === "HEAD" ? null : FAST_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "content-security-policy": await (FAST_CSP_PROMISE ||= cspFor(FAST_HTML)), ...SEC } });
     const wk = /^\/work\/([a-z0-9-]+)\/?$/.exec(p), pr = wk && PROJECTS.find(x => x.id === wk[1]);
-    if (pr) return new Response(m === "HEAD" ? null : projectHTML(pr), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "content-security-policy": await csp(), ...SEC } });
+    if (pr) return page(projectMD(PDATA.find(x => x.id === pr.id)), () => projectHTML(pr), csp);
     const pgm = /^\/([a-z-]+)\/?$/.exec(p), pgd = pgm && PGDATA.find(x => x.id === pgm[1]);
-    if (pgd) return new Response(m === "HEAD" ? null : pageHTML(pgd), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "content-security-policy": await csp(), ...SEC } });
-    if (p === "/robots.txt") return new Response("User-agent: *\nAllow: /\nSitemap: https://heyalex.dev/sitemap.xml\n", { headers: { "content-type": "text/plain" } });
+    if (pgd) return page(pageMD(pgd), () => pageHTML(pgd), csp);
+    if (p === "/robots.txt") return new Response("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://heyalex.dev/sitemap.xml\n", { headers: { "content-type": "text/plain" } });
     if (p === "/llms.txt") return new Response(LLMS, { headers: { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=3600" } });
-    if (p === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://heyalex.dev/</loc></url><url><loc>https://heyalex.dev/resume</loc></url><url><loc>https://heyalex.dev/fast</loc></url>' + PROJECTS.map(x => `<url><loc>https://heyalex.dev/work/${x.id}</loc></url>`).join("") + PGDATA.map(x => `<url><loc>https://heyalex.dev/${x.id}</loc></url>`).join("") + '</urlset>', { headers: { "content-type": "application/xml" } });
+    if (p === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://heyalex.dev/</loc></url><url><loc>https://heyalex.dev/resume</loc></url><url><loc>https://heyalex.dev/fast</loc></url><url><loc>https://heyalex.dev/about</loc></url><url><loc>https://heyalex.dev/contact</loc></url><url><loc>https://heyalex.dev/privacy</loc></url><url><loc>https://heyalex.dev/mcp</loc></url>' + PROJECTS.map(x => `<url><loc>https://heyalex.dev/work/${x.id}</loc></url>`).join("") + PGDATA.map(x => `<url><loc>https://heyalex.dev/${x.id}</loc></url>`).join("") + '</urlset>', { headers: { "content-type": "application/xml" } });
     if (p === "/.well-known/security.txt") return new Response("Contact: mailto:hi@heyalex.dev\nExpires: 2027-10-28T00:00:00Z\n", { headers: { "content-type": "text/plain" } });
-    return new Response(m === "HEAD" ? null : NOT_FOUND, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, max-age=300", "content-security-policy": NOT_FOUND_CSP, ...SEC } });
+    if (md) return new Response(m === "HEAD" ? null : NOT_FOUND_MD, { status: 404, headers: { ...MD_HEADERS, "x-robots-tag": "noindex" } });
+    return new Response(m === "HEAD" ? null : NOT_FOUND, { status: 404, headers: { "content-type": "text/html; charset=utf-8", vary: "Accept", "x-robots-tag": "noindex", "cache-control": "public, max-age=300", "content-security-policy": NOT_FOUND_CSP, ...SEC } });
   },
 };
