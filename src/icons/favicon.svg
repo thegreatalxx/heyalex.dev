@@ -2,8 +2,17 @@
 <defs><clipPath id="r"><rect width="32" height="32" rx="7"/></clipPath></defs>
 <g clip-path="url(#r)">
 <rect width="32" height="32" fill="#0b0d1a"/>
-<path d="M6.5 28V13.5l4.5-7 4 6h2l4-6 4.5 7V28z" fill="#000" stroke="#3a3f5c" stroke-width="1.2" stroke-linejoin="round"/>
-<circle cx="12.3" cy="18.5" r="2.4" fill="#ffd060"/><circle cx="19.7" cy="18.5" r="2.4" fill="#ffd060"/>
-<rect x="11.75" y="17" width="1.1" height="3" rx=".5" fill="#000"/><rect x="19.15" y="17" width="1.1" height="3" rx=".5" fill="#000"/>
+<circle cx="7.6" cy="8.2" r="3.4" fill="#ece6cf"/><circle cx="9.3" cy="7" r="3" fill="#0b0d1a"/>
+<rect x="24" y="5" width="1" height="1" fill="#8a8fa8"/><rect x="27" y="11" width="1" height="1" fill="#5d6280"/><rect x="4" y="17" width="1" height="1" fill="#5d6280"/>
+<rect y="25.5" width="32" height="6.5" fill="#101529"/>
+<path d="M15.1 26.4h1.8v1.1h-1.8zM15.4 28.4h1.2v.9h-1.2zM15.7 30.2h.6v.8h-.6z" fill="#cfd6ea" opacity=".4"/>
+<path d="M11.4 27.4h3M17.6 27.4h3.4M7 29.6h4M21 29.6h4.4" stroke="#3a4266" stroke-width=".8"/>
+<path d="M12.6 25.6 14.8 17.6h2.4l2.2 8z" fill="#cfd6ea"/>
+<path d="M14.8 17.8 15.1 9.2h1.8l.3 8.6z" fill="#cfd6ea"/>
+<rect x="10.4" y="11.8" width="11.2" height="3.4" rx="1.7" fill="#cfd6ea"/>
+<rect x="11.4" y="13" width="9.2" height="1.1" fill="#ffd060"/>
+<rect x="14.1" y="7.2" width="3.8" height="2.4" rx=".7" fill="#cfd6ea"/>
+<rect x="15.6" y="2.8" width=".8" height="4.6" fill="#cfd6ea"/>
+<circle cx="16" cy="2.4" r="1.25" fill="#ff5a4d"/>
 </g>
 </svg>
