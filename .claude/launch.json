@@ -1,0 +1,40 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "heyalex-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--port",
+        "8787",
+        "--local-upstream",
+        "localhost:8787"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "kingfisher",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/-Users-alexanderthegreat-Documents-heyalex-dev/4229d35a-3d5a-4f0f-b47f-076624320309/scratchpad/kf/www && exec python3 -m http.server 8799 --bind 127.0.0.1"
+      ],
+      "port": 8799
+    },
+    {
+      "name": "heyalex-dev-8788",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--port",
+        "8788",
+        "--local-upstream",
+        "localhost:8788"
+      ],
+      "port": 8788
+    }
+  ]
+}

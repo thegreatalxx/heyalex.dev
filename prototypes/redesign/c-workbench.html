@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Direction C · Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<style>
+:root{--bg:#ecebe4;--ink:#1d2320;--dim:#5f6661;--card:#fbfaf6;--f:"Bricolage Grotesque",system-ui,sans-serif;
+--kept:#2f6b4f;--conduit:#e3632d;--architect:#3a4fc4;--pagecraft:#d9a521;--mono:#1d2320;--aether:#7fb3d5;--exif:#b7487a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--f);font-optical-sizing:auto}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 1px 0 #0001}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:#35a35b;box-shadow:0 0 0 3px #35a35b33}
+.chip.dark{background:var(--ink);color:var(--bg)}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin-top:20px}
+.panel{background:var(--card);border-radius:28px;padding:36px}
+h1{font-weight:800;font-size:clamp(44px,6.4vw,92px);line-height:.95;letter-spacing:-.035em;margin:0}
+h1 .hl{background:var(--pagecraft);border-radius:14px;padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero p{font-size:19px;max-width:44ch;margin:24px 0 0}.dim{color:var(--dim)}
+.side{display:grid;gap:20px;grid-template-rows:1fr auto}
+.now{background:var(--kept);color:#f3f1e8}
+.now .lab{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.now h3{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 6px;line-height:1}
+.now p{margin:0;font-size:16px;opacity:.9}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px;margin:0}.facts dt{color:var(--dim)}.facts dd{margin:0}
+h2{font-weight:800;font-size:44px;letter-spacing:-.03em;margin:64px 4px 18px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:15px;font-weight:500;color:var(--dim);letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.card{grid-column:span 2;display:flex;flex-direction:column;background:var(--card);border-radius:24px;padding:12px 12px 22px;text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.card:hover{transform:translateY(-4px) rotate(-.4deg)}
+.card.w{grid-column:span 3}
+.art{height:180px;border-radius:16px;background:var(--c);position:relative;overflow:hidden;display:grid;place-items:center}
+.card.w .art{height:240px}
+.art b{font-size:120px;font-weight:800;color:#fff;opacity:.22;letter-spacing:-.06em;line-height:1}
+.art .tag{position:absolute;top:12px;left:12px;background:#ffffffd9;color:var(--ink);font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}
+.card h3{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:16px 10px 4px}
+.card p{margin:0 10px;color:var(--dim);font-size:16px}
+.card .s{margin:12px 10px 0;font-size:13px;font-weight:600}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.trio .panel{padding:28px}.trio h4{margin:0 0 12px;font-size:22px;font-weight:800}
+.trio dl{margin:0}.trio dt{font-weight:700;margin-top:10px}.trio dd{margin:0;color:var(--dim);font-size:15px}
+.contact{margin-top:20px;background:var(--ink);color:var(--bg);display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.contact a.m{font-size:clamp(36px,6vw,80px);font-weight:800;letter-spacing:-.04em;text-decoration:none;line-height:1}
+.contact a.m:hover{color:var(--pagecraft)}
+.contact .l{display:flex;gap:10px;flex-wrap:wrap}.contact .chip{background:#ffffff14;color:var(--bg)}
+footer{padding:28px 4px;color:var(--dim);font-size:14px}
+@media(max-width:860px){.hero,.trio{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.card,.card.w{grid-column:auto}.panel{padding:26px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span class="chip dark">Alexander Wondwossen</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="chip" href="#work">Work</a><a class="chip" href="/resume">Résumé</a><span class="chip"><span class="dot"></span>Alex is around</span></span></nav>
+
+<div class="hero">
+<div class="panel">
+<h1>Hi, I'm Alex. I make <span class="hl">AI tools</span>, Apple apps &amp; little hardware.</h1>
+<p>Small hardware that talks to AI agents, from Toronto. I build in public as <a href="https://thealxlabs.ca">TheAlxLabs</a>, which means my bugs are public too.</p>
+<p class="dim">I like shipping more than planning. I bought this domain and started building the site the same night.</p>
+</div>
+<div class="side">
+<div class="panel now"><span class="lab">Building now</span><h3>Kept</h3><p>A private AI that lives on a business's own Mac.</p></div>
+<div class="panel"><dl class="facts"><dt>Good at</dt><dd>Shipping AI agent products fast</dd><dt>Learning</dt><dd>ESP32 firmware, Whisper, MCP servers</dd><dt>Stack</dt><dd>Swift · TypeScript · Python · ESP32</dd><dt>Looking for</dt><dd>A real part-time job in 2027. <a href="/resume">Résumé →</a></dd></dl></div>
+</div>
+</div>
+
+<h2 id="work">Work <small>7 things, newest first</small></h2>
+<div class="grid">
+<a class="card w" href="/work/kept" style="--c:var(--kept)"><div class="art"><span class="tag">Nov 2026</span><b>K</b></div><h3>Kept</h3><p>A private AI for one business, living on its own Mac.</p><span class="s">Swift · macOS · Ollama</span></a>
+<a class="card w" href="/work/conduit" style="--c:var(--conduit)"><div class="art"><span class="tag">Oct 2026</span><b>C</b></div><h3>Conduit</h3><p>A desk box for talking to my AI agents. Started as Fo Voice.</p><span class="s">ESP32 · Whisper · Claude</span></a>
+<a class="card" href="/work/architect" style="--c:var(--architect)"><div class="art"><span class="tag">Feb 2026</span><b>A</b></div><h3>Architect</h3><p>An AI code reviewer. Paste code or link a repo, get scores and fixes.</p><span class="s">TypeScript · React · Supabase</span></a>
+<a class="card" href="/work/pagecraft" style="--c:var(--pagecraft)"><div class="art"><span class="tag">2026</span><b>P</b></div><h3>Pagecraft Studio</h3><p>My web studio. AI-ready websites for small businesses.</p><span class="s">Web studio</span></a>
+<a class="card" href="/work/mono" style="--c:var(--mono)"><div class="art"><span class="tag">Jan 2026</span><b>M</b></div><h3>Mono</h3><p>A brutalist timer and stopwatch for iPad and Mac, in Swift.</p><span class="s">Swift · SwiftUI</span></a>
+<a class="card" href="/work/aether-weather" style="--c:var(--aether)"><div class="art"><span class="tag">Jan 2026</span><b>Ae</b></div><h3>Aether</h3><p>A weather app with everything stripped out.</p><span class="s">React · Vite · Tailwind</span></a>
+<a class="card" href="/work/exif-dashboard" style="--c:var(--exif)"><div class="art"><span class="tag">Jan 2026</span><b>Ex</b></div><h3>EXIF Dashboard Pro</h3><p>Drop in your photos and see how you actually shoot.</p><span class="s">Python · Streamlit</span></a>
+<a class="card" href="/fast" style="--c:#c9c6b8"><div class="art"><span class="tag">List</span><b>⚡︎</b></div><h3>Fast</h3><p>Things people in Toronto and Canada did fast, fastest first.</p><span class="s">heyalex.dev/fast</span></a>
+</div>
+
+<h2>Off the clock</h2>
+<div class="trio">
+<div class="panel"><h4>Side quests</h4><dl><dt>Wallet card art</dt><dd>Custom Apple Wallet card skins. The defaults are boring.</dd><dt>Weird domains</dt><dd>I collect them. This one counts.</dd><dt>Photography</dt><dd>Nikon D7200, and EXIF Dashboard Pro to see how.</dd></dl></div>
+<div class="panel"><h4>Uses</h4><dl><dt>Computer</dt><dd>MacBook Air</dd><dt>Workflow</dt><dd>Terminal first, always.</dd><dt>Hardware</dt><dd>ESP32 boards, Raspberry Pi 3s, and a ZimaBoard running the relay.</dd></dl></div>
+<div class="panel"><h4>Routine</h4><dl><dt>Learn something</dt><dd>Usually by breaking it first.</dd><dt>Ship something</dt><dd>Or push a commit and call it shipping.</dd><dt>Gym</dt><dd>No. The cats get more exercise than I do.</dd></dl></div>
+</div>
+
+<div class="panel contact"><div><p class="dim" style="color:#a9b0ab;margin:0 0 10px">Jobs, collabs, or questions. Replies usually within a day.</p><a class="m" href="mailto:hi@heyalex.dev">hi@heyalex.dev</a></div><div class="l"><a class="chip" href="https://github.com/thegreatalxx">GitHub</a><a class="chip" href="https://x.com/thealxlabs">X</a><a class="chip" href="https://buymeacoffee.com/alexthegreat">Buy me a coffee</a></div></div>
+<footer>Toronto · heyalex.dev</footer>
+</div>
+</body>
+</html>

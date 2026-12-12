@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Alexander Wondwossen</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#ecebe6;overflow:hidden;font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+.frame{position:fixed;inset:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));border:1px solid #23242c;overflow:hidden}
+#kf{position:absolute;inset:0;width:100%;height:100%;display:block}
+#clip{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.id{position:absolute;left:clamp(20px,3vw,44px);bottom:clamp(22px,3.4vw,44px);pointer-events:none;animation:rise 1.2s .5s cubic-bezier(.2,.9,.2,1) both}
+h1{margin:0;font-weight:500;font-size:clamp(26px,4.2vw,60px);line-height:1.12;letter-spacing:-.045em}
+.id p{margin:10px 0 0;font-size:13px;color:#a3a3ae}
+nav{position:absolute;top:clamp(14px,2.2vw,28px);right:clamp(16px,2.4vw,32px);display:flex;gap:4px;font-size:13px}
+nav a{color:#a3a3ae;text-decoration:none;padding:10px;transition:color .15s}
+nav a:hover{color:#fff}
+.credit{position:absolute;right:clamp(16px,3vw,44px);bottom:clamp(22px,3.4vw,44px);margin:0;font-size:11px;color:#8a8a96;text-align:right}
+.credit a{color:inherit}
+a:focus-visible{outline:2px solid #4f8dff;outline-offset:-2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:640px){.id{bottom:54px}.id p{font-size:12px}.credit{left:20px;right:auto;bottom:18px;text-align:left;font-size:10px}}
+@media (prefers-reduced-motion:reduce){.id{animation:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+<canvas id="kf" role="img" aria-label="A kingfisher perched on a branch, drawn in blocks"></canvas>
+<video id="clip" src="__SRC__" muted loop playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1"></video>
+<nav aria-label="Links"><a href="/resume">résumé</a><a href="https://github.com/thegreatalxx">GitHub</a><a href="mailto:hi@heyalex.dev">email</a></nav>
+<div class="id"><h1>Alexander Wondwossen</h1><p>AI tools, Apple apps, hardware. Toronto.</p></div>
+<p class="credit"><a href="https://commons.wikimedia.org/wiki/File:Kingfisher_2025_09_28_01.webm">Kingfisher footage</a>: Alexis Lours, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, edited</p>
+</div>
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById("kf"), out = cv.getContext("2d"), vid = document.getElementById("clip");
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+const VW = 1280, VH = 720;
+const mk = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const hash = (x, y) => { const n = Math.sin(x * 91.7 + y * 273.1) * 24634.63; return n - Math.floor(n); };
+let W, H, dpr, ha, hb, cols, rows, low, lx, blk, bx, img, glint, next, near, box, seam;
+function layout() {
+  const r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(devicePixelRatio || 1, W < 640 ? 2 : 1); // the footage is 1280 wide: more pixels cost frames, not detail
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cols = W < 640 ? 96 : 190; rows = Math.max(1, Math.round(H / (W / cols * 1.5)));
+  low = mk(cols, rows); lx = low.getContext("2d", { willReadFrequently: true }); blk = mk(cols, rows); bx = blk.getContext("2d"); img = bx.createImageData(cols, rows);
+  const n = cols * rows; ha = new Float32Array(n).map((_, i) => hash(i % cols, (i / cols) | 0)); hb = new Float32Array(n).map((_, i) => hash(i % cols + 7, (i / cols) | 0)); glint = new Float32Array(n).fill(1); near = new Float32Array(n); next = new Float32Array(n).map(() => performance.now() + Math.random() * 600);
+  if (W / H > 1) { const k = Math.max(W / VW, H / VH); box = [(W - VW * k) * .78, H - VH * k, VW * k, VH * k]; seam = 2; }       // cover, keep the bird right of the name
+  else { const k = Math.min(W / 560, H * .72 / VH); box = [W / 2 - 785 * k, H * .77 - VH * k, VW * k, VH * k]; seam = (H * .77) / H; } // portrait: whole bird, branch breaks up at the bottom
+}
+const mid = mk(VW / 2, VH / 2), mx = mid.getContext("2d"); // halve the video on the gpu before reading cells back
+// each cell is the average of the footage behind it. cell alpha decides how much real footage shows through:
+// a little everywhere, all of it under the cursor, none until the cell has faded in
+let born = 0, last = 0, seen = -1, ptr = null;
+function paint(now) {
+  if (!vid.videoWidth) return;
+  const q = still.matches, sx = cols / W, sy = rows / H;
+  lx.fillStyle = "#000"; lx.fillRect(0, 0, cols, rows); lx.imageSmoothingEnabled = true; lx.imageSmoothingQuality = "high";
+  mx.drawImage(vid, 0, 0, VW / 2, VH / 2); lx.drawImage(mid, box[0] * sx, box[1] * sy, box[2] * sx, box[3] * sy);
+  const a = lx.getImageData(0, 0, cols, rows).data, b = img.data, R = Math.min(W, H) * .2;
+  for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
+    const j = i * 4, r = a[j], g = a[j + 1], bl = a[j + 2], hue = clamp((Math.max(r, g, bl) - Math.min(r, g, bl) - 40) / 70);
+    if (!q && now > next[i]) { next[i] = now + 340 + Math.random() * 420; glint[i] = hue > .5 && Math.random() < .28 ? 1.12 + Math.random() * .6 : 1 + (glint[i] - 1) * .5; }
+    const want = ptr ? clamp(1.35 - Math.hypot((x + .5) / sx - ptr[0], (y + .5) / sy - ptr[1]) / R + (ha[i] - .5) * .35) : 0;
+    near[i] += (want - near[i]) * (want > near[i] ? .3 : .07);
+    const v = q ? 1 : Math.pow(clamp((now - born - ha[i] * 800) / 500), 2.2);
+    const s = clamp(((seam - (y + .5) / rows) * 9 - hb[i] * .8) / .5);          // portrait seam
+    const m = glint[i] * v * s * 1.1, L = r * .3 + g * .59 + bl * .11, k = 1.1 + .3 * hue;                 // averaging greys the colour, so put it back
+    b[j] = Math.min(236, (L + (r - L) * k) * m); b[j + 1] = Math.min(236, (L + (g - L) * k) * m); b[j + 2] = Math.min(246, (L + (bl - L) * k) * m);
+    b[j + 3] = 255 * (1 - (.3 + .7 * near[i]) * v * s);
+  }
+  bx.putImageData(img, 0, 0);
+  out.setTransform(dpr, 0, 0, dpr, 0, 0); out.fillStyle = "#000"; out.fillRect(0, 0, W, H);
+  out.imageSmoothingEnabled = true; out.imageSmoothingQuality = "high"; out.drawImage(vid, ...box);
+  out.imageSmoothingEnabled = false; out.drawImage(blk, 0, 0, W, H);
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (document.hidden || now - last < 31 || vid.readyState < 2) return;
+  if (still.matches && vid.currentTime === seen) return;
+  if (!born) born = now; last = now; seen = vid.currentTime; paint(now);
+}
+const motion = () => { if (still.matches) { vid.pause(); paint(performance.now()); } else vid.play().catch(() => {}); };
+const at = e => { const r = cv.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener("pointermove", at); cv.addEventListener("pointerdown", at);
+for (const t of ["pointerleave", "pointercancel"]) cv.addEventListener(t, () => ptr = null);
+cv.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") ptr = null; });
+document.addEventListener("visibilitychange", () => document.hidden ? vid.pause() : motion());
+still.addEventListener("change", motion); vid.addEventListener("loadeddata", motion);
+new ResizeObserver(() => { layout(); if (still.matches) paint(performance.now()); }).observe(cv);
+layout(); motion(); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
