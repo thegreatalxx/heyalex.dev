@@ -1,140 +1,89 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./about-mascots.module.css";
 
-type EyeKind = "dot" | "happy";
-type Tone = "teal" | "sun" | "peach" | "mint" | "lilac" | "claude";
+/* Pixel cats in the CN Tower logo's style: the same 4 by 4 Bayer dither, light
+   from the top left and a one-pixel shadow to the bottom right. Each cat is a
+   32 by 28 grid drawn at 2 units a pixel; rows below the ledge stay hidden, so
+   the cats peek over the About heading. */
+const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const W = 32;
+const H = 28;
+const LEDGE = 21;
 
-type Eyes = { kind: EyeKind; left: [number, number]; right: [number, number] };
-
-type Mascot = {
-  id: string;
-  name: string;
-  tone: Tone;
-  shape: ReactNode;
-  eyes: Eyes;
-  brows?: boolean;
-  cheeks?: boolean;
-  details?: ReactNode;
-  accessory?: ReactNode;
-};
-
-const PETALS = Array.from({ length: 8 }, (_, index) => {
-  const angle = (index / 8) * Math.PI * 2 - Math.PI / 2;
-  return {
-    cx: Math.round((32 + Math.cos(angle) * 14) * 10) / 10,
-    cy: Math.round((31 + Math.sin(angle) * 14) * 10) / 10,
-  };
-});
+type Coat = "blue" | "ginger" | "tabby" | "tux";
+type Mascot = { id: string; name: string; coat: Coat; stripes?: boolean; bib?: boolean; earTip?: number };
 
 const MASCOTS: Mascot[] = [
-  {
-    id: "cube",
-    name: "cube",
-    tone: "teal",
-    shape: (
-      <path d="M11 56V25.5c0-1.4.6-2.6 1.7-3.5l11.2-9.6c2-1.7 4.6-1.8 6.6-.4l2.8 2c.7.5 1.5.8 2.4.9l13.7 1.4c2 .2 3.6 1.9 3.6 4V56Z" />
-    ),
-    eyes: { kind: "dot", left: [24.5, 32], right: [33, 31] },
-  },
-  {
-    id: "star",
-    name: "star",
-    tone: "sun",
-    shape: (
-      <path d="M32 8.5 37.8 19.6 50.4 21.2 42.2 30.2 44 56H20L21.8 30.2 13.6 21.2 26.2 19.6Z" />
-    ),
-    eyes: { kind: "happy", left: [27.6, 28.5], right: [36.4, 28.5] },
-  },
-  {
-    id: "cloud",
-    name: "cloud",
-    tone: "peach",
-    shape: (
-      <path d="M11 56V38.5c-4-3-2.2-9.6 3.6-9.2-.8-6.8 6-10.8 11.2-7.2 2-7 12-8 14.8-.8 5-3 11.4 1.8 9 7.6 5.4 1.2 6.4 8 2.4 10.2V56Z" />
-    ),
-    eyes: { kind: "dot", left: [29, 33], right: [37, 33] },
-  },
-  {
-    id: "blob",
-    name: "blob",
-    tone: "mint",
-    shape: (
-      <path d="M13 56V23.5C13 14 19.5 10.5 31.5 10.5S51 13.5 51 22.5c0 5.5-1 8-1 12V56Z" />
-    ),
-    eyes: { kind: "dot", left: [27, 28.5], right: [35.5, 28.5] },
-    brows: true,
-  },
-  {
-    id: "flower",
-    name: "flower",
-    tone: "lilac",
-    shape: (
-      <>
-        <circle cx="32" cy="31" r="14" />
-        {PETALS.map((petal) => (
-          <circle key={`${petal.cx}-${petal.cy}`} {...petal} r="6.6" />
-        ))}
-        <rect x="18" y="31" width="28" height="25" />
-      </>
-    ),
-    eyes: { kind: "dot", left: [28, 30.5], right: [36, 30.5] },
-  },
-  {
-    id: "claude",
-    name: "Claude",
-    tone: "claude",
-    shape: (
-      <>
-        <path
-          className={styles.bodyFill}
-          d="M14 56V31c0-9 6-15 14-17l4-1 4 1c8 2 14 8 14 17v25Z"
-        />
-        <path
-          className={styles.hatFill}
-          d="M11 24c0-2.2 1.8-4 4-4h34c2.2 0 4 1.8 4 4s-1.8 4-4 4H15c-2.2 0-4-1.8-4-4Z"
-        />
-        <path
-          className={styles.hatFill}
-          d="M18 21c0-7 5-11 11-12l3-1 3 1c6 1 11 5 11 12Z"
-        />
-      </>
-    ),
-    eyes: { kind: "dot", left: [26, 33], right: [34, 33] },
-    cheeks: false,
-    details: (
-      <ellipse
-        className={styles.snoutFill}
-        cx="37"
-        cy="40"
-        rx="6.5"
-        ry="4.5"
-      />
-    ),
-    accessory: (
-      <g className={styles.glass}>
-        <path d="M51.5 35 55 42" className={styles.glassHandle} />
-        <circle cx="47" cy="30" r="6.5" className={styles.glassLens} />
-        <path d="M43.5 27a4.5 4.5 0 0 1 3.5-1.8" className={styles.glassGlint} />
-      </g>
-    ),
-  },
+  { id: "blue", name: "blue cat", coat: "blue" },
+  { id: "ginger", name: "ginger cat", coat: "ginger", stripes: true },
+  { id: "tabby", name: "grey tabby", coat: "tabby", stripes: true, earTip: 1 },
+  { id: "tux", name: "tuxedo cat", coat: "tux", bib: true },
 ];
 
-const CLAUDE_INDEX = MASCOTS.findIndex((mascot) => mascot.id === "claude");
-const STAR_INDEX = MASCOTS.findIndex((mascot) => mascot.id === "star");
+const inEllipse = (x: number, y: number, cx: number, cy: number, rx: number, ry: number) =>
+  ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+
+function inTriangle(x: number, y: number, a: number[], b: number[], c: number[]) {
+  const s = (p: number[], q: number[], r: number[]) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]);
+  const d1 = s([x, y], a, b), d2 = s([x, y], b, c), d3 = s([x, y], c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+function inCat(x: number, y: number, tip = 0) {
+  return (
+    inEllipse(x, y, 16, 14.5, 10.4, 8) ||
+    inTriangle(x, y, [6.2, 11], [8.6 - tip, 1.6], [13.4, 8]) ||
+    inTriangle(x, y, [25.8, 11], [23.4 + tip, 1.6], [18.6, 8]) ||
+    (y >= 19 && y < H && Math.abs(x - 16) <= 9.5 + (y - 19) * 0.35)
+  );
+}
+
+function catPaths(mascot: Mascot) {
+  const runs = ["", "", "", ""];
+  const paws = ["", "", "", ""];
+  for (let y = 0; y < H; y++) {
+    let shadeRun = -1, start = 0, len = 0, pawRow = false;
+    const flush = () => {
+      if (shadeRun >= 0 && len) (pawRow ? paws : runs)[shadeRun] += `M${start * 2} ${y * 2}h${len * 2}v2h-${len * 2}z`;
+      shadeRun = -1; len = 0;
+    };
+    for (let x = 0; x < W; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      const paw = y >= LEDGE - 2 && y < LEDGE + 2 && (inEllipse(px, py, 10, LEDGE + 0.5, 3.2, 1.9) || inEllipse(px, py, 22, LEDGE + 0.5, 3.2, 1.9));
+      const front = y < LEDGE ? inCat(px, py, mascot.earTip) : false;
+      const side = y < LEDGE ? inCat(px - 1, py - 1, mascot.earTip) : false;
+      let shade = -1;
+      if (paw) {
+        shade = DITHER[(y % 4) * 4 + (x % 4)] > 7 ? 3 : 2;
+      } else if (front) {
+        const t = (DITHER[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+        const light = 1 - ((x / W) * 0.6 + (y / H) * 0.4);
+        shade = Math.min(3, Math.floor(0.3 + light * 2.4 + t));
+        const inner = inTriangle(px, py, [8, 9.5], [9.2, 4], [12, 8.2]) || inTriangle(px, py, [24, 9.5], [22.8, 4], [20, 8.2]);
+        if (inner) shade = Math.max(shade, 2);
+        if (mascot.stripes && y < 10 && Math.abs(px - 16) < 4 && Math.round(px) % 3 === 1) shade = Math.min(shade, 0);
+        if (mascot.stripes && Math.abs(px - 16) > 7 && y > 12 && y < 18 && y % 3 === 0) shade = Math.min(shade, 1);
+        if (mascot.coat === "tux") shade = shade === 3 && t > 0.7 ? 2 : Math.min(shade, 1);
+        if (mascot.bib && (inEllipse(px, py, 16, 19.5, 4.6, 5.2) || inEllipse(px, py, 16, 17.3, 3.2, 1.8))) shade = t > 0.2 ? 3 : 2;
+      } else if (side) {
+        shade = 0;
+      }
+      if (shade !== shadeRun || paw !== pawRow) { flush(); pawRow = paw; if (shade >= 0) { shadeRun = shade; start = x; len = 1; } }
+      else if (shade >= 0) len++;
+    }
+    flush();
+  }
+  return { runs, paws };
+}
+
+const ART = new Map(MASCOTS.map((m) => [m.id, catPaths(m)]));
+const SHADES = ["s0", "s1", "s2", "s3"] as const;
 
 const SLOTS = [
-  { side: "left", seed: 4, delay: "0.25s" },
-  { side: "right", seed: 11, delay: "0.55s" },
+  { side: "left", delay: "0.25s" },
+  { side: "right", delay: "0.55s" },
 ] as const;
 
 const SWAP_DELAY = 190;
@@ -144,137 +93,39 @@ function nextIndex(current: number, taken: number) {
   return next === taken ? (next + 1) % MASCOTS.length : next;
 }
 
-function Eye({ kind, x, y }: { kind: EyeKind; x: number; y: number }) {
-  if (kind === "happy") {
-    return (
-      <path d={`M${x - 2.7} ${y + 1.3}q2.7-3.6 5.4 0`} className={styles.line} />
-    );
-  }
-
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g className={styles.blink}>
-        <rect x="-2.3" y="-3.8" width="4.6" height="7.6" rx="2.3" />
-        <circle cx="0.7" cy="-1.7" r="0.95" className={styles.glint} />
-      </g>
-    </g>
-  );
-}
-
-function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const { eyes } = mascot;
-
+function MascotArt({ mascot }: { mascot: Mascot }) {
+  const { runs, paws } = ART.get(mascot.id)!;
   return (
     <svg
       viewBox="0 0 64 56"
       aria-hidden="true"
       focusable="false"
+      shapeRendering="crispEdges"
       className={styles.art}
-      data-tone={mascot.tone}
+      data-coat={mascot.coat}
     >
-      <defs>
-        <clipPath id={`${uid}-ledge`}>
-          <rect x="-12" y="-20" width="88" height="63" />
-        </clipPath>
-        <clipPath id={`${uid}-shape`}>{mascot.shape}</clipPath>
-        <pattern
-          id={`${uid}-grain`}
-          width="4"
-          height="4"
-          patternUnits="userSpaceOnUse"
-          patternTransform={`rotate(${(seed * 17) % 90})`}
-        >
-          <circle cx="1" cy="1" r="0.55" fill="var(--mascot-ink)" fillOpacity="0.18" />
-          <circle cx="3" cy="2.8" r="0.45" fill="var(--mascot-glint)" fillOpacity="0.22" />
-        </pattern>
-        <radialGradient id={`${uid}-light`} cx="34%" cy="22%" r="72%">
-          <stop offset="0" className={styles.lightStop} stopOpacity="0.46" />
-          <stop offset="0.48" className={styles.lightStop} stopOpacity="0.08" />
-          <stop offset="1" className={styles.darkStop} stopOpacity="0.14" />
-        </radialGradient>
-      </defs>
-
-      <g clipPath={`url(#${uid}-ledge)`}>
-        <g className={styles.body}>
-          <g className={styles.shade} transform="translate(2.6 1.7)">
-            {mascot.shape}
-          </g>
-          <g className={styles.base}>{mascot.shape}</g>
-          <g clipPath={`url(#${uid}-shape)`}>
-            <rect width="64" height="56" fill={`url(#${uid}-light)`} />
-            <rect
-              width="64"
-              height="56"
-              fill={`url(#${uid}-grain)`}
-            />
-            <g className={styles.rim}>{mascot.shape}</g>
-          </g>
-          <g className={styles.face}>
-            {mascot.details}
-            {mascot.brows && (
-              <path
-                d={`M${eyes.left[0] - 2.4} ${eyes.left[1] - 6}l3.8-.8M${eyes.right[0] - 1.4} ${eyes.right[1] - 6.8}l3.8.8`}
-                className={styles.brows}
-              />
-            )}
-            <Eye kind={eyes.kind} x={eyes.left[0]} y={eyes.left[1]} />
-            <Eye kind={eyes.kind} x={eyes.right[0]} y={eyes.right[1]} />
-            {mascot.cheeks !== false &&
-              [
-                [eyes.left[0] - 3.4, eyes.left[1] + 5],
-                [eyes.right[0] + 3.4, eyes.right[1] + 5],
-              ].map(([cx, cy]) => (
-                <ellipse
-                  key={cx}
-                  cx={cx}
-                  cy={cy}
-                  rx="2.5"
-                  ry="1.3"
-                  className={styles.cheek}
-                />
-              ))}
-          </g>
-          {mascot.accessory}
+      <g className={styles.body}>
+        {runs.map((d, i) => d && <path key={i} d={d} className={styles[SHADES[i]]} />)}
+        <g className={styles.face}>
+          {[22, 38].map((x) => (
+            <g key={x} className={styles.blink}>
+              <rect x={x} y="26" width="4" height="6" className={styles.eye} />
+              <rect x={x + 2} y="26" width="2" height="2" className={styles.eyeGlint} />
+            </g>
+          ))}
+          <rect x="30" y="34" width="4" height="2" className={styles.nose} />
         </g>
       </g>
-
       <g className={styles.hands}>
-        {[20.5, 43.5].map((x, index) => (
-          <g key={x} transform={`rotate(${index ? 6 : -6} ${x} 44.5)`}>
-            <rect
-              x={x - 5.4}
-              y="42.3"
-              width="11.6"
-              height="6"
-              rx="3"
-              className={styles.shade}
-            />
-            <rect
-              x={x - 6}
-              y="41.4"
-              width="11.6"
-              height="5.8"
-              rx="2.9"
-              className={styles.base}
-            />
-            <path
-              d={`M${x - 1.6} 42.6v2.4M${x + 1.6} 42.6v2.4`}
-              className={styles.knuckles}
-            />
-          </g>
-        ))}
+        {paws.map((d, i) => d && <path key={i} d={d} className={styles[SHADES[i]]} />)}
       </g>
     </svg>
   );
 }
 
-/** Two textured mascots peeking over the About heading. Click one to swap it. */
+/** Two pixel cats peeking over the About heading. Click one to swap it. */
 export function AboutMascots() {
-  const [picked, setPicked] = useState<[number, number]>([
-    CLAUDE_INDEX,
-    STAR_INDEX,
-  ]);
+  const [picked, setPicked] = useState<[number, number]>([0, 1]);
   const [ducking, setDucking] = useState<[boolean, boolean]>([false, false]);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const timers = useRef<number[]>([]);
@@ -387,7 +238,7 @@ export function AboutMascots() {
         aria-label={`Swap the ${mascot.name} mascot for the ${upcoming.name}`}
         onClick={() => swap(index)}
       >
-        <MascotArt mascot={mascot} seed={slot.seed} />
+        <MascotArt mascot={mascot} />
       </button>
     );
   });

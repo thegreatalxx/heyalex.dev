@@ -7,13 +7,23 @@ import { navigationConfig } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  // Past the skyline, the header gets a solid strip so the text links stay
+  // readable over the content scrolling beneath them.
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const update = () => setSolid(window.scrollY > window.innerHeight * 0.6);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [pathname]);
 
   return (
-    <header className="pointer-events-none sticky top-3 z-40 mx-auto -mb-11 flex h-11 w-full max-w-[var(--frame-max-w)] items-center justify-between gap-4 px-6 sm:top-4">
+    <header data-solid={solid || pathname !== "/" || undefined} className="pointer-events-none sticky top-3 z-40 mx-auto -mb-11 flex h-11 w-full max-w-[var(--frame-max-w)] items-center justify-between gap-4 px-6 sm:top-4">
       <nav
         aria-label={navigationConfig.label}
         className={cn(styles.headerReveal, "no-js-visible pointer-events-auto flex items-center gap-2")}
@@ -32,28 +42,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1.5 md:flex">
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            focusable="false"
-            className="mx-0.5 size-4 shrink-0 text-muted-foreground/60"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="3" cy="4" r="1.25" fill="currentColor" stroke="none" />
-            <path d="M7.5 4H13M3 9v3h5" />
-            <circle
-              cx="12.5"
-              cy="12"
-              r="1.25"
-              className="fill-primary/70"
-              stroke="none"
-            />
-          </svg>
+        <div className="hidden items-center gap-1 md:flex">
           {siteNavigationItems.filter((item) => item.id !== "home").map((item) => {
             const active = isNavigationItemActive(item, pathname);
             return (
@@ -64,10 +53,7 @@ export function SiteHeader() {
                 data-active={active}
                 className={cn(styles.tab, item.id === "components" && styles.accent)}
               >
-                <span className={styles.label}>{item.label}</span>
-                <span aria-hidden="true" className={styles.tile}>
-                  <item.Icon className="text-foreground" />
-                </span>
+                <span className={styles.label}>{item.label.toLowerCase()}</span>
               </NavAnchor>
             );
           })}

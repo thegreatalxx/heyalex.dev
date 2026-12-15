@@ -777,3 +777,11 @@ code[data-theme*=" "] span,
 .skip-to-content:focus {
   top: 0;
 }
+
+/* Wide screens: the frame fills the window like the skyline, keeping a 4rem
+   gutter each side for the section rail and the dot grid. */
+@media (min-width: 1024px) {
+  :root {
+    --frame-max-w: min(100rem, calc(100vw - 8rem));
+  }
+}

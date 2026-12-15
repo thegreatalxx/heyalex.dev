@@ -280,3 +280,16 @@
     transform: scaleY(0.12);
   }
 }
+
+/* Pixel cats: four dithered shades per coat, darkest first. */
+.art[data-coat="blue"] { --c0: 19 54 103; --c1: 35 112 190; --c2: 169 220 249; --c3: 246 251 255; --eye: 8 14 28; }
+.art[data-coat="ginger"] { --c0: 110 44 12; --c1: 201 98 34; --c2: 243 162 82; --c3: 255 228 190; --eye: 26 14 6; }
+.art[data-coat="tabby"] { --c0: 38 42 52; --c1: 92 99 114; --c2: 162 170 184; --c3: 232 236 243; --eye: 70 120 40; }
+.art[data-coat="tux"] { --c0: 8 9 13; --c1: 30 32 42; --c2: 214 218 228; --c3: 250 251 253; --eye: 196 214 60; }
+.s0 { fill: rgb(var(--c0)); }
+.s1 { fill: rgb(var(--c1)); }
+.s2 { fill: rgb(var(--c2)); }
+.s3 { fill: rgb(var(--c3)); }
+.eye { fill: rgb(var(--eye)); }
+.eyeGlint { fill: rgb(255 255 255 / 0.85); }
+.nose { fill: rgb(232 128 150); }

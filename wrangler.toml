@@ -16,6 +16,7 @@ enabled = true
 [vars]
 LASTFM_USER = "thegreatalxx"
 GH_USER = "thegreatalxx"
+ASHY_USER = "alex"
 
 # STATUS: live status overrides + link-preview media
 [[kv_namespaces]]

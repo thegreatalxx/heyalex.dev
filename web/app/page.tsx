@@ -8,6 +8,7 @@ import { GitHubSection, getGithubCalendar } from "@/components/landing/github-se
 import { Hero } from "@/components/landing/hero";
 import { Insights } from "@/components/landing/insights";
 import { TorontoSkyline } from "@/components/landing/toronto-skyline";
+import { TokenBurn } from "@/components/landing/token-burn";
 import { Skills } from "@/components/landing/skills";
 import { PixelDissolve } from "@/components/ui/pixel-dissolve";
 import { SideNote } from "@/components/shared/side-note";
@@ -60,6 +61,10 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
 // Disabled sections (experience, services, workflow, contact) are intentionally
 // omitted here so Turbopack does not include their client chunks in `/` while
 // their sectionFlags remain false. Re-add a factory here when enabling one.
+type GridSection = SectionId | "tokens";
+// Sections that take the whole row on wide screens.
+const FULL_ROW = new Set<GridSection>(["github", "socials"]);
+
 const staticSections: Partial<
   Record<Exclude<SectionId, "github">, () => ReactElement>
 > = {
@@ -102,6 +107,10 @@ export default async function Home() {
   const visibleSections = siteConfig.sectionOrder.filter(
     (id) => siteConfig.sectionFlags[id] && (id !== "github" || showGithub),
   );
+  // Token stats sit beside About; on wide screens sections pair up two a row.
+  const gridSections: GridSection[] = visibleSections.flatMap((id) =>
+    id === "about" ? [id, "tokens" as const] : [id],
+  );
 
   return (
     <>
@@ -113,16 +122,15 @@ export default async function Home() {
           <TorontoSkyline />
           <Hero />
         </div>
-        {siteConfig.sectionOrder.map((sectionId) => {
-          if (
-            !siteConfig.sectionFlags[sectionId] ||
-            (sectionId === "github" && !showGithub)
-          ) {
-            return null;
-          }
+        <div className="lg:grid lg:grid-cols-2 lg:items-stretch">
+        {gridSections.map((sectionId) => {
 
           const renderSection =
-            sectionId === "github" ? null : staticSections[sectionId];
+            sectionId === "tokens"
+              ? () => <TokenBurn />
+              : sectionId === "github"
+                ? null
+                : staticSections[sectionId];
           if (sectionId !== "github" && !renderSection) {
             return null;
           }
@@ -133,29 +141,32 @@ export default async function Home() {
             ) : (
               renderSection!()
             );
-          const note = sectionNotes[sectionId];
+          const note = sectionId === "tokens" ? undefined : sectionNotes[sectionId];
 
           return (
             <div
               key={sectionId}
               id={sectionId}
-              className="relative bg-background scroll-mt-20"
+              className={`relative bg-background scroll-mt-20 ${FULL_ROW.has(sectionId) ? "lg:col-span-2" : "lg:odd:border-r lg:odd:border-dashed"}`}
             >
               {note && <SideNote side={note.side}>{note.text}</SideNote>}
               {content}
             </div>
           );
         })}
+        </div>
       </main>
       <Footer />
       <HomeSectionRail
         items={[
           { id: "hero", label: "Top" },
-          ...visibleSections.map((id) => ({
+          ...gridSections.map((id) => ({
             id,
             label:
               id === "github"
                 ? "GitHub"
+                : id === "tokens"
+                  ? "Tokens"
                 : id === "projects"
                   ? projectsSectionConfig.title
                   : id === "skills"

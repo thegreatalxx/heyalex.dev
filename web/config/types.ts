@@ -541,7 +541,7 @@ export interface SiteNavigationItem {
   id: string;
   label: string;
   href: string;
-  icon: "home" | "work" | "resume";
+  icon: "home" | "work" | "resume" | "uses";
   order: number;
   /** Served by the main worker, not Next: render a plain <a> so Next
    *  doesn't prefetch it as an RSC route (that request 404s). */
