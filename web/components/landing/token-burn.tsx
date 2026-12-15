@@ -1,34 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ashyConfig, ashyEmbedUrl, ashyProfileUrl } from "@/config/ashy";
 
-/* Live coding-agent token totals from ashy (ashyftw.pages.dev), through the
-   main worker's /api/ashy, plus the last.fm track from /api/music. Both are
-   fetched in the browser; each part stays hidden until it has real data. */
-
-type Ashy = {
-  url: string;
-  tokens: number;
-  costUSD: number;
-  activeDays: number;
-  streak: number;
-  longestStreak: number;
-  models: number;
-  tools: number;
-  rank: number;
-  of: number;
-  updated: string | null;
-  days: [string, number][];
-};
+/* ashy's live embed cards (see config/ashy.ts), plus the last.fm track from
+   the main worker's /api/music, which stays hidden until it has a track. */
 
 type Music = { now: boolean; track: string; artist: string; at: number | null } | null;
 
-const ROWS = 7;
-const BLOCKS = " ▁▂▃▄▅▆▇█";
-
-const compact = new Intl.NumberFormat("en-CA", { notation: "compact", maximumFractionDigits: 2 });
-const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const dayFmt = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
 const ago = new Intl.RelativeTimeFormat("en-CA", { numeric: "auto" });
 
 function since(ms: number) {
@@ -39,94 +18,43 @@ function since(ms: number) {
 }
 
 /** One column per day, ROWS characters tall, using eighth blocks for the top cell. */
-function chartRows(days: [string, number][]) {
-  const peak = Math.max(1, ...days.map(([, t]) => t));
-  const heights = days.map(([, t]) => (t / peak) * ROWS * 8);
-  return Array.from({ length: ROWS }, (_, r) => {
-    const floor = (ROWS - 1 - r) * 8;
-    return heights
-      .map((h) => {
-        const fill = Math.max(0, Math.min(8, Math.round(h - floor)));
-        return (BLOCKS[fill] ?? " ").repeat(3);
-      })
-      .join("");
-  });
-}
-
 export function TokenBurn() {
-  const [data, setData] = useState<Ashy | null>(null);
   const [music, setMusic] = useState<Music>(null);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const get = <T,>(path: string) =>
-      fetch(path, { signal: controller.signal })
-        .then((r) => (r.ok ? (r.json() as Promise<T>) : null))
-        .catch(() => null);
-    get<Ashy>("/api/ashy").then((d) => (d && Array.isArray(d.days) ? setData(d) : setFailed(true)));
-    const loadMusic = () => get<Music>("/api/music").then((m) => setMusic(m && m.track ? m : null));
+    let live = true;
+    const loadMusic = () =>
+      fetch("/api/music")
+        .then((r) => (r.ok ? (r.json() as Promise<Music>) : null))
+        .then((m) => live && setMusic(m && m.track ? m : null))
+        .catch(() => {});
     loadMusic();
     const timer = window.setInterval(loadMusic, 60_000);
     return () => {
-      controller.abort();
+      live = false;
       window.clearInterval(timer);
     };
   }, []);
 
-  const rows = data ? chartRows(data.days) : [];
-  const peak = data?.days.reduce((a, b) => (b[1] > a[1] ? b : a), data.days[0]);
-  const total30 = data?.days.reduce((sum, [, t]) => sum + t, 0) ?? 0;
-
   return (
-    <section aria-labelledby="tokens-heading" className="no-js-visible border-t border-dashed pt-6">
+    <section aria-labelledby="tokens-heading">
       <h2 id="tokens-heading" className="section-heading">
-        Tokens burned
+        {ashyConfig.title}
       </h2>
-      <div className="space-y-5 px-6 pt-4 pb-2 font-mono text-sm">
-        {data ? (
-          <>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-              {[
-                ["all time", `${compact.format(data.tokens)}`],
-                ["est. spend", money.format(data.costUSD)],
-                ["streak", `${data.streak}d`],
-                ["rank", `${data.rank}/${data.of}`],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className="text-lg text-foreground tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <figure className="space-y-2">
-              <pre
-                role="img"
-                aria-label={`Daily tokens over the last 30 days: ${compact.format(total30)} in total, peak ${compact.format(peak?.[1] ?? 0)} on ${peak ? dayFmt.format(new Date(peak[0])) : ""}.`}
-                className="overflow-x-auto text-[11px] leading-none text-foreground/80"
-              >
-                {rows.join("\n")}
-              </pre>
-              <figcaption className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground">
-                <span>
-                  {dayFmt.format(new Date(data.days[0][0]))} → {dayFmt.format(new Date(data.days.at(-1)![0]))}
-                  {" · "}
-                  {compact.format(total30)} in 30 days
-                </span>
-                <a
-                  href={data.url}
-                  className="underline decoration-border underline-offset-4 hover:text-foreground"
-                >
-                  via ashy
-                </a>
-              </figcaption>
-            </figure>
-          </>
-        ) : (
-          <p className="text-muted-foreground">{failed ? "token stats are unavailable right now." : "loading token stats…"}</p>
-        )}
+      <div className="space-y-3 border-b border-dashed px-6 py-4 font-mono text-sm">
+        <p className="text-muted-foreground">
+          {ashyConfig.intro}{" "}
+          <a
+            href={ashyProfileUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
+          >
+            Full profile on ashy
+          </a>
+        </p>
         {music ? (
-          <p className="border-t border-dashed pt-4 text-muted-foreground">
+          <p className="text-muted-foreground">
             <span aria-hidden="true">♪ </span>
             {music.now ? "now playing" : `last played${music.at ? ` ${since(music.at)}` : ""}`}
             {": "}
@@ -135,6 +63,20 @@ export function TokenBurn() {
           </p>
         ) : null}
       </div>
+      <ul className="grid gap-px bg-border/60 lg:grid-cols-2">
+        {ashyConfig.cards.map((card) => (
+          <li key={card.id} className="bg-background p-3 sm:p-4">
+            <iframe
+              src={ashyEmbedUrl(card)}
+              title={`${card.label} (live, from ashy)`}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+              className="block h-[540px] w-full border-0 [color-scheme:light] sm:h-[480px]"
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
