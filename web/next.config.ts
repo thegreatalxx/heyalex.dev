@@ -38,6 +38,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  /* This app has its own lockfile. Pinning the root stops a package-lock.json at
+     the repo root (from `npm install` there, for wrangler) from making Next treat
+     the whole repo as the workspace, in dev and in the OpenNext build. */
+  outputFileTracingRoot: __dirname,
+  turbopack: { root: __dirname },
   outputFileTracingIncludes: {
     "/**": ["./lib/fonts/**/*"],
   },
