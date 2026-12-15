@@ -778,6 +778,10 @@ export default {
     const page = async (markdown, html, policy) => md
       ? new Response(m === "HEAD" ? null : markdown, { headers: MD_HEADERS })
       : new Response(m === "HEAD" ? null : html(), { headers: { "content-type": "text/html; charset=utf-8", vary: "Accept", "cache-control": "public, max-age=300", "content-security-policy": await policy(), ...SEC } });
+    // the Next.js front end (web/), when the WEB service binding is set: it renders the home page and the
+    // /work/<id> pages for browsers. agents asking for markdown, and every api, stay with this worker.
+    const toWeb = env.WEB && !md && m !== "POST" && (p === "/" || p === "/index.html" || /^\/work\/[a-z0-9-]+\/?$/.test(p));
+    if (toWeb) return env.WEB.fetch(req);
     if (p === "/" || p === "/index.html") return page(LLMS, () => HOME, csp);
     if (p === "/resume" || p === "/resume/") return page(RESUME_MD, () => RESUME_HTML, () => (RESUME_CSP_PROMISE ||= cspFor(RESUME_HTML)));
     const tm = /^\/(about|contact|privacy)\/?$/.exec(p), tp = tm && TRUST_PAGES.get(tm[1]);
@@ -792,6 +796,8 @@ export default {
     if (p === "/llms.txt") return new Response(LLMS, { headers: { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (p === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://heyalex.dev/</loc></url><url><loc>https://heyalex.dev/resume</loc></url><url><loc>https://heyalex.dev/fast</loc></url><url><loc>https://heyalex.dev/about</loc></url><url><loc>https://heyalex.dev/contact</loc></url><url><loc>https://heyalex.dev/privacy</loc></url><url><loc>https://heyalex.dev/mcp</loc></url>' + PROJECTS.map(x => `<url><loc>https://heyalex.dev/work/${x.id}</loc></url>`).join("") + PGDATA.map(x => `<url><loc>https://heyalex.dev/${x.id}</loc></url>`).join("") + '</urlset>', { headers: { "content-type": "application/xml" } });
     if (p === "/.well-known/security.txt") return new Response("Contact: mailto:hi@heyalex.dev\nExpires: 2027-10-28T00:00:00Z\n", { headers: { "content-type": "text/plain" } });
+    // anything this worker doesn't know (Next's /_next/* bundles, /sky.js, its images) goes to the front end
+    if (env.WEB && !md) return env.WEB.fetch(req);
     if (md) return new Response(m === "HEAD" ? null : NOT_FOUND_MD, { status: 404, headers: { ...MD_HEADERS, "x-robots-tag": "noindex" } });
     return new Response(m === "HEAD" ? null : NOT_FOUND, { status: 404, headers: { "content-type": "text/html; charset=utf-8", vary: "Accept", "x-robots-tag": "noindex", "cache-control": "public, max-age=300", "content-security-policy": NOT_FOUND_CSP, ...SEC } });
   },

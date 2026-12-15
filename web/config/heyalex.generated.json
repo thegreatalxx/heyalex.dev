@@ -1,0 +1,248 @@
+{
+  "projects": [
+    {
+      "id": "kept",
+      "n": "Kept",
+      "y": "Nov 2026",
+      "d": "A private AI for one business, living on its own Mac.",
+      "art": "kept",
+      "stack": "Swift · macOS · Ollama · local models",
+      "what": "A private AI that lives on a business's own Mac. It learns that one company from its own info and docs, and runs locally on Ollama instead of a monthly AI subscription.",
+      "how": [
+        "Buy a one-time license key and install the Mac app.",
+        "A setup wizard asks for the business's info and docs and builds a knowledge base the AI answers from.",
+        "Or skip setup: I configure a Mac, ship it, and the company keeps adding to it from a dashboard."
+      ],
+      "next": "Launch. It's built; I'm saving up for the Apple developer certificate and the kept.computer domain so I can sign it and ship it.",
+      "links": []
+    },
+    {
+      "id": "conduit",
+      "n": "Conduit",
+      "y": "Oct 2026",
+      "d": "A desk box for talking to my AI agents. Started as Fo Voice.",
+      "art": "conduit",
+      "stack": "ESP32 buttons · touchscreen · ZimaBoard relay · Whisper · Claude + the Fo MCP server",
+      "what": "A desk box for talking to my AI agents without picking up a phone. It started as Fo Voice, a three-button ESP32 remote, and grew a touchscreen and a 3D-printed case.",
+      "built": "Wajo GSD hackathon, Oct 17–19, 2026, and I kept going after",
+      "how": [
+        "Hold Talk and speak. The ESP32 buttons send the audio to a relay running on my ZimaBoard.",
+        "Whisper turns it into text, then Claude runs it through the Fo MCP server and Fo does the thing. It reads the plan back before acting.",
+        "The screen shows Fo's status, today's requests and whether they worked, quick actions (my day, send a text, set a reminder), and a switcher for Fo, Claude, OpenCode, and Antigravity."
+      ],
+      "broke": "I did 50+ test runs. About 20 failed early, across the UI, the hardware, and the software. I reworked every layer until it ran 30+ times clean. It still owns up when it misses: \"Didn't catch that. Hold the button and speak.\"",
+      "next": "Make answers come back out of the box. Right now it only listens: the ESP32 sends to Fo, and nothing comes back through it. After that, an LED strip and better buttons. The parts are already on my desk.",
+      "links": [
+        [
+          "Launch post on X",
+          "https://x.com/thealxlabs/status/2112234573170131254"
+        ]
+      ]
+    },
+    {
+      "id": "architect",
+      "n": "Architect",
+      "y": "Feb 2026",
+      "d": "An AI code reviewer. Paste code or link a repo, and get scores and fixes.",
+      "art": "arch",
+      "stack": "TypeScript · React · Supabase · OpenRouter",
+      "what": "A free AI code reviewer. Paste code, link a GitHub repo, or drop in a folder, and it scores quality, security, performance, and docs, with specific fixes.",
+      "how": [
+        "Sign in with GitHub, Google, or email (Supabase, with row-level security).",
+        "A GitHub app pulls the repo, and a secret scanner flags keys before anything leaves.",
+        "The code goes to a model through OpenRouter (Mistral 7B by default, swappable), and you get a score per category plus a public link to share."
+      ],
+      "broke": "Big repos don't fit in the model's context. Anything past about 100k characters gets cut, and the model is told it only saw part. It's great for a module and useless for a monorepo.",
+      "next": null,
+      "links": [
+        [
+          "Architect on GitHub",
+          "https://github.com/thegreatalxx/ARCHITECT"
+        ]
+      ]
+    },
+    {
+      "id": "pagecraft",
+      "n": "Pagecraft Studio",
+      "y": "2026",
+      "d": "My web studio. AI-ready websites for small businesses.",
+      "art": "page",
+      "stack": "Web studio",
+      "what": "My web studio. I build fast, AI-ready websites for small businesses: one page or a few, plus an optional monthly care plan for hosting, security, and small edits.",
+      "links": []
+    },
+    {
+      "id": "mono",
+      "n": "Mono",
+      "y": "Jan 2026",
+      "d": "A brutalist timer and stopwatch for iPad and Mac, in Swift.",
+      "art": "mono",
+      "stack": "Swift · SwiftUI · ActivityKit",
+      "what": "A brutalist timer and stopwatch: one app for iPad and one for the Mac.",
+      "how": [
+        "iPad: built for landscape, with Live Activities so the timer sits on the Lock Screen.",
+        "Mac: lives in the menu bar, with full keyboard control and an optional always-on-top window.",
+        "Both log your sessions and show your totals and your longest run."
+      ],
+      "broke": "Session history only lived in memory, so quitting the app wiped it. Live Activities won't run in the simulator, so every test meant using a real device. On the Mac, the menu bar timer lags about a second behind.",
+      "next": "Save history with Core Data, add CSV/JSON export, and custom presets and sounds. Maybe an Apple Watch app.",
+      "links": [
+        [
+          "Mono for iOS on GitHub",
+          "https://github.com/thegreatalxx/Mono-iOS"
+        ],
+        [
+          "Mono for macOS on GitHub",
+          "https://github.com/thegreatalxx/Mono-macOS"
+        ]
+      ]
+    },
+    {
+      "id": "aether-weather",
+      "n": "Aether",
+      "y": "Jan 2026",
+      "d": "A weather app with everything stripped out.",
+      "art": "aether",
+      "stack": "React · Vite · Tailwind · OpenWeatherMap",
+      "what": "A weather app with everything stripped out: pure black or pure white, big numbers, and nothing else.",
+      "how": [
+        "It finds you automatically, or you can search any city.",
+        "It shows current conditions, the next 8 hours, and 5 days, from OpenWeatherMap.",
+        "Tap any number to see the detail behind it, in Celsius or Fahrenheit."
+      ],
+      "links": [
+        [
+          "Aether on GitHub",
+          "https://github.com/thegreatalxx/aether-weather"
+        ]
+      ]
+    },
+    {
+      "id": "exif-dashboard",
+      "n": "EXIF Dashboard Pro",
+      "y": "Jan 2026",
+      "d": "Drop in your photos and see how you actually shoot.",
+      "art": "exif",
+      "stack": "Python · Streamlit · Plotly · Folium",
+      "what": "Drop in a folder of photos and see how you actually shoot.",
+      "how": [
+        "Upload a ZIP or single photos: JPG, PNG, TIFF, and RAW (CR2, NEF, ARW).",
+        "Pillow reads the camera, lens, ISO, aperture, focal length, time, and GPS.",
+        "Pandas crunches it, Plotly charts it, and Folium pins every geotagged shot on a map."
+      ],
+      "broke": "EXIF isn't friendly. Aperture and focal length are stored as fractions, and GPS as degrees, minutes, and seconds, so everything had to be converted before a single chart made sense.",
+      "links": [
+        [
+          "EXIF Dashboard Pro on GitHub",
+          "https://github.com/thegreatalxx/exif-dashboard-pro"
+        ]
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "business",
+      "n": "Business",
+      "tag": "Payments",
+      "sub": "Payments · Financial literacy · Web studio",
+      "art": "biz",
+      "d": "A payments business, a youth financial literacy account, and my web studio.",
+      "desc": "Alexander Wondwossen's business experience: a payments business, a youth financial literacy account, and Pagecraft Studio.",
+      "sections": [
+        {
+          "h": "Payments",
+          "p": "I started my own business selling payments."
+        },
+        {
+          "h": "Financial literacy",
+          "p": "I run a financial literacy account for young people."
+        },
+        {
+          "h": "Pagecraft Studio",
+          "p": "My web studio. I build fast, AI-ready websites for small businesses: one page or a few, plus an optional monthly care plan for hosting, security, and small edits.",
+          "links": [
+            [
+              "Pagecraft Studio",
+              "/work/pagecraft"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "resume": {
+    "name": "Alexander Wondwossen",
+    "role": "AI tools, native Apple apps, and small hardware that talks to AI agents",
+    "place": "Toronto",
+    "looking": "Looking for a real part-time job in 2027",
+    "summary": "I build AI tools, native Apple apps, and small hardware that talks to AI agents. I build in public as TheAlxLabs, and I like shipping more than planning.",
+    "facts": [
+      [
+        "Good at",
+        "Shipping AI agent products fast"
+      ],
+      [
+        "Learning",
+        "ESP32 firmware, Whisper, and MCP servers"
+      ],
+      [
+        "Stack",
+        "Swift · TypeScript · Python · ESP32"
+      ],
+      [
+        "Tools",
+        "Swift for Apple apps, TypeScript for the web, and Claude as a pair programmer"
+      ],
+      [
+        "Hardware",
+        "ESP32 boards, Raspberry Pi 3s, and a ZimaBoard running the relay"
+      ]
+    ],
+    "links": [
+      [
+        "Email",
+        "mailto:hi@heyalex.dev",
+        "hi@heyalex.dev"
+      ],
+      [
+        "GitHub",
+        "https://github.com/thegreatalxx",
+        "github.com/thegreatalxx"
+      ],
+      [
+        "X",
+        "https://x.com/thealxlabs",
+        "x.com/thealxlabs"
+      ],
+      [
+        "Builds",
+        "https://thealxlabs.ca",
+        "thealxlabs.ca"
+      ]
+    ],
+    "work": [
+      "kept",
+      "conduit",
+      "architect",
+      "mono",
+      "exif-dashboard",
+      "aether-weather"
+    ],
+    "replies": "Replies usually within a day.",
+    "education": {
+      "level": "Grade 8",
+      "where": "Toronto",
+      "years": "graduating high school in 2031",
+      "items": [
+        [
+          "Science fair",
+          "My project showed how local AI works, with AI models running on your own computer instead of in the cloud."
+        ],
+        [
+          "Waterloo contests",
+          "Took part in the Beaver Computing Challenge and the Gauss math contest, 2025 and 2026."
+        ]
+      ]
+    }
+  }
+}
