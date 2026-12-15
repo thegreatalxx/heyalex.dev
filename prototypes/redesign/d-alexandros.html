@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Alexander Wondwossen · ΑΛΕΞΑΝΔΡΟΣ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --marble:#f3eee4;--stone:#e6dfd0;--ink:#1d1915;--dim:#6e665a;--line:#cfc5b2;
+  --terra:#b2472a;--gold:#a8853d;--night:#16130f;
+  --cap:Marcellus,"Trajan Pro",serif;--body:"EB Garamond",Garamond,Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  /* greek key, drawn once and repeated */
+  --key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cpath d='M0 18H8V2H24V14H16V8H20' fill='none' stroke='%23a8853d' stroke-width='2'/%3E%3Cpath d='M20 18H28V2' fill='none' stroke='%23a8853d' stroke-width='2'/%3E%3Cpath d='M28 18H40' fill='none' stroke='%23a8853d' stroke-width='2'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--marble);color:var(--ink);font:400 19px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}a:hover{color:var(--terra)}
+img{display:block;max-width:100%}
+.key{height:20px;background:var(--key) repeat-x center/40px 20px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.cap{font-family:var(--cap);text-transform:uppercase;letter-spacing:.14em}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none}
+
+/* top */
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-size:14px}
+nav .r{display:flex;gap:24px;align-items:center}nav .r a{text-decoration:none}
+.status{display:inline-flex;align-items:center;gap:8px;color:var(--dim)}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#5a8a4a}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:56px 0 72px}
+.over{font-size:13px;color:var(--gold);margin:0 0 22px}
+h1{font:400 clamp(48px,6.6vw,92px)/.98 var(--cap);letter-spacing:.02em;text-transform:uppercase;margin:0}
+h1 em{display:block;font:italic 400 .62em/1.2 var(--body);text-transform:none;letter-spacing:0;color:var(--terra);margin-top:10px}
+.lede{font-size:22px;line-height:1.5;margin:28px 0 0;max-width:30ch}
+.lede2{color:var(--dim);margin:14px 0 0;max-width:40ch}
+.cmd{margin-top:30px;display:inline-flex;gap:10px;align-items:center;background:var(--night);color:#e9e1cf;padding:12px 16px;border-radius:2px;font:400 14px var(--mono)}
+.cmd .p{color:var(--gold)}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.btn{font:400 13px var(--cap);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:13px 18px;border:1px solid var(--ink)}
+.btn.solid{background:var(--ink);color:var(--marble)}.btn:hover{background:var(--terra);border-color:var(--terra);color:#fff}
+figure{margin:0}
+.frame{position:relative;padding:12px;background:var(--stone);border:1px solid var(--line)}
+.frame img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:52% 40%;filter:saturate(.92) contrast(1.03)}
+figcaption{font-size:14px;color:var(--dim);margin-top:10px;font-style:italic}
+
+/* sections */
+.sec{padding:80px 0;border-top:1px solid var(--line)}
+.head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;margin-bottom:40px}
+h2{font:400 clamp(34px,4.4vw,56px)/1 var(--cap);text-transform:uppercase;letter-spacing:.06em;margin:0}
+h2 small{display:block;font:italic 400 20px var(--body);letter-spacing:0;text-transform:none;color:var(--gold);margin-bottom:10px}
+.head p{margin:0;color:var(--dim);max-width:34ch;text-align:right}
+
+/* campaigns */
+.feat{display:grid;grid-template-columns:300px 1fr;gap:48px;align-items:center;padding:36px;background:var(--night);color:#ece4d2;margin-bottom:12px;text-decoration:none}
+.feat:hover{color:#ece4d2}.feat:hover h3{color:#e0a07f}
+.coin{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #ffffff1a,0 20px 50px #0008}
+.feat .num{color:var(--gold);font:400 14px var(--cap);letter-spacing:.2em}
+.feat h3{font:400 clamp(44px,5vw,72px)/1 var(--cap);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 14px;transition:color .2s}
+.feat p{margin:0;font-size:21px;max-width:38ch}
+.feat .mono{display:block;margin-top:18px;color:#a99f8b}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:72px 1fr 1fr 110px;gap:24px;align-items:baseline;padding:24px 4px;text-decoration:none}
+.list .num{font:400 22px var(--cap);color:var(--gold)}
+.list h3{font:400 30px/1.1 var(--cap);text-transform:uppercase;letter-spacing:.05em;margin:0}
+.list p{margin:0;color:var(--dim)}
+.list .y{text-align:right;color:var(--dim)}
+.list .mono{display:block;margin-top:6px;color:var(--dim)}
+.list a:hover h3{color:var(--terra)}.list a:hover{background:#ece5d7}
+
+/* temple band */
+.band{position:relative;min-height:420px;display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;background:#6b5a44}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.25) brightness(.62)}
+.band blockquote{position:relative;margin:0;padding:40px 28px;max-width:900px}
+.band q{font:400 clamp(30px,4.4vw,58px)/1.15 var(--cap);text-transform:uppercase;letter-spacing:.05em;quotes:none}
+.band cite{display:block;margin-top:20px;font-style:italic;font-size:18px;opacity:.85}
+.band .credit{position:absolute;right:14px;bottom:10px;font-size:12px;opacity:.7;font-style:italic}
+
+/* three columns */
+.trio{display:grid;grid-template-columns:260px 1fr 1fr 1fr;gap:40px}
+.bust img{width:100%;aspect-ratio:3/5;object-fit:cover;object-position:50% 20%;filter:grayscale(.3) contrast(1.05)}
+.trio h3{font:400 20px var(--cap);text-transform:uppercase;letter-spacing:.12em;margin:0 0 6px}
+.trio .sub{font-style:italic;color:var(--gold);margin:0 0 18px}
+.trio dl{margin:0}.trio dt{font-weight:500;margin-top:14px}.trio dd{margin:2px 0 0;color:var(--dim)}
+
+/* now */
+.now{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.now div{padding:24px;border-right:1px solid var(--line)}.now div:last-child{border-right:0}
+.now .cap{font-size:12px;color:var(--gold);display:block;margin-bottom:8px}
+
+/* contact */
+.contact{background:var(--night);color:#ece4d2;padding:90px 0 70px}
+.contact .inner{display:grid;grid-template-columns:1fr 220px;gap:56px;align-items:center}
+.contact h2 small{color:var(--gold)}
+.mail{display:inline-block;margin-top:26px;font:400 clamp(32px,5vw,64px)/1 var(--cap);letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:6px}
+.mail:hover{color:#e0a07f}
+.contact p{color:#b4aa95;max-width:46ch}
+.contact .links{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font:400 13px var(--cap);letter-spacing:.14em;text-transform:uppercase}
+.contact .links a{text-decoration:none;color:#ece4d2}.contact .links a:hover{color:var(--gold)}
+footer{background:var(--night);color:#857b68;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;padding-bottom:30px}
+footer .key{opacity:.6}
+
+@media(max-width:900px){
+  .hero,.feat,.contact .inner{grid-template-columns:1fr;gap:32px}
+  .feat{padding:26px}.feat .coin{max-width:220px}
+  .list a{grid-template-columns:48px 1fr;gap:6px 16px}.list p,.list .y{grid-column:2;text-align:left}
+  .trio{grid-template-columns:1fr 1fr}.bust{grid-column:span 2}.bust img{aspect-ratio:16/9}
+  .now{grid-template-columns:1fr 1fr}.now div:nth-child(2){border-right:0}.now div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .head{grid-template-columns:1fr}.head p{text-align:left}
+  nav .r a:not(.keep){display:none}
+}
+@media(max-width:560px){.trio{grid-template-columns:1fr}.bust{grid-column:auto}.now{grid-template-columns:1fr}.now div{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="key" aria-hidden="true"></div>
+<div class="wrap">
+<nav>
+<span class="cap" style="font-size:15px">Alexander W.</span>
+<span class="r cap" style="font-size:12px"><a href="#campaigns">Campaigns</a><a href="#armory">Armory</a><a class="keep" href="/resume">Résumé</a><span class="status mono">Alex is around</span></span>
+</nav>
+
+<header class="hero">
+<div>
+<p class="over cap">ΑΛΕΞΑΝΔΡΟΣ · Toronto · MMXXVI</p>
+<h1>Alexander Wondwossen<em>the great-ish software dev</em></h1>
+<p class="lede">I build AI tools, native Apple apps, and small hardware that talks to AI agents.</p>
+<p class="lede2">I build in public as <a href="https://thealxlabs.ca">TheAlxLabs</a>, which means my bugs are public too. The original Alexander conquered the known world. I'm starting with Toronto.</p>
+<div class="cmd"><span class="p">$</span> git push origin macedon</div>
+<div class="actions"><a class="btn solid" href="#campaigns">See the campaigns</a><a class="btn" href="/resume">Open to work · 2027</a></div>
+</div>
+<figure>
+<div class="frame"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Alexander_the_Great_mosaic.jpg/1280px-Alexander_the_Great_mosaic.jpg" alt="Alexander the Great in battle, from the Alexander Mosaic in Pompeii"></div>
+<figcaption>The Alexander Mosaic, House of the Faun, Pompeii, c. 100 BC. Not me. Same energy.</figcaption>
+</figure>
+</header>
+</div>
+
+<div class="wrap">
+<div class="now">
+<div><span class="cap">Building</span>Kept, a private AI that lives on a business's own Mac</div>
+<div><span class="cap">Good at</span>Shipping AI agent products fast</div>
+<div><span class="cap">Learning</span>ESP32 firmware, Whisper, and MCP servers</div>
+<div><span class="cap">Wields</span><span class="mono">Swift · TypeScript · Python · ESP32</span></div>
+</div>
+</div>
+
+<section class="sec wrap" id="campaigns" style="border-top:0">
+<div class="head"><h2><small>Work</small>The Campaigns</h2><p>Seven campaigns so far, newest first. Fewer elephants than the original.</p></div>
+
+<a class="feat" href="/work/kept">
+<img class="coin" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Greece%2C_4th_century_BC_-_Tetradrachm-_Alexander_the_Great_%28obverse%29_-_1917.984.a_-_Cleveland_Museum_of_Art.tif/lossy-page1-1280px-Greece%2C_4th_century_BC_-_Tetradrachm-_Alexander_the_Great_%28obverse%29_-_1917.984.a_-_Cleveland_Museum_of_Art.tif.jpg" alt="A silver tetradrachm of Alexander the Great, 4th century BC">
+<div><span class="num">Α΄ · NOV 2026 · NOW BUILDING</span><h3>Kept</h3><p>A private AI for one business, living on its own Mac. No monthly AI subscription: it runs locally and learns that one company.</p><span class="mono">Swift · macOS · Ollama · local models</span></div>
+</a>
+
+<ul class="list">
+<li><a href="/work/conduit"><span class="num">Β΄</span><div><h3>Conduit</h3><span class="mono">ESP32 · Whisper · Claude · Fo MCP</span></div><p>A desk box for talking to my AI agents. Started as Fo Voice.</p><span class="y">Oct 2026</span></a></li>
+<li><a href="/work/architect"><span class="num">Γ΄</span><div><h3>Architect</h3><span class="mono">TypeScript · React · Supabase</span></div><p>An AI code reviewer. Paste code or link a repo, and get scores and fixes.</p><span class="y">Feb 2026</span></a></li>
+<li><a href="/work/pagecraft"><span class="num">Δ΄</span><div><h3>Pagecraft Studio</h3><span class="mono">Web studio</span></div><p>My web studio. AI-ready websites for small businesses.</p><span class="y">2026</span></a></li>
+<li><a href="/work/mono"><span class="num">Ε΄</span><div><h3>Mono</h3><span class="mono">Swift · SwiftUI · ActivityKit</span></div><p>A brutalist timer and stopwatch for iPad and Mac, in Swift.</p><span class="y">Jan 2026</span></a></li>
+<li><a href="/work/aether-weather"><span class="num">Ϛ΄</span><div><h3>Aether</h3><span class="mono">React · Vite · Tailwind</span></div><p>A weather app with everything stripped out.</p><span class="y">Jan 2026</span></a></li>
+<li><a href="/work/exif-dashboard"><span class="num">Ζ΄</span><div><h3>EXIF Dashboard Pro</h3><span class="mono">Python · Streamlit · Plotly</span></div><p>Drop in your photos and see how you actually shoot.</p><span class="y">Jan 2026</span></a></li>
+</ul>
+</section>
+
+<div class="band">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Henry_Bacon_-_The_Parthenon%2C_West_Facade_-_1927.5.3_-_Smithsonian_American_Art_Museum.jpg/1280px-Henry_Bacon_-_The_Parthenon%2C_West_Facade_-_1927.5.3_-_Smithsonian_American_Art_Museum.jpg" alt="" loading="lazy">
+<blockquote><q>I like shipping more than planning.</q><cite>Bought this domain and started building the site the same night.</cite></blockquote>
+<span class="credit">Henry Bacon, The Parthenon, West Facade</span>
+</div>
+
+<section class="sec wrap" id="armory" style="border-top:0">
+<div class="head"><h2><small>Off the battlefield</small>The Armory</h2><p>What I carry, what I wander off to, and the daily rites.</p></div>
+<div class="trio">
+<figure class="bust"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Alexander1256.jpg" alt="Marble statue of Alexander the Great" loading="lazy"><figcaption>Statue of Alexander. He clearly went to the gym. I did not.</figcaption></figure>
+<div><h3>Armory</h3><p class="sub">Uses</p><dl>
+<dt>Computer</dt><dd>MacBook Air</dd>
+<dt>Workflow</dt><dd>Terminal first, always.</dd>
+<dt>Building</dt><dd>Swift for Apple apps, TypeScript for the web, and Claude as a pair programmer.</dd>
+<dt>Hardware</dt><dd>ESP32 boards, Raspberry Pi 3s, and a ZimaBoard running the relay.</dd></dl></div>
+<div><h3>Odysseys</h3><p class="sub">Side quests</p><dl>
+<dt>Wallet card art</dt><dd>Custom Apple Wallet card skins. The defaults are boring.</dd>
+<dt>Weird domains</dt><dd>I collect them. This one counts.</dd>
+<dt>Photography</dt><dd>I shoot on a Nikon D7200, and built EXIF Dashboard Pro to see how.</dd>
+<dt>Business</dt><dd>A payments business, a youth financial literacy account, and my web studio.</dd></dl></div>
+<div><h3>Daily rites</h3><p class="sub">Routine</p><dl>
+<dt>Learn something</dt><dd>Usually by breaking it first.</dd>
+<dt>Ship something</dt><dd>Or push a commit and call it shipping.</dd>
+<dt>Gym</dt><dd>No. The cats get more exercise than I do.</dd>
+<dt>Sleep</dt><dd>A lot, honestly. No notes.</dd></dl></div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="wrap inner">
+<div>
+<h2><small>Contact</small>Send a messenger</h2>
+<a class="mail" href="mailto:hi@heyalex.dev">hi@heyalex.dev</a>
+<p>Jobs, collabs, or questions. Looking for a real part-time job in 2027: actual team, actual paycheque. Replies usually within a day, faster than a runner from Marathon.</p>
+<div class="links"><a href="https://github.com/thegreatalxx">GitHub</a><a href="https://x.com/thealxlabs">X</a><a href="https://thealxlabs.ca">TheAlxLabs</a><a href="https://buymeacoffee.com/alexthegreat">Buy me a coffee</a></div>
+</div>
+<img class="coin" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Greece%2C_Macedonia%2C_Alexander_the_Great_-_Tetradrachm-_Head_of_Young_Herakles_in_Lion_Skin_%28obverse%29_-_1916.981.a_-_Cleveland_Museum_of_Art.tif/lossy-page1-1280px-Greece%2C_Macedonia%2C_Alexander_the_Great_-_Tetradrachm-_Head_of_Young_Herakles_in_Lion_Skin_%28obverse%29_-_1916.981.a_-_Cleveland_Museum_of_Art.tif.jpg" alt="Silver tetradrachm of Alexander the Great showing Herakles in a lion skin" loading="lazy">
+</div>
+</section>
+<footer>
+<div class="key" aria-hidden="true"></div>
+<div class="wrap"><span>Toronto, not Macedon · heyalex.dev</span><span>Images: public domain and CC0, via Wikimedia Commons, Cleveland Museum of Art, Smithsonian</span></div>
+</footer>
+</body>
+</html>

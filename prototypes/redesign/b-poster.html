@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Direction B · Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{--bg:#fff;--ink:#0d0d0d;--dim:#707070;--line:#0d0d0d;--accent:#1f3dff;--f:Archivo,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--f);font-stretch:100%}
+a{color:inherit}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--line);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.bar>*{padding:12px 16px;border-right:2px solid var(--line);text-decoration:none}.bar>*:last-child{border-right:0}
+.bar a:hover{background:var(--accent);color:#fff}
+.live{display:flex;gap:8px;align-items:center}.live i{width:9px;height:9px;background:var(--accent);display:block;animation:b 1.4s steps(2) infinite}@keyframes b{50%{opacity:0}}
+.name{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(48px,14vw,230px);overflow-wrap:anywhere;line-height:.82;letter-spacing:-.01em;margin:0;padding:28px 16px 18px;border-bottom:2px solid var(--line)}
+.name span{display:block}.name span:last-child{color:var(--accent)}
+.intro{display:grid;grid-template-columns:2fr 1fr 1fr;border-bottom:2px solid var(--line)}
+.intro>*{padding:20px 16px 28px;border-right:2px solid var(--line)}.intro>*:last-child{border-right:0}
+.intro .big{font-size:clamp(22px,2.3vw,32px);font-weight:500;line-height:1.2;font-stretch:90%;margin:0}
+.k{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:8px}
+.cta{display:inline-block;margin-top:14px;background:var(--accent);color:#fff;padding:10px 14px;font-weight:700;text-decoration:none;text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+.cta:hover{background:var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:end;padding:44px 16px 12px;border-bottom:2px solid var(--line)}
+.sh h2{margin:0;font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(40px,7vw,96px);line-height:.85}
+.sh span{font-size:13px;font-weight:700;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.tile{position:relative;display:flex;flex-direction:column;min-height:300px;padding:16px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);text-decoration:none}
+.tile:nth-child(3n){border-right:0}
+.tile .y{font-size:13px;font-weight:700;text-transform:uppercase}
+.tile h3{margin:auto 0 8px;font-weight:800;font-stretch:75%;font-size:44px;line-height:.95;text-transform:uppercase}
+.tile p{margin:0;max-width:34ch}.tile .s{margin-top:12px;font-size:12px;color:var(--dim)}
+.tile:hover{background:var(--accent);color:#fff}.tile:hover .s{color:#fff}
+.tile.feat{grid-column:span 2;background:var(--ink);color:#fff}.tile.feat h3{font-size:clamp(64px,8vw,120px)}.tile.feat .s{color:#aaa}
+.tile.feat:hover{background:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--line)}
+.cols>div{padding:16px 16px 28px;border-right:2px solid var(--line)}.cols>div:last-child{border-right:0}
+.cols h4{margin:0 0 14px;font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:34px;line-height:1}
+.cols dl{margin:0}.cols dt{font-weight:700;margin-top:10px}.cols dd{margin:0;color:var(--dim)}
+.mail{display:block;padding:28px 16px;font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(48px,11vw,170px);line-height:.85;text-decoration:none;border-bottom:2px solid var(--line)}
+.mail:hover{background:var(--accent);color:#fff}
+footer{display:flex;justify-content:space-between;padding:14px 16px;font-size:13px;font-weight:600;text-transform:uppercase}
+@media(max-width:820px){.bar{grid-template-columns:1fr 1fr}.bar>*:nth-child(2){border-right:0}.bar>*:nth-child(-n+2){border-bottom:2px solid var(--line)}.intro,.grid,.cols{grid-template-columns:1fr}.intro>*,.cols>div,.tile{border-right:0}.intro>*{border-bottom:2px solid var(--line)}.intro>*:last-child,.cols>div:last-child{border-bottom:0}.cols>div{border-bottom:2px solid var(--line)}.tile.feat{grid-column:auto}.tile{min-height:220px}}
+</style>
+</head>
+<body>
+<div class="bar"><span>Alexander Wondwossen</span><a href="#work">Work</a><a href="/resume">Résumé</a><span class="live"><i></i>Alex is around</span></div>
+
+<h1 class="name"><span>Alexander</span><span>Wondwossen</span></h1>
+
+<div class="intro">
+<p class="big">I build AI tools, native Apple apps, and small hardware that talks to AI agents. From Toronto, in public as <a href="https://thealxlabs.ca">TheAlxLabs</a>.</p>
+<div><span class="k">Now</span>Building Kept, a private AI that lives on a business's own Mac. Learning ESP32 firmware, Whisper, and MCP servers.</div>
+<div><span class="k">Looking for</span>A real part-time job in 2027. Actual team, actual paycheque. Slightly terrifying.<br><a class="cta" href="/resume">Résumé →</a></div>
+</div>
+
+<div class="sh" id="work"><h2>Work</h2><span>07 projects · 2026</span></div>
+<div class="grid">
+<a class="tile feat" href="/work/kept"><span class="y">Nov 2026 · Building</span><h3>Kept</h3><p>A private AI for one business, living on its own Mac.</p><span class="s">Swift · macOS · Ollama · local models</span></a>
+<a class="tile" href="/work/conduit"><span class="y">Oct 2026</span><h3>Conduit</h3><p>A desk box for talking to my AI agents. Started as Fo Voice.</p><span class="s">ESP32 · Whisper · Claude</span></a>
+<a class="tile" href="/work/architect"><span class="y">Feb 2026</span><h3>Architect</h3><p>An AI code reviewer. Paste code or link a repo, and get scores and fixes.</p><span class="s">TypeScript · React · Supabase</span></a>
+<a class="tile" href="/work/pagecraft"><span class="y">2026</span><h3>Pagecraft Studio</h3><p>My web studio. AI-ready websites for small businesses.</p><span class="s">Web studio</span></a>
+<a class="tile" href="/work/mono"><span class="y">Jan 2026</span><h3>Mono</h3><p>A brutalist timer and stopwatch for iPad and Mac, in Swift.</p><span class="s">Swift · SwiftUI · ActivityKit</span></a>
+<a class="tile" href="/work/aether-weather"><span class="y">Jan 2026</span><h3>Aether</h3><p>A weather app with everything stripped out.</p><span class="s">React · Vite · Tailwind</span></a>
+<a class="tile" href="/work/exif-dashboard"><span class="y">Jan 2026</span><h3>EXIF Dashboard Pro</h3><p>Drop in your photos and see how you actually shoot.</p><span class="s">Python · Streamlit · Plotly</span></a>
+</div>
+
+<div class="cols">
+<div><h4>Side quests</h4><dl><dt>Wallet card art</dt><dd>Custom Apple Wallet card skins. The defaults are boring.</dd><dt>Weird domains</dt><dd>I collect them. This one counts.</dd><dt>Photography</dt><dd>Nikon D7200, and EXIF Dashboard Pro to see how.</dd></dl></div>
+<div><h4>Uses</h4><dl><dt>Computer</dt><dd>MacBook Air</dd><dt>Workflow</dt><dd>Terminal first, always.</dd><dt>Hardware</dt><dd>ESP32 boards, Raspberry Pi 3s, and a ZimaBoard running the relay.</dd></dl></div>
+<div><h4>Routine</h4><dl><dt>Learn something</dt><dd>Usually by breaking it first.</dd><dt>Ship something</dt><dd>Or push a commit and call it shipping.</dd><dt>Gym</dt><dd>No. The cats get more exercise than I do.</dd></dl></div>
+</div>
+
+<a class="mail" href="mailto:hi@heyalex.dev">hi@heyalex.dev</a>
+<footer><span>Replies usually within a day</span><span><a href="https://github.com/thegreatalxx">GitHub</a> · <a href="https://x.com/thealxlabs">X</a> · <a href="https://buymeacoffee.com/alexthegreat">Coffee</a></span></footer>
+</body>
+</html>

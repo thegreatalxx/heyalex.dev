@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Direction A · Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f3efe6;--ink:#1c1a16;--dim:#6f6a5f;--line:#d9d2c3;--accent:#c8432a;--serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-size:14px}
+nav .me{font-weight:600}nav .r{display:flex;gap:22px;color:var(--dim)}nav .r a{text-decoration:none}
+.status{display:inline-flex;align-items:center;gap:8px}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#3d9a57}
+header.hero{padding:12vh 0 9vh;border-bottom:1px solid var(--line)}
+h1{font:400 clamp(52px,9vw,124px)/.95 var(--serif);letter-spacing:-.02em;margin:0;max-width:11ch}
+h1 em{color:var(--accent)}
+.lede{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px;font-size:18px}
+.lede p{margin:0}.lede .dim{color:var(--dim)}
+.open{display:inline-block;margin-top:22px;font-size:14px;padding:8px 14px;border:1px solid var(--ink);border-radius:99px;text-decoration:none}
+.open:hover{background:var(--ink);color:var(--bg)}
+section{display:grid;grid-template-columns:220px 1fr;gap:40px;padding:64px 0;border-bottom:1px solid var(--line)}
+h2{font:400 32px/1.1 var(--serif);margin:0}
+h2 small{display:block;font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.work{list-style:none;margin:0;padding:0}
+.work li{border-top:1px solid var(--line)}.work li:first-child{border-top:0}
+.work a{display:grid;grid-template-columns:3ch 1fr auto;gap:20px;align-items:baseline;padding:22px 0;text-decoration:none}
+.work .i{color:var(--dim);font-size:13px}
+.work .n{font:400 34px/1.1 var(--serif)}
+.work .d{display:block;color:var(--dim);margin-top:6px;font-size:15px}
+.work .y{color:var(--dim);font-size:13px;white-space:nowrap}
+.work a:hover .n{color:var(--accent);font-style:italic}
+dl{display:grid;grid-template-columns:180px 1fr;gap:14px 24px;margin:0}dt{color:var(--dim)}dd{margin:0}
+.contact{font:400 clamp(36px,6vw,72px)/1 var(--serif)}
+.contact a{text-decoration-color:var(--accent)}
+footer{display:flex;justify-content:space-between;padding:28px 0 40px;color:var(--dim);font-size:13px}
+@media(max-width:760px){.lede,section{grid-template-columns:1fr;gap:20px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:12px}nav .r a:not(:last-child){display:none}.work .n{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span class="me">Alexander Wondwossen</span><span class="r"><a href="#work">Work</a><a href="#about">About</a><a href="/resume">Résumé</a><span class="status">Alex is around</span></span></nav>
+
+<header class="hero">
+<h1>Hi, I'm Alex. I build things that <em>talk</em> to AI.</h1>
+<div class="lede">
+<p>AI tools, native Apple apps, and small hardware that talks to AI agents, from Toronto. I build in public as <a href="https://thealxlabs.ca">TheAlxLabs</a>, which means my bugs are public too.</p>
+<div><p class="dim">I like shipping more than planning. I bought this domain and started building the site the same night.</p><a class="open" href="/resume">Open to part-time work, 2027 →</a></div>
+</div>
+</header>
+
+<section id="work">
+<h2><small>Selected</small>Work</h2>
+<ul class="work">
+<li><a href="/work/kept"><span class="i">01</span><span><span class="n">Kept</span><span class="d">A private AI for one business, living on its own Mac.</span></span><span class="y">Nov 2026</span></a></li>
+<li><a href="/work/conduit"><span class="i">02</span><span><span class="n">Conduit</span><span class="d">A desk box for talking to my AI agents. Started as Fo Voice.</span></span><span class="y">Oct 2026</span></a></li>
+<li><a href="/work/architect"><span class="i">03</span><span><span class="n">Architect</span><span class="d">An AI code reviewer. Paste code or link a repo, and get scores and fixes.</span></span><span class="y">Feb 2026</span></a></li>
+<li><a href="/work/pagecraft"><span class="i">04</span><span><span class="n">Pagecraft Studio</span><span class="d">My web studio. AI-ready websites for small businesses.</span></span><span class="y">2026</span></a></li>
+<li><a href="/work/mono"><span class="i">05</span><span><span class="n">Mono</span><span class="d">A brutalist timer and stopwatch for iPad and Mac, in Swift.</span></span><span class="y">Jan 2026</span></a></li>
+<li><a href="/work/aether-weather"><span class="i">06</span><span><span class="n">Aether</span><span class="d">A weather app with everything stripped out.</span></span><span class="y">Jan 2026</span></a></li>
+<li><a href="/work/exif-dashboard"><span class="i">07</span><span><span class="n">EXIF Dashboard Pro</span><span class="d">Drop in your photos and see how you actually shoot.</span></span><span class="y">Jan 2026</span></a></li>
+</ul>
+</section>
+
+<section id="about">
+<h2><small>About</small>Right now</h2>
+<dl>
+<dt>Building</dt><dd>Kept, a private AI that lives on a business's own Mac</dd>
+<dt>Good at</dt><dd>Shipping AI agent products fast</dd>
+<dt>Learning</dt><dd>ESP32 firmware, Whisper, and MCP servers</dd>
+<dt>Stack</dt><dd>Swift · TypeScript · Python · ESP32</dd>
+<dt>Looking for</dt><dd>A real part-time job in 2027. Actual team, actual paycheque. Slightly terrifying.</dd>
+</dl>
+</section>
+
+<section>
+<h2><small>On the side</small>Side quests</h2>
+<dl>
+<dt>Wallet card art</dt><dd>Custom Apple Wallet card skins. The defaults are boring.</dd>
+<dt>Weird domains</dt><dd>I collect them. This one counts.</dd>
+<dt>Photography</dt><dd>I shoot on a Nikon D7200, and built EXIF Dashboard Pro to see how.</dd>
+<dt>Business</dt><dd>A payments business, a youth financial literacy account, and my web studio.</dd>
+</dl>
+</section>
+
+<section>
+<h2><small>Uses</small>Setup</h2>
+<dl>
+<dt>Computer</dt><dd>MacBook Air</dd>
+<dt>Workflow</dt><dd>Terminal first, always.</dd>
+<dt>Building</dt><dd>Swift for Apple apps, TypeScript for the web, and Claude as a pair programmer.</dd>
+<dt>Hardware</dt><dd>ESP32 boards, Raspberry Pi 3s, and a ZimaBoard running the relay.</dd>
+</dl>
+</section>
+
+<section>
+<h2><small>Contact</small>Say hi</h2>
+<div><p class="contact"><a href="mailto:hi@heyalex.dev">hi@heyalex.dev</a></p><p style="color:var(--dim);margin-top:18px">Jobs, collabs, or questions. Replies usually within a day. <a href="https://github.com/thegreatalxx">GitHub</a> · <a href="https://x.com/thealxlabs">X</a> · <a href="https://buymeacoffee.com/alexthegreat">Buy me a coffee</a></p></div>
+</section>
+
+<footer><span>Toronto</span><span>heyalex.dev</span></footer>
+</div>
+</body>
+</html>
