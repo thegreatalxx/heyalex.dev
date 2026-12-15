@@ -319,7 +319,7 @@ export function GlyphCard({
     // carries no dependency on a class that only exists in this project.
     "transition-[transform,background-color,border-color,color,opacity,box-shadow]",
     "duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
     className,
   );
 

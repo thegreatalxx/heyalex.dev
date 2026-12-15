@@ -142,7 +142,7 @@ export function CTA() {
                         location: "contact_section",
                       });
                     }}
-                    className="focus-visible:outline-none"
+                    className="focus-visible:outline-hidden"
                   >
                     {content}
                   </Link>

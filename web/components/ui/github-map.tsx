@@ -419,7 +419,7 @@ const CalendarGrid = memo(function CalendarGrid({
                     data-index={index}
                     data-date={day.date}
                     data-count={day.count ?? "missing"}
-                    className="group relative flex size-full cursor-pointer items-center justify-center rounded-full outline-none hover:z-10 focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground"
+                    className="group relative flex size-full cursor-pointer items-center justify-center rounded-full outline-hidden hover:z-10 focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground"
                   >
                     {stickerDef ? (
                       <span

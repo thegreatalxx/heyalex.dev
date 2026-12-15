@@ -30,7 +30,7 @@ export const aboutItems: AboutItem[] = [
     id: "build",
     lead: "I'm Alex. I build AI tools, native Apple apps,",
     illustration: "browser",
-    body: "and small hardware that talks to AI agents, from Toronto.",
+    body: "and small hardware that talks to AI agents.",
   },
   {
     id: "share",
@@ -79,7 +79,7 @@ export const siteConfig: PortfolioConfig = {
       url: "/og.jpg",
       width: 1200,
       height: 630,
-      alt: "The Toronto skyline drawn in ASCII, with Alexander Wondwossen's name",
+      alt: "An ASCII Toronto skyline over the lake at dusk, with the name Alexander Wondwossen",
     },
     twitterCreator: "@thealxlabs",
     icon: "/favicon.svg",

@@ -180,9 +180,11 @@
 
 .githubLink {
   display: inline-flex;
+  min-width: 44px;
   height: 44px;
   flex-shrink: 0;
   align-items: center;
+  justify-content: center;
   border-radius: var(--radius-xl);
   color: var(--muted-foreground);
   outline-offset: 2px;

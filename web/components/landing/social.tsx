@@ -132,7 +132,7 @@ const Social = () => {
             >
               <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-45 micro-transition group-hover:opacity-100 group-focus-visible:opacity-100" />
 
-              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-muted-foreground/5 micro-transition group-hover:ring-muted-foreground/10 group-focus-visible:ring-muted-foreground/10" />
+              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-muted-foreground/5 micro-transition group-hover:ring-muted-foreground/10 group-focus-visible:ring-ring" />
 
               <div className="relative z-10 flex w-full items-center gap-3">
                 <div className="micro-transition relative flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-background text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5">
@@ -169,7 +169,7 @@ const Social = () => {
                 <TooltipTrigger asChild>
                   <button
                     onClick={() => handleCopy(social, "click")}
-                    className="group micro-press block w-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0"
+                    className="group micro-press block w-full text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
                   >
                     {cellContent}
                   </button>
@@ -198,7 +198,7 @@ const Social = () => {
                       location: "social_section",
                     });
                   }}
-                  className="group micro-press block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0"
+                  className="group micro-press block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
                 >
                   {cellContent}
                 </Link>

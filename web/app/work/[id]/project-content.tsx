@@ -71,7 +71,7 @@ export function ProjectContent({
       <m.div variants={itemVariants} className="mb-8">
         <Link
           href="/#projects"
-          className="group inline-flex min-h-11 items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="group inline-flex min-h-11 items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <PortfolioSticker
             name="work-closed"
@@ -118,7 +118,7 @@ export function ProjectContent({
                   rel="noopener noreferrer"
                   className={cn(
                     handwriting.className,
-                    "inline-block -rotate-1 rounded-sm text-[17px] leading-none text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring motion-reduce:rotate-0",
+                    "inline-block -rotate-1 rounded-sm text-[17px] leading-none text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:rotate-0",
                   )}
                 >
                   {weeklyDownloads.toLocaleString("en-US")} npm downloads last week

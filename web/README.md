@@ -22,7 +22,15 @@ markdown still get it from the main worker.
 Testimonials, books, bookmarks, certifications and sponsors are switched off and
 empty. Turn one on only with real content.
 
-No analytics: Vercel Analytics, PostHog and the Talvess tracker were removed.
+Analytics: only Cloudflare Web Analytics, with the token from the beacon tag in
+`../src/index.html` (synced like the data above), in production builds.
+Vercel Analytics, PostHog and the Talvess tracker were removed.
+
+Security headers: the main worker re-sends everything this app serves with the
+same headers as the rest of the site (`SEC` in `../src/worker.js`) and swaps the
+`'unsafe-inline'` in `script-src` for the hashes of each page's inline scripts,
+so the strict CSP in the root README holds for these pages too. Keep the
+headers in `next.config.ts` in step with it.
 
 ## Run it locally
 
@@ -37,15 +45,29 @@ HX_API_ORIGIN=http://127.0.0.1:8787 npm run dev
 ```
 
 Open http://localhost:3000. `HX_API_ORIGIN` makes Next forward `/api/*` and the
-other worker paths to terminal 1. The GitHub star count needs `GITHUB_TOKEN`.
+other worker paths to terminal 1. Pass it inline like this, never export it in a
+shell you deploy from: it is read when the app is built.
+
+The GitHub contributions section only appears when `GITHUB_TOKEN` (a token
+that can read public contributions) is set while the app builds, in
+`web/.env.local` or the shell. Without it, or if GitHub fails, the section and
+its side-rail entry are left out. The star count in the header needs no token;
+the browser fetches it.
 
 To run it the way Cloudflare will (Next on workerd behind the main worker):
 
 ```sh
-cd web && npm run cf:build && npx wrangler dev --port 8788 --inspector-port 9231
+cd web && npm run cf:build && npx opennextjs-cloudflare preview --port 8788 --inspector-port 9231
 # repo root, with the WEB binding below added to a copy of wrangler.toml:
 npx wrangler dev -c wrangler.local.toml --port 8787 --local-upstream localhost:8787
 ```
+
+## How pages are served
+
+Every page is prerendered when you build, and `open-next.config.ts` serves those
+prerendered pages from Workers static assets. Nothing re-renders per visit, so a
+change (including new GitHub activity) shows up when you deploy again. There is
+no ISR: the static-assets cache is read-only, so don't add `revalidate`.
 
 ## Deploy
 

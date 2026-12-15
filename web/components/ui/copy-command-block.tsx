@@ -331,7 +331,7 @@ export function CopyCommandBlock({
                   type="button"
                   onClick={copyToClipboard}
                   aria-label="Copy command"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground micro-transition hover:bg-muted/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground micro-transition hover:bg-muted/40 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <CopyStatusIcon status={copyStatus} />
                 </button>

@@ -7,7 +7,7 @@ import { heroConfig } from "@/config/hero";
 import { personalClientConfig } from "@/config/site-client";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useHaptic } from "react-haptic";
+import { useHaptic } from "@/lib/use-haptic";
 
 import styles from "./hero.module.css";
 
@@ -20,7 +20,7 @@ const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function Hero() {
-  const { vibrate } = useHaptic();
+  const vibrate = useHaptic();
   const vibrateAudio = useRef<HTMLAudioElement>(null);
   const lastWaveTrackRef = useRef<number>(0);
   const [isLocationTooltipOpen, setIsLocationTooltipOpen] = useState(false);
@@ -83,7 +83,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="relative z-20 space-y-4 px-6 pt-0">
+    <section id="intro" className="relative z-20 scroll-mt-20 space-y-4 px-6 pt-0">
       <div className="flex flex-col items-start gap-2">
         <div className="w-full min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
@@ -137,7 +137,7 @@ export function Hero() {
             />
             <Tooltip onOpenChange={setIsLocationTooltipOpen}>
               <TooltipTrigger
-                className="group micro-transition flex min-h-4 shrink-0 items-center whitespace-nowrap rounded-sm text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 hover:text-foreground sm:text-sm"
+                className="group micro-transition -my-[13px] flex shrink-0 items-center whitespace-nowrap rounded-sm py-[13px] text-xs text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring hover:text-foreground sm:text-sm"
               >
                 <span className={`${styles.location} no-js-visible flex items-center gap-1.5`}>
                   <SiteSticker
@@ -200,7 +200,7 @@ export function Hero() {
                 {" "}
                 <a
                   href={heroConfig.cta.href}
-                  className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+                  className="whitespace-nowrap rounded-sm py-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
                 >
                   {heroConfig.cta.label}
                 </a>

@@ -101,9 +101,9 @@ async function fetchContributionsPage(
         // so each render reuses the same cache entry instead of timestamping it.
         variables: { username, after, includeCalendar: after === null },
       }),
+      // Fetched once per build: the home page is prerendered and served as-is
+      // until the next deploy (see open-next.config.ts).
       cache: "force-cache",
-      // Match analytics freshness instead of regenerating the homepage each minute.
-      next: { revalidate: 900 },
       signal: AbortSignal.timeout(5000),
     });
 

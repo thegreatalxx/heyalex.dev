@@ -15,13 +15,20 @@ const read = (id) => {
   return JSON.parse(m[1]);
 };
 
+// The Cloudflare Web Analytics token from the page's beacon tag, so the Next
+// pages count visits in the same dashboard as the rest of the site.
+const beacon = html.match(/data-cf-beacon='([^']*)'/);
+
 const data = {
   projects: read("projects-data"),
   pages: read("pages-data"),
   resume: read("resume-data"),
+  analytics: { cfBeaconToken: beacon ? JSON.parse(beacon[1]).token ?? null : null },
 };
 writeFileSync(
   `${root}config/heyalex.generated.json`,
   `${JSON.stringify(data, null, 2)}\n`,
 );
-console.log(`synced ${data.projects.length} projects, ${data.pages.length} pages`);
+console.log(
+  `synced ${data.projects.length} projects, ${data.pages.length} pages, analytics ${data.analytics.cfBeaconToken ? "on" : "off"}`,
+);

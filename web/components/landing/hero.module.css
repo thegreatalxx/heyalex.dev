@@ -99,3 +99,39 @@
     opacity: 1;
   }
 }
+
+/* The hero sits under a full-screen skyline, so the load-time entrances above
+   would finish before anyone scrolls to them. Where the browser supports
+   scroll-driven animations, play the same keyframes as the hero scrolls into
+   view instead (same idea as the scroll ease on the original site). Browsers
+   without support keep the load-time version; reduced motion gets neither. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wave,
+    .dot,
+    .location,
+    .headline,
+    .headlineSticker,
+    .description {
+      animation-duration: auto;
+      animation-delay: 0s;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    /* Same stagger as the load-time delays, and as the original site. */
+    .location {
+      animation-range: entry 8% entry 63%;
+    }
+
+    .headline,
+    .headlineSticker {
+      animation-range: entry 16% entry 71%;
+    }
+
+    .description {
+      animation-range: entry 24% entry 79%;
+    }
+  }
+}

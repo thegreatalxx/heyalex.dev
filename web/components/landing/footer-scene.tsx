@@ -139,7 +139,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
           </blockquote>
           <figcaption
             data-reveal=""
-            className={`${styles.item} mt-4 font-mono text-[10px] tracking-[0.12em] text-muted-foreground`}
+            className={`${styles.item} mt-4 font-mono text-xs tracking-[0.12em] text-muted-foreground`}
             style={{ "--item-delay": "0ms" } as CSSProperties}
           >
             {footerConfig.attribution}
@@ -151,7 +151,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
           className={`${styles.item} mt-7 flex flex-col items-center gap-1 sm:flex-row sm:gap-6`}
           style={{ "--item-delay": "320ms" } as CSSProperties}
         >
-          <p className="text-center font-mono text-[11px] leading-relaxed tracking-[0.06em] text-muted-foreground">
+          <p className="text-center font-mono text-xs leading-relaxed tracking-[0.06em] text-muted-foreground">
             {footerConfig.credit}
             <SiteSticker
               name="coffee"

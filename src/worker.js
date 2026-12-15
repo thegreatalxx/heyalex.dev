@@ -5,12 +5,18 @@ import FAVICON_SVG from "./icons/favicon.svg";
 import FAVICON_32 from "./icons/favicon-32.png";
 import TOUCH_ICON from "./icons/apple-touch-icon.png";
 
-// every inline script on a page is allowed by its hash, so editing index.html never needs a manual csp update
-async function cspFor(html) {
-  const hashes = await Promise.all([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(async ([, script]) => {
+// every inline script on a page is allowed by its hash, so editing index.html never needs a manual csp update.
+// a script counts when it has no src and runs as javascript: json data blocks never run, so need no hash.
+async function scriptHashes(html) {
+  const runs = ([, attrs]) => !/(?:^|\s)src\s*=/i.test(attrs)
+    && /^(?:|text\/javascript|application\/javascript|module)$/i.test(/(?:^|\s)type\s*=\s*["']?([^"'\s>]*)/i.exec(attrs)?.[1] ?? "");
+  return Promise.all([...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(runs).map(async ([, , script]) => {
     const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
     return `'sha256-${btoa(String.fromCharCode(...new Uint8Array(d)))}'`;
   }));
+}
+async function cspFor(html) {
+  const hashes = await scriptHashes(html);
   return [
     "default-src 'none'",
     `script-src ${hashes.join(" ")} https://static.cloudflareinsights.com`,
@@ -35,6 +41,42 @@ const SEC = {
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "cross-origin-opener-policy": "same-origin",
 };
+
+// the Next front end (web/), when the WEB service binding is set. its pages are prerendered, so their inline
+// scripts are fixed per build: hash them here like this worker's own pages (a static Next page can't carry a
+// nonce, so Next sends 'unsafe-inline'), and give everything it serves the security headers the rest of the site has.
+const WEB_CSP = new Map(); // "path etag" -> policy, so each page is hashed once per isolate
+async function fromWeb(req, env, page) {
+  const head = req.method === "HEAD";
+  // a HEAD is answered from a GET, so its headers (the csp above all) match the GET's exactly
+  const res = await env.WEB.fetch(head ? new Request(req, { method: "GET" }) : req);
+  const h = new Headers(res.headers), status = res.status, html = /^text\/html/i.test(h.get("content-type") || "");
+  h.delete("x-powered-by");
+  for (const [k, v] of Object.entries(SEC)) h.set(k, v);
+  // pages and 404s have a markdown twin for agents (see prefersMarkdown), so caches must key on Accept
+  if (page || html) h.append("vary", "Accept");
+  // a 304 refreshes the headers a browser stored with the page, so it must not carry Next's policy back
+  if (status === 304) h.delete("content-security-policy");
+  const policy = h.get("content-security-policy");
+  const reply = body => new Response(head || status === 204 || status === 304 ? null : body, { status, statusText: res.statusText, headers: h });
+  if (!html || !policy) {
+    if (head) await res.body?.cancel();
+    return reply(res.body);
+  }
+  const bytes = await res.arrayBuffer(), tag = h.get("etag"), key = `${new URL(req.url).pathname} ${tag}`;
+  let strict = tag && WEB_CSP.get(key);
+  if (!strict) {
+    const hashes = await scriptHashes(new TextDecoder().decode(bytes));
+    strict = policy.split(";").map(d => /^\s*script-src\b/i.test(d) ? [d.replace(/\s+'unsafe-inline'/g, ""), ...hashes].join(" ") : d).join(";");
+    if (tag) {
+      if (WEB_CSP.size >= 100) WEB_CSP.clear();
+      WEB_CSP.set(key, strict);
+    }
+  }
+  h.set("content-security-policy", strict);
+  return reply(bytes);
+}
+
 const UA = { "user-agent": "heyalex.dev (+https://heyalex.dev)" };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
 
@@ -781,7 +823,7 @@ export default {
     // the Next.js front end (web/), when the WEB service binding is set: it renders the home page and the
     // /work/<id> pages for browsers. agents asking for markdown, and every api, stay with this worker.
     const toWeb = env.WEB && !md && m !== "POST" && (p === "/" || p === "/index.html" || /^\/work\/[a-z0-9-]+\/?$/.test(p));
-    if (toWeb) return env.WEB.fetch(req);
+    if (toWeb) return fromWeb(req, env, true);
     if (p === "/" || p === "/index.html") return page(LLMS, () => HOME, csp);
     if (p === "/resume" || p === "/resume/") return page(RESUME_MD, () => RESUME_HTML, () => (RESUME_CSP_PROMISE ||= cspFor(RESUME_HTML)));
     const tm = /^\/(about|contact|privacy)\/?$/.exec(p), tp = tm && TRUST_PAGES.get(tm[1]);
@@ -797,7 +839,7 @@ export default {
     if (p === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://heyalex.dev/</loc></url><url><loc>https://heyalex.dev/resume</loc></url><url><loc>https://heyalex.dev/fast</loc></url><url><loc>https://heyalex.dev/about</loc></url><url><loc>https://heyalex.dev/contact</loc></url><url><loc>https://heyalex.dev/privacy</loc></url><url><loc>https://heyalex.dev/mcp</loc></url>' + PROJECTS.map(x => `<url><loc>https://heyalex.dev/work/${x.id}</loc></url>`).join("") + PGDATA.map(x => `<url><loc>https://heyalex.dev/${x.id}</loc></url>`).join("") + '</urlset>', { headers: { "content-type": "application/xml" } });
     if (p === "/.well-known/security.txt") return new Response("Contact: mailto:hi@heyalex.dev\nExpires: 2027-10-28T00:00:00Z\n", { headers: { "content-type": "text/plain" } });
     // anything this worker doesn't know (Next's /_next/* bundles, /sky.js, its images) goes to the front end
-    if (env.WEB && !md) return env.WEB.fetch(req);
+    if (env.WEB && !md) return fromWeb(req, env, false);
     if (md) return new Response(m === "HEAD" ? null : NOT_FOUND_MD, { status: 404, headers: { ...MD_HEADERS, "x-robots-tag": "noindex" } });
     return new Response(m === "HEAD" ? null : NOT_FOUND, { status: 404, headers: { "content-type": "text/html; charset=utf-8", vary: "Accept", "x-robots-tag": "noindex", "cache-control": "public, max-age=300", "content-security-policy": NOT_FOUND_CSP, ...SEC } });
   },

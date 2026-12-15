@@ -70,10 +70,19 @@
   font-size: 13px;
   color: var(--dim, #8a8a96);
 }
+/* 44px hit area; the offsets subtract the padding so the text sits where it did */
 .cue {
   position: absolute;
-  right: calc(var(--inset) + clamp(18px, 3vw, 44px));
-  bottom: calc(var(--inset) + clamp(20px, 3.4vw, 44px));
+  right: calc(var(--inset) + clamp(18px, 3vw, 44px) - 12px);
+  bottom: calc(var(--inset) + clamp(20px, 3.4vw, 44px) - 13px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 0.5ch; /* flex drops the space between "scroll" and the arrow */
+  padding: 0 12px;
+  border-radius: 4px;
   pointer-events: auto;
   font-size: 12px;
   letter-spacing: 0.06em;
@@ -82,6 +91,11 @@
 }
 .cue:hover {
   color: var(--fg, #ecebe6);
+}
+.cue:focus-visible {
+  color: var(--fg, #ecebe6);
+  outline: 2px solid var(--fg, #ecebe6);
+  outline-offset: -2px;
 }
 /* elements the sky script looks up; kept out of sight */
 .hooks {
@@ -105,7 +119,7 @@
   }
   /* bottom-left is taken by the site's Menu button on phones */
   .cue {
-    bottom: calc(var(--inset) + 18px);
-    right: calc(var(--inset) + 18px);
+    bottom: calc(var(--inset) + 18px - 13px);
+    right: calc(var(--inset) + 18px - 12px);
   }
 }

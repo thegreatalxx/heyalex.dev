@@ -209,7 +209,7 @@ export function PromptBar<TContextData = unknown, TSkillData = unknown>({
     onSelectionUpdate: ({ editor: current }) => findTrigger(current),
     editorProps: {
       attributes: {
-        id, "data-slot": "input-group-control", class: "whitespace-pre-wrap break-words outline-none [&_p]:m-0",
+        id, "data-slot": "input-group-control", class: "whitespace-pre-wrap break-words outline-hidden [&_p]:m-0",
         role: "combobox", "aria-label": label, "aria-multiline": "true",
         "aria-autocomplete": "list", "aria-haspopup": "listbox",
         "aria-expanded": String(menuOpen), "aria-invalid": String(Boolean(message)),

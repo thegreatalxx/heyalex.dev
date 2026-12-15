@@ -3,28 +3,32 @@ import type { NextConfig } from "next";
 // <!-- next-upgrade: security; path="." -->
 const isDev = process.env.NODE_ENV === "development";
 
+/* Kept in step with SEC in ../src/worker.js, which sets the same values on
+   everything this app serves through heyalex.dev and also swaps the
+   'unsafe-inline' in script-src for the hashes of each page's inline scripts. */
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   {
     key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
+    value: "max-age=31536000; includeSubDomains",
   },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()",
+    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
   {
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+      `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://i.scdn.co https://cdn.discordapp.com https://wsrv.nl https://flagcdn.com",
+      "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.github.com https://api.open-meteo.com",
+      "connect-src 'self' https://api.github.com https://api.open-meteo.com https://cloudflareinsights.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -33,16 +37,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   outputFileTracingIncludes: {
     "/**": ["./lib/fonts/**/*"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      { hostname: "i.scdn.co" },
-      { hostname: "cdn.discordapp.com" },
-      { hostname: "wsrv.nl" },
-    ],
   },
   experimental: {
     agentUpgrade: "security",

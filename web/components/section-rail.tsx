@@ -233,7 +233,7 @@ function SectionRailInner({
         <nav
           aria-label="Sections"
           className={cn(
-            "top-1/2 left-0 z-30 -translate-y-1/2 flex-col items-start gap-2",
+            "top-1/2 left-0 z-30 -translate-y-1/2 flex-col items-start gap-[22px]",
             variant === "contained" ? "absolute flex" : "fixed hidden lg:flex",
             className
           )}
@@ -247,11 +247,12 @@ function SectionRailInner({
             const distanceFromActive = Math.abs(activeIndex - index);
             const scale =
               WAVE_SCALES[Math.min(distanceFromActive, WAVE_SCALES.length - 1)];
-            // The dash stays 2px tall; a 14px row around it (offset by -my-1.5 so
-            // the visible gap is unchanged) is what you actually click.
+            // The dash stays 2px tall; a 24px row around it (offset by -my-[11px]
+            // so the 24px pitch is unchanged) is what you actually click. 24px is
+            // the WCAG 2.5.8 minimum, and the rows touch without overlapping.
             const rowClass = cn(
-              "group/rail-mark -my-1.5 flex w-14 cursor-pointer items-center py-1.5",
-              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              "group/rail-mark -my-[11px] flex w-14 cursor-pointer items-center py-[11px]",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             );
             return (
               <Tooltip key={item.id}>

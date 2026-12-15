@@ -497,3 +497,66 @@ test("school: the home page and résumé show education once resume-data has it,
     assert.ok(!resume.includes("<h2>Education</h2>"));
   }
 });
+
+test("Next front end (WEB binding): hash-only script-src, the site's security headers, Vary: Accept", async () => {
+  const page = `<!DOCTYPE html><html><head><script type="application/ld+json">{"a":1}</script></head><body>`
+    + `<script>self.__next_f.push([1])</script><script id="_R_">globalThis.x=1</script>`
+    + `<script src="/_next/a.js" async=""></script><script type="application/json" id="pages-data">[]</script></body></html>`;
+  const asked = [];
+  env.WEB = {
+    async fetch(req) {
+      const { pathname } = new URL(req.url);
+      asked.push(`${req.method} ${pathname}`);
+      if (req.headers.get("if-none-match") === '"v1"')
+        return new Response(null, { status: 304, headers: { etag: '"v1"', "content-security-policy": "script-src 'unsafe-inline'" } });
+      if (pathname.startsWith("/_next/")) return new Response("js", { headers: { "content-type": "application/javascript", "x-powered-by": "Next.js" } });
+      return new Response(page, {
+        status: pathname === "/" || pathname.startsWith("/work/") ? 200 : 404,
+        headers: {
+          "content-type": "text/html; charset=utf-8", etag: '"v1"', vary: "RSC", "x-powered-by": "Next.js",
+          "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'",
+        },
+      });
+    },
+  };
+
+  const res = await call("/");
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), page, "the page itself passes through untouched");
+  const csp = res.headers.get("content-security-policy"), scripts = /script-src([^;]*)/.exec(csp)[1];
+  assert.doesNotMatch(scripts, /'unsafe-inline'/);
+  const hashes = [...scriptHashes(page), `'sha256-${createHash("sha256").update("globalThis.x=1").digest("base64")}'`];
+  for (const h of hashes) assert.ok(scripts.includes(h), `script-src allows ${h}`);
+  assert.equal(scripts.match(/'sha256-/g).length, hashes.length, "src scripts and json data blocks get no hash");
+  assert.match(scripts, /^ 'self' https:\/\/static\.cloudflareinsights\.com /, "Next's own sources are kept");
+  assert.match(csp, /style-src 'self' 'unsafe-inline'$/, "other directives are kept");
+  assert.equal(res.headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains");
+  assert.equal(res.headers.get("cross-origin-opener-policy"), "same-origin");
+  assert.equal(res.headers.get("x-powered-by"), null);
+  assert.equal(res.headers.get("vary"), "RSC, Accept");
+
+  const head = await call("/work/kept", { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  assert.equal(head.headers.get("content-security-policy"), csp, "a HEAD gets the GET's headers");
+  assert.ok(asked.includes("GET /work/kept"), "a HEAD is asked of the front end as a GET");
+
+  const missing = await call("/no-such-page");
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get("content-security-policy"), csp);
+
+  const fresh = await call("/", { headers: { "if-none-match": '"v1"' } });
+  assert.equal(fresh.status, 304);
+  assert.equal(fresh.headers.get("content-security-policy"), null, "a 304 never replaces the stored policy");
+
+  const js = await call("/_next/a.js");
+  assert.equal(await js.text(), "js");
+  assert.equal(js.headers.get("x-powered-by"), null);
+  assert.equal(js.headers.get("vary"), null);
+
+  const before = asked.length;
+  const md = await call("/", { headers: { accept: "text/markdown" } });
+  assert.match(md.headers.get("content-type"), /markdown/);
+  assert.equal(asked.length, before, "agents asking for markdown never reach the front end");
+});

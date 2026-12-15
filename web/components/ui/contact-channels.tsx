@@ -145,7 +145,7 @@ export function ContactChannels({
           >
             <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-45 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
 
-            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-muted-foreground/5 transition-colors group-hover:ring-muted-foreground/10 group-focus-visible:ring-muted-foreground/10" />
+            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-muted-foreground/5 transition-colors group-hover:ring-muted-foreground/10 group-focus-visible:ring-ring" />
 
             <div className="relative z-10 flex w-full items-center gap-3">
               {item.icon ? (
@@ -188,7 +188,7 @@ export function ContactChannels({
                 <button
                   type="button"
                   onClick={() => handleCopy(item)}
-                  className="group block w-full border-b border-r border-dashed text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0"
+                  className="group block w-full border-b border-r border-dashed text-left focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
                 >
                   {cellContent}
                 </button>
@@ -210,7 +210,7 @@ export function ContactChannels({
                 href={item.href ?? "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group block border-b border-r border-dashed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0"
+                className="group block border-b border-r border-dashed focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
               >
                 {cellContent}
               </a>

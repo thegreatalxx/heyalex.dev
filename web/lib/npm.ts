@@ -7,7 +7,8 @@ export async function getNpmWeeklyDownloads(
     const res = await fetch(
       `${NPM_DOWNLOADS_ENDPOINT}/${encodeURIComponent(packageName)}`,
       {
-        next: { revalidate: 3600 },
+        // Once per build; project pages are fully static (see open-next.config.ts).
+        cache: "force-cache",
         signal: AbortSignal.timeout(4000),
       },
     );

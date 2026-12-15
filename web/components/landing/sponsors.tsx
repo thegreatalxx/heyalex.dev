@@ -34,7 +34,7 @@ const tooltipFade =
   "transition-opacity duration-150 ease-out motion-reduce:transition-none";
 const SEAT_PRICE_LABEL = `$${sponsorTiers.find((tier) => tier.enabled !== false)?.price ?? sponsorTiers[0]?.price ?? 5}`;
 const hitTileClass =
-  "group relative block size-14 shrink-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "group relative block size-14 shrink-0 rounded-xl outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 const visualTileClass =
   "relative flex size-full items-center justify-center rounded-xl will-change-transform motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-opacity motion-reduce:duration-150";
 const visualBadgeClass = `${visualTileClass} overflow-hidden`;

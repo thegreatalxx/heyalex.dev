@@ -4,11 +4,10 @@ import { Bookmarks } from "@/components/landing/bookmarks";
 import { Bookshelf } from "@/components/landing/bookshelf";
 import { Certifications } from "@/components/landing/certifications";
 import { Footer } from "@/components/landing/footer";
-import { GitHubSection } from "@/components/landing/github-section";
+import { GitHubSection, getGithubCalendar } from "@/components/landing/github-section";
 import { Hero } from "@/components/landing/hero";
 import { Insights } from "@/components/landing/insights";
 import { TorontoSkyline } from "@/components/landing/toronto-skyline";
-import { GitSkeleton } from "@/components/skeletons/github-skeleton";
 import { Skills } from "@/components/landing/skills";
 import { PixelDissolve } from "@/components/ui/pixel-dissolve";
 import { SideNote } from "@/components/shared/side-note";
@@ -19,7 +18,6 @@ import { sectionNotes } from "@/config/section-notes";
 import { siteConfig } from "@/config/site";
 import type { SectionId } from "@/config/types";
 import type { ReactElement } from "react";
-import { Suspense } from "react";
 import type { ProjectExplorerItem } from "@/components/project-explorer";
 
 const HomeProjectExplorer = dynamic(() =>
@@ -96,9 +94,11 @@ const staticSections: Partial<
   sponsors: () => <SponsorsSection />,
 };
 
-export default function Home() {
-  const showGithub =
-    siteConfig.sectionFlags.github && Boolean(process.env.GITHUB_TOKEN);
+export default async function Home() {
+  // Resolved before the sections and the rail, so a failed fetch leaves out
+  // both the GitHub section and its rail entry instead of an empty jump target.
+  const githubCalendar = await getGithubCalendar();
+  const showGithub = githubCalendar !== null;
   const visibleSections = siteConfig.sectionOrder.filter(
     (id) => siteConfig.sectionFlags[id] && (id !== "github" || showGithub),
   );
@@ -128,10 +128,8 @@ export default function Home() {
           }
 
           const content =
-            sectionId === "github" ? (
-              <Suspense key="github" fallback={<GitSkeleton />}>
-                <GitHubSection />
-              </Suspense>
+            sectionId === "github" && githubCalendar ? (
+              <GitHubSection key="github" compact={githubCalendar} />
             ) : (
               renderSection!()
             );

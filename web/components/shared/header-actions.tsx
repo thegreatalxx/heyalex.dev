@@ -146,11 +146,11 @@ function GitHubNavLink() {
               star_count: starCount,
             });
           }}
-          className={`group ${styles.githubLink} outline-none`}
+          className={`group ${styles.githubLink} outline-hidden`}
         >
           <span className={styles.githubFace}>
             <GitHubStarIcon />
-            {starCount !== null && starCount !== "0" && <span className="font-mono text-[10px]">{starCount}</span>}
+            {starCount !== null && starCount !== "0" && <span className="font-mono text-xs">{starCount}</span>}
           </span>
         </Link>
       </TooltipTrigger>

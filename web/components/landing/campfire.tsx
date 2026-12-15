@@ -39,7 +39,7 @@ export function Campfire() {
         onPointerLeave={() => setStoked(false)}
         onFocus={() => setStoked(true)}
         onBlur={() => setStoked(false)}
-        className="group flex flex-col items-center gap-2 rounded-lg px-6 py-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="group flex flex-col items-center gap-2 rounded-lg px-6 py-3 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <svg
           viewBox="0 0 48 48"

@@ -170,7 +170,7 @@ function getRecentsServerSnapshot(): string[] {
 
 /** Shared kbd chip style for the static hints (esc key, footer legend). */
 const kbdClass =
-  "inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-popover px-1 font-sans text-[11px] font-medium text-muted-foreground";
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-popover px-1 font-sans text-xs font-medium text-muted-foreground";
 
 /** Group heading typography — one source for the root list and drill pages. */
 const groupHeadingClass =
@@ -194,7 +194,7 @@ const PaletteRow = React.memo(function PaletteRow({
       value={`${scope}:${item.id}`}
       keywords={[item.label, ...(item.keywords ?? [])]}
       onSelect={() => onRun(item)}
-      className="group/row flex h-9 cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 text-sm outline-none transition-colors data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
+      className="group/row flex h-9 cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 text-sm outline-hidden transition-colors data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
     >
       {item.icon && (
         <span className="flex size-4 shrink-0 items-center justify-center opacity-70 [&_svg]:size-4">
@@ -203,7 +203,7 @@ const PaletteRow = React.memo(function PaletteRow({
       )}
       <span className="flex-1 truncate">{item.label}</span>
       {item.badge && (
-        <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">
+        <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 font-sans text-xs text-muted-foreground">
           {item.badge}
         </span>
       )}
@@ -541,7 +541,7 @@ export function CommandPalette({
                       type="button"
                       onClick={goBack}
                       aria-label="Back to all commands"
-                      className="-ml-1.5 flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="-ml-1.5 flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <ArrowLeft className="size-4" />
                     </button>
@@ -562,21 +562,21 @@ export function CommandPalette({
                       }
                     }}
                     placeholder={currentPage?.placeholder ?? placeholder}
-                    className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
+                    className="h-12 w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground/60"
                   />
                   {query ? (
                     <button
                       type="button"
                       onClick={() => setQuery("")}
                       aria-label="Clear search"
-                      className="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <X className="size-3.5" />
                     </button>
                   ) : (
                     <span
                       aria-hidden
-                      className={cn(kbdClass, "shrink-0 text-[10px] pointer-coarse:hidden")}
+                      className={cn(kbdClass, "shrink-0 text-xs pointer-coarse:hidden")}
                     >
                       Esc
                     </span>
@@ -668,7 +668,7 @@ export function CommandPalette({
                     Select
                   </span>
                   <span className="ml-auto flex items-center gap-1.5">
-                    <span className={cn(kbdClass, "h-4 px-1 text-[10px]")}>
+                    <span className={cn(kbdClass, "h-5 px-1 text-xs")}>
                       Esc
                     </span>
                     Close
