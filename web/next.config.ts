@@ -29,6 +29,7 @@ const securityHeaders = [
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
       "connect-src 'self' https://api.github.com https://api.open-meteo.com https://cloudflareinsights.com",
+      "frame-src https://ashyftw.pages.dev",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",

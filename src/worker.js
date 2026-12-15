@@ -152,22 +152,6 @@ async function lastTrack(env) {
   return { now, track: String(t.name).slice(0, 120), artist: String(t.artist?.["#text"] ?? "").slice(0, 120), at: now ? Date.now() : Number(t.date?.uts) * 1000 || null };
 }
 
-// ashy (ashyftw.pages.dev): coding-agent token totals and the last 30 days, from the public profile api
-async function ashy(env) {
-  const r = await fetch("https://ashyftw.pages.dev/v1/users/" + encodeURIComponent(env.ASHY_USER), { headers: UA, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT) });
-  if (!r.ok) return null;
-  const d = await r.json(), t = d?.totals;
-  if (!t || !d.today) return null;
-  const byDate = new Map((d.daily || []).map(x => [x.date, Number(x.tokens) || 0]));
-  const end = Date.parse(d.today + "T00:00:00Z"), days = [];
-  for (let i = 29; i >= 0; i--) { const k = new Date(end - i * 864e5).toISOString().slice(0, 10); days.push([k, byDate.get(k) || 0]); }
-  return {
-    handle: env.ASHY_USER, url: "https://ashyftw.pages.dev/u/" + encodeURIComponent(env.ASHY_USER),
-    tokens: t.tokens, costUSD: Math.round(t.costUSD * 100) / 100, activeDays: t.days, streak: t.streakDays, longestStreak: t.longestStreakDays,
-    models: t.activeModels, tools: t.activeTools, rank: d.rank, of: d.rankOf, today: d.today, updated: d.user?.lastSubmittedAt || null, days,
-  };
-}
-
 async function lastPush(env) {
   const r = await fetch(`https://api.github.com/users/${env.GH_USER}/events/public?per_page=30`, { headers: { ...UA, accept: "application/vnd.github+json", ...(env.GH_TOKEN ? { authorization: "Bearer " + env.GH_TOKEN } : {}) }, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT) });
   if (!r.ok) return null;
@@ -740,7 +724,6 @@ export default {
     }
 
     if (p === "/api/music" && m === "GET") return json(await cached(ctx, "music", 30, () => lastTrack(env)));
-    if (p === "/api/ashy" && m === "GET") return json(await cached(ctx, "ashy", 900, () => ashy(env)));
     if (p === "/api/push" && m === "GET") return json(await cached(ctx, "push", 300, () => lastPush(env)));
     if (p === "/api/game" && m === "GET") return json(await cached(ctx, "games", 300, games));
     // everything the waterfront scene draws from the real world, in one request; each source caches on its own

@@ -63,7 +63,7 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
 // their sectionFlags remain false. Re-add a factory here when enabling one.
 type GridSection = SectionId | "tokens";
 // Sections that take the whole row on wide screens.
-const FULL_ROW = new Set<GridSection>(["github", "socials"]);
+const FULL_ROW = new Set<GridSection>(["about", "tokens", "github", "socials"]);
 
 const staticSections: Partial<
   Record<Exclude<SectionId, "github">, () => ReactElement>
@@ -107,10 +107,21 @@ export default async function Home() {
   const visibleSections = siteConfig.sectionOrder.filter(
     (id) => siteConfig.sectionFlags[id] && (id !== "github" || showGithub),
   );
-  // Token stats sit beside About; on wide screens sections pair up two a row.
+  // The ashy cards get their own full-width band after Stack; on wide screens
+  // the other sections pair up two a row.
   const gridSections: GridSection[] = visibleSections.flatMap((id) =>
-    id === "about" ? [id, "tokens" as const] : [id],
+    id === "skills" ? [id, "tokens" as const] : [id],
   );
+  // Which half-width sections start a row, so only those get the divider.
+  let column = 0;
+  const leftHalf = new Set<GridSection>();
+  for (const id of gridSections) {
+    if (FULL_ROW.has(id)) column = 0;
+    else {
+      if (column === 0) leftHalf.add(id);
+      column = (column + 1) % 2;
+    }
+  }
 
   return (
     <>
@@ -147,7 +158,7 @@ export default async function Home() {
             <div
               key={sectionId}
               id={sectionId}
-              className={`relative bg-background scroll-mt-20 ${FULL_ROW.has(sectionId) ? "lg:col-span-2" : "lg:odd:border-r lg:odd:border-dashed"}`}
+              className={`relative bg-background scroll-mt-20 ${FULL_ROW.has(sectionId) ? "lg:col-span-2" : leftHalf.has(sectionId) ? "lg:border-r lg:border-dashed" : ""}`}
             >
               {note && <SideNote side={note.side}>{note.text}</SideNote>}
               {content}
