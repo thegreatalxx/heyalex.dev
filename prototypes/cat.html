@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Alexander Wondwossen</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#ecebe6;overflow:hidden;font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+.frame{position:fixed;inset:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));border:1px solid #23242c;overflow:hidden}
+#cat{position:absolute;inset:0;width:100%;height:100%;display:block}
+.id{position:absolute;left:clamp(20px,3vw,44px);bottom:clamp(22px,3.4vw,44px);pointer-events:none;animation:rise 1.2s .5s cubic-bezier(.2,.9,.2,1) both}
+h1{margin:0;font-weight:500;font-size:clamp(26px,4.2vw,60px);line-height:1.12;letter-spacing:-.045em}
+.id p{margin:10px 0 0;font-size:13px;color:#a3a3ae}
+nav{position:absolute;top:clamp(14px,2.2vw,28px);right:clamp(16px,2.4vw,32px);display:flex;gap:4px;font-size:13px}
+nav a{color:#a3a3ae;text-decoration:none;padding:10px;transition:color .15s}
+nav a:hover{color:#fff}
+a:focus-visible{outline:2px solid #4f8dff;outline-offset:-2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:640px){.id p{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.id{animation:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+<canvas id="cat" role="img" aria-label="A black cat sitting on a seawall at night, drawn in blocks"></canvas>
+<nav aria-label="Links"><a href="/resume">résumé</a><a href="https://github.com/thegreatalxx">GitHub</a><a href="mailto:hi@heyalex.dev">email</a></nav>
+<div class="id"><h1>Alexander Wondwossen</h1><p>AI tools, Apple apps, hardware. Toronto.</p></div>
+</div>
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById("cat"), gl = cv.getContext("webgl", { alpha: false, antialias: false });
+if (!gl) return; // the page still reads fine on black
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+const QUAD = `attribute vec2 a; varying vec2 v; void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+const NOISE = `
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0,1);
+ return mix(mix(mix(h31(i),h31(i+e.yxx),f.x),mix(h31(i+e.xyx),h31(i+e.yyx),f.x),f.y),mix(mix(h31(i+e.xxy),h31(i+e.yxy),f.x),mix(h31(i+e.xyy),h31(i+e.yyy),f.x),f.y),f.z);}
+float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
+/* --- the cat is one distance function: smooth-blended ellipsoids and cones, marched per pixel --- */
+const SCENE = `precision highp float; varying vec2 v;
+uniform vec2 uRes,uC; uniform float uT,uZoom,uBreath,uLid,uPupil; uniform vec2 uLook,uEye,uEar; uniform vec3 uTail[9],uPaw;${NOISE}
+const float BY=.5; const vec3 HC=vec3(0.,1.73,.3);
+mat3 HM; // head rotation, body space -> head space
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float ell(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
+float cone(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 ba=b-a,pa=p-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-mix(r1,r2,h);}
+vec3 toBody(vec3 p){float c=cos(BY),s=sin(BY);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
+vec3 toWorld(vec3 p){float c=cos(BY),s=sin(BY);return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);}
+float ear(vec3 q,float sd,float tw){ vec3 p=vec3(q.x*sd,q.y,q.z); p-=vec3(.225,.19,-.03); float a=-.27-tw*.35,c=cos(a),s=sin(a); p.xy=mat2(c,s,-s,c)*p.xy; a=.35+tw*.6;c=cos(a);s=sin(a);p.xz=mat2(c,s,-s,c)*p.xz;
+  // a flattened cone with the front scooped out
+  vec3 e=vec3(p.x,p.y,p.z*1.7); float d=cone(e,vec3(0),vec3(.02,.36,0),.205,.014); float in_=cone(vec3(p.x,p.y,(p.z-.085)*1.25),vec3(0.,.04,0),vec3(.02,.32,0),.145,.004);
+  return max(d,-in_)*.6; }
+float headD(vec3 q){
+  float ax=abs(q.x); vec3 s=vec3(ax,q.y,q.z);
+  float d=ell(q-vec3(0.,.03,-.02),vec3(.405,.335,.36));
+  d=smin(d,ell(s-vec3(.235,-.09,.08),vec3(.185,.165,.2)),.14);                 // cheeks
+  d=smin(d,cone(q,vec3(0.,.13,.23),vec3(0.,-.055,.375),.1,.062),.1);       // bridge
+  d=smin(d,ell(s-vec3(.068,-.135,.345),vec3(.1,.075,.095)),.05);           // whisker pads
+  d=smin(d,ell(q-vec3(0.,-.215,.29),vec3(.08,.06,.085)),.06);              // chin
+  d=smin(d,ell(s-vec3(.155,.14,.26),vec3(.12,.05,.08)),.07);               // brow
+  d=-smin(-d,length(s-vec3(.163,.035,.36))-.088,.04);                     // eye socket
+  d=smin(d,ear(q,1.,uEar.x),.07); d=smin(d,ear(q,-1.,uEar.y),.07);
+  return d; }
+float legD(vec3 p,float sd,vec3 o){ // a front leg; o lifts the paw
+  float up=clamp(o.y*1.6,0.,1.); vec3 w=vec3(sd*.13,.14,.4)+o; float d=cone(p,vec3(sd*.17,1.02,.24),w,.165,.098);
+  vec3 c=w+mix(vec3(sd*.005,-.055,.06),vec3(0.,.04,.05),up); d=smin(d,ell(p-c,mix(vec3(.12,.09,.16),vec3(.115,.12,.12),up)),.07);
+  vec3 t=p-c-mix(vec3(0.,-.01,.14),vec3(0.,.05,.1),up); t.x=abs(abs(t.x)-.03)-.03; return smin(d,length(t*vec3(1.2,1.,1.))-.036,.03); }
+float bodyD(vec3 p){
+  float ax=abs(p.x); vec3 s=vec3(ax,p.y,p.z); float b=uBreath;
+  float d=ell(p-vec3(0.,.55,-.34),vec3(.5+b*.4,.56,.56));
+  d=smin(d,cone(p,vec3(0.,.75,-.22),vec3(0.,1.28,.1),.46+b,.255),.25);
+  d=smin(d,ell(p-vec3(0.,1.04,.2),vec3(.29+b*.6,.42,.27+b*.5)),.16);      // chest
+  d=smin(d,ell(s-vec3(.36,.4,-.1),vec3(.22,.4,.43)),.13);                 // thighs
+  d=smin(d,ell(s-vec3(.38,.085,.3),vec3(.125,.09,.23)),.06);              // hind paws
+  float leg=legD(p,1.,vec3(0.)); leg=min(leg,legD(p,-1.,uPaw));
+  d=smin(d,leg,.06);
+  d=smin(d,cone(p,vec3(0.,1.26,.1),vec3(0.,1.62,.2),.25,.2),.16);      // neck
+  return d; }
+float tailD(vec3 p){float d=1e3;for(int i=0;i<8;i++){float f=float(i);d=smin(d,cone(p,uTail[i],uTail[i+1],.1-f*.0055,.1-(f+1.)*.0055),.03);}return d;}
+float map(vec3 w){
+  vec3 p=toBody(w); float hb=length(p-HC-vec3(0.,.08,0.)); float d=1e3;
+  d=p.y>2.0?p.y-1.6:bodyD(p);
+  if(hb>1.1) d=min(d,hb-.8); else d=smin(d,headD(HM*(p-HC)),.1);
+  if(w.x>.25) d=smin(d,tailD(w),.07);
+  return d; }
+vec3 nrm(vec3 p){vec2 e=vec2(.004,-.004);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+vec3 sky(vec2 p,vec2 pc){ // out-of-focus harbour lights
+  vec3 c=mix(vec3(.004,.006,.016),vec3(.01,.016,.04),smoothstep(-.6,.9,p.y)); c=c*.45+vec3(.005,.008,.022)*exp(-dot(pc,pc)*.5);
+  for(int k=0;k<3;k++){float f=float(k),sc=1.7+f*1.1;vec2 g=p*vec2(1.,1.25)*sc+vec2(f*5.3+uT*.004,f*2.1);vec2 id=floor(g);float h=h21(id+f*31.),on=step(.66,h)*smoothstep(.75,.0,abs(p.y+.02));
+    vec2 o=(vec2(fract(h*37.),fract(h*71.))-.5)*.45;float r=.1+.17*fract(h*13.),d=length(fract(g)-.5-o);float disc=smoothstep(r,r-.05,d)*(.55+.6*smoothstep(r-.09,r,d));
+    vec3 col=mix(vec3(.12,.24,.75),vec3(1.,.5,.14),step(.5,fract(h*211.)));c+=col*disc*on*(.075+.045*sin(uT*.5+h*90.))*(1.-f*.2);}
+  return c; }
+void main(){
+  vec2 px=(v-uC)*uRes/(uRes.y*.5)*uZoom;
+  float cy=cos(uLook.x),sy=sin(uLook.x),cx=cos(uLook.y),sx=sin(uLook.y);
+  HM=mat3(cy,sy*sx,sy*cx, 0.,cx,-sx, -sy,cy*sx,cy*cx); // columns: transpose of yaw*pitch
+  vec3 ro=vec3(0.,1.5,7.2),ta=vec3(0.,1.08,0.),fw=normalize(ta-ro),rt=vec3(1,0,0),up=cross(rt,fw); vec3 rd=normalize(fw*7.2+rt*px.x+up*px.y);
+  vec3 col=sky(px,px-vec2(.2,.2)); float th=1e3;
+  // seawall: a slab with a front edge
+  vec3 LB=normalize(vec3(.75,.75,-.45)),LA=normalize(vec3(-.95,.35,-.35)),LF=normalize(vec3(-.35,.6,.9)); // moon, city, soft front
+  float tp=-ro.y/rd.y; vec3 wp=ro+rd*tp; float tz=(.82-ro.z)/rd.z; vec3 zp=ro+rd*tz; bool wall=false; vec3 wn=vec3(0,1,0);
+  if(tp>0.&&wp.z<.82&&wp.z>-1.6){wall=true;th=tp;} if(zp.y<0.&&zp.y>-3.){wall=true;th=tz;wp=zp;wn=vec3(0,0,1);}
+  if(wall){
+    vec2 q=wn.y>.5?wp.xz*vec2(1.,1.6):wp.xy; float g=fbm(q*9.),g2=vn(q*55.),lump=fbm(q*2.3+4.); float seam=smoothstep(.0,.03,abs(fract(q.x*.45+.18)-.5)*2.-.015);
+    float lit=exp(-pow((wp.x-1.35)/1.15,2.))*1.25+exp(-pow((wp.x+1.6)/.9,2.))*.18+.03; if(wn.z>.5) lit*=.42*exp(wp.y*1.6); else lit*=smoothstep(-1.7,.3,wp.z);
+    lit*=.3+g*1.15; lit*=.65+.6*g2; lit*=mix(.25,1.,seam)*smoothstep(.12,.5,lump+.15);
+    vec3 c=mix(vec3(.16,.22,.62),vec3(.5,.36,.28),clamp(.35-wp.x*.35,0.,1.)*.8)*lit;
+    vec3 bp=toBody(wp); float sh=1.; // contact shadow falls away from the moon
+    if(wn.y>.5){ sh*=smoothstep(.0,.5,length((bp.xz-vec2(0.,-.05))/vec2(.75,.85))-.62); sh*=smoothstep(0.,.45,length((wp.xz-vec2(-.6,.15))/vec2(1.3,.45))-.45)*.6+.4; for(int i=2;i<6;i++) sh*=smoothstep(.02,.24,length(wp-uTail[i])); }
+    else sh*=smoothstep(.02,.22,tailD(wp+vec3(0.1,.06,0.)));
+    c*=mix(.07,1.,sh); if(wn.y>.5) c+=vec3(.25,.33,.8)*smoothstep(.79,.82,wp.z)*lit*.5;
+    col=c; }
+  // march inside a box around the cat
+  vec3 bmn=vec3(-1.05,-.95,-1.05),bmx=vec3(1.65,2.6,1.15),t0=(bmn-ro)/rd,t1=(bmx-ro)/rd,a=min(t0,t1),b=max(t0,t1); float tn=max(a.x,max(a.y,a.z)),tf=min(min(b.x,min(b.y,b.z)),th+.0);
+  if(tn<tf){
+    float t=tn,md=1e3,mt=tn; bool hit=false;
+    for(int i=0;i<72;i++){float d=map(ro+rd*t); if(d<md){md=d;mt=t;} if(d<.0025){hit=true;break;} t+=d*.82; if(t>tf)break;}
+    vec3 hro=HM*(toBody(ro)-HC),hrd=HM*toBody(rd);
+    if(hit){
+      vec3 p=ro+rd*t,n=nrm(p),bp=toBody(p),q=HM*(bp-HC); float head=smoothstep(.62,.45,length(q-vec3(0.,.08,0.)));
+      // which way the fur lies: down the body, back from the nose on the head, along the tail
+      vec3 F=normalize(vec3(bp.x*.35,-1.,-.25)); vec3 hf=normalize(q-vec3(0.,-.06,.5)); hf=hf*HM; F=toWorld(normalize(mix(F,hf,head))); F=normalize(F-n*dot(F,n)+1e-4);
+      float fine=head>.5?95.:70.; vec3 fp=p*fine; fp-=F*dot(fp,F)*.88; float st=vn3(fp),st2=vn3(fp*2.1+9.),cl=vn3((p*13.-F*dot(p*13.,F)*.7)); float strand=st*.6+st2*.4;
+      vec3 N=normalize(n+(cross(n,F))*(strand-.5)*.85+F*(cl-.5)*.5);
+      float ao=clamp(.35+map(p+n*.12)/.12*.65,0.,1.)*clamp(.4+map(p+n*.35)/.35*.6,0.,1.);
+      vec3 V=-rd,T=normalize(F+n*(strand-.35)*.7); float fr=pow(1.-clamp(dot(n,V),0.,1.),2.6);
+      vec3 kb=vec3(.34,.48,1.25),ka=vec3(1.3,.58,.17),kf=vec3(.30,.34,.47);
+      float db=max(dot(N,LB),0.),da=max(dot(N,LA),0.),df=max(dot(N,LF)*.6+.4,0.);
+      #define KK(L,e) pow(sqrt(max(0.,1.-pow(dot(T,normalize(L+V)),2.))),e)*smoothstep(-.15,.35,dot(n,L))
+      float tl=1.-.75*smoothstep(.75,1.,p.x); // the tail is out of the city light
+      vec3 fur=vec3(.026,.023,.027)*(1.+.9*head)*(.6+.8*strand);
+      vec3 c=fur*(kb*db*1.6+ka*da*1.4+kf*df*1.5)*ao;
+      c+=kb*KK(LB,26.)*(.05+.22*strand)*ao*.72+ka*KK(LA,26.)*(.04+.17*strand)*ao*tl*.6+kf*KK(LF,14.)*(.006+.075*strand*strand)*ao*(.8+.9*head);
+      c+=(kb*smoothstep(-.1,.8,dot(n,LB))*1.15+ka*tl*smoothstep(-.1,.8,dot(n,LA))*.95)*fr*(.25+strand)*1.15; // backlit edge
+      c+=vec3(.03,.045,.12)*fr*ao*.8;
+      vec3 s=vec3(abs(q.x),q.yz);
+      // inner ears, nose, mouth line
+      float ie=smoothstep(.03,-.02,n.z*-1.+.2)*smoothstep(.26,.32,q.y)*smoothstep(.12,.17,abs(q.x))*(1.-smoothstep(.1,.17,length(vec2(abs(q.x)-.255,(q.y-.39)*.6))));
+      c=mix(c,vec3(.20,.085,.085)*(.35+.75*strand)*(.5+ao),ie*.75);
+      float nose=smoothstep(.05,.036,length(vec2(q.x*(1.+1.1*smoothstep(-.06,-.11,q.y)),(q.y+.078)*1.35)))*step(.36,q.z);
+      c=mix(c,vec3(.15,.075,.075)*(.7+.5*df)+vec3(.35)*pow(max(dot(n,normalize(LF+V)),0.),24.),nose);
+      float mouth=smoothstep(.011,.0,abs(q.x))*smoothstep(-.1,-.12,q.y)*smoothstep(-.19,-.17,q.y)*step(.3,q.z)+smoothstep(.012,0.,abs(q.y+.185+.035*cos(s.x*28.)))*smoothstep(.125,.1,s.x)*step(.28,q.z); c*=1.-.75*clamp(mouth,0.,1.);
+      // eyes: glass balls set in the sockets
+      for(int e=0;e<2;e++){ float sd=e==0?1.:-1.; vec3 ec=vec3(sd*.158,.036,.262); vec3 oc=hro-ec; float bb=dot(oc,hrd),cc=dot(oc,oc)-.0114,di=bb*bb-cc; if(di<0.)continue; float te=-bb-sqrt(di); vec3 en=(hro+hrd*te-ec)/.1068; vec2 ep=en.xy;
+        // almond opening, tilted up at the outer corner
+        vec2 o=vec2(ep.x*sd,ep.y); o.y-=o.x*.28; float op=mix(1.,.02,uLid); float ab=o.x/.98; float top=(.70*(1.-ab*ab))*op-.12*(1.-op),bot=-(.55*(1.-ab*ab))*op-.12*(1.-op); float m=smoothstep(0.,.1,top-o.y)*smoothstep(0.,.1,o.y-bot)*step(abs(ab),1.);
+        float edge=smoothstep(.32,.0,min(top-o.y,o.y-bot));
+        vec2 ic=ep-uEye*.32; float r=length(ic),an=atan(ic.y,ic.x); float ir=vn(vec2(an*9.,r*5.))*.6+vn(vec2(an*24.,r*9.))*.4;
+        float pw=mix(.07,.4,uPupil); float pu=smoothstep(.05,-.04,length(vec2(ic.x/pw,ic.y/.62))-1.+.02)*1.;
+        vec3 iris=mix(vec3(1.,.78,.16),vec3(.78,.36,.03),smoothstep(.15,.85,r))*(.55+.75*ir); iris=mix(iris,vec3(.62,.75,.12),smoothstep(.42,.12,r)*.55); iris*=1.-.7*smoothstep(.72,.98,r); iris*=mix(.62,1.15,smoothstep(.6,-.5,ep.y-ic.x*.1));
+        vec3 ey=mix(iris*1.12,vec3(.004),pu); ey*=1.-edge*.6; ey+=vec3(1.,.97,.9)*smoothstep(.17,.1,length(ep-vec2(-.26,.34)))*.95+vec3(.3,.45,1.)*smoothstep(.2,.05,length(ep-vec2(.36,-.3)))*.22;
+        float inS=step(length(q-ec),.21); vec3 lid=c*.6; c=mix(c,mix(lid,ey,m),inS*smoothstep(0.,.12,m)); c*=1.-.7*inS*(1.-m)*smoothstep(.3,.0,abs(max(o.y-top,bot-o.y)))*step(abs(ab),1.05); }
+      col=c;
+    } else { // guard hairs: rays that just miss still catch light
+      vec3 p=ro+rd*mt; float st=vn(p.xy*78.+p.z*30.)*.7+vn(p.xy*170.)*.3, cov=smoothstep(.052*st+.004,.0,md)*step(mt,th);
+      vec3 g=normalize(vec3(map(p+vec3(.02,0,0))-md,map(p+vec3(0,.02,0))-md,.001)); vec3 rim=vec3(.3,.42,1.1)*smoothstep(-.1,.8,dot(g,LB))+vec3(1.15,.5,.14)*smoothstep(-.1,.8,dot(g,LA)); col=mix(col,rim*.62*(.4+st)+vec3(.004),cov*.85); }
+    // whiskers
+    float wa=0.; for(int i=0;i<8;i++){ float f=mod(float(i),4.),sd=i<4?1.:-1.; vec3 A=vec3(sd*.1,-.1-f*.022,.4),B=vec3(sd*(.62-.04*f),.02-f*.105+.012*sin(uT*1.7+f),.34-f*.03); vec3 u=B-A,w=hro-A; float bq=dot(u,hrd),cq=dot(u,u),dq=dot(u,w),eq=dot(hrd,w); float den=cq-bq*bq; float sc=clamp((dq-bq*eq*1.)/den*1.,0.,1.); vec3 P=A+u*sc; P.y+=.05*sin(sc*3.14); float tt=dot(P-hro,hrd); float ds=length(hro+hrd*tt-P); if(tt<t+.12) wa=max(wa,smoothstep(.0085*(1.15-sc),.001,ds)*(1.-sc*.45)); }
+    col+=vec3(.62,.66,.8)*wa*.5;
+  }
+  col*=1.-.35*smoothstep(.9,2.6,length(px*vec2(.8,1.))/uZoom);
+  gl_FragColor=vec4(pow(clamp(col*1.35,0.,1.),vec3(.6)),1.); }`;
+/* --- scene to blocks: every cell is an average of the scene behind it. the real render shows through a
+   little everywhere, and fully around the cursor --- */
+const BLOCK = `precision highp float; varying vec2 v; uniform sampler2D uTex; uniform vec2 uGrid,uRes,uPtr; uniform float uT,uBorn,uNear,uQuiet;${NOISE}
+void main(){ vec2 cell=floor(v*uGrid); vec3 s=vec3(0.);
+  for(int y=0;y<4;y++)for(int x=0;x<4;x++) s+=texture2D(uTex,(cell+(vec2(float(x),float(y))+.5)/4.)/uGrid).rgb;
+  s/=16.; vec3 raw=texture2D(uTex,v).rgb;
+  float mx=max(s.r,max(s.g,s.b)), key=smoothstep(.09,.34,mx), L=dot(s,vec3(.3,.59,.11));
+  vec3 c=L+(s-L)*(1.1+.35*key); c*=mix(.45,1.1,key);
+  float h=h21(cell+3.), tt=uT*1.5+h*7., id=floor(tt), on=step(.7,h21(cell+id*1.37));
+  c*=1.+on*pow(1.-fract(tt),1.6)*.55*key*(1.-uQuiet)+(h21(cell+91.)-.5)*.14*key;
+  c=clamp(c,0.,.93);
+  vec2 pc=(cell+.5)/uGrid*uRes; float near=clamp(1.3-length(pc-uPtr)/(min(uRes.x,uRes.y)*.2)+(h-.5)*.4,0.,1.)*uNear;
+  vec3 o=mix(c,raw,mix(.22,1.,near));
+  float rv=mix(clamp((uBorn-h21(cell+11.)*.9)/.5,0.,1.),1.,uQuiet); gl_FragColor=vec4(o*rv*rv,1.); }`;
+const prog = fs => { const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+  gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+let scene, block, tex, fbo;
+function init() {
+  scene = prog(SCENE); block = prog(BLOCK); tex = gl.createTexture(); fbo = gl.createFramebuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+}
+let W, H, cols, rows, SW, SH, q = 1, port, cx, cyy, zoom;
+function layout() {
+  const r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); port = W / H < 1;
+  const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cols = W < 640 ? 100 : 200; rows = Math.max(1, Math.round(H / (W / cols * 1.5)));
+  SW = Math.round(Math.min(W < 640 ? W * 1.5 : 1120, W * d) * q); SH = Math.max(1, Math.round(SW * H / W));
+  [cx, cyy, zoom] = port ? [.46, .53, 1.5 * H / W] : [.665, .5, 1.5];
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+}
+/* --- behaviour --- */
+const S = { T: 0, born: 0, near: 0, want: 0, ptr: [0, 0], look: [.42, .05], eye: [0, 0], lid: 0, pupil: .4, blink: 3, blinkT: 9, slow: 0, ear: [0, 0], earT: [9, 9], earNext: 4, seen: -99, idle: [.42, .05], idleNext: 0, swish: 0, pawT: 9, paw: [0, 0, 0], groom: 99, groomNext: 8 };
+const ease = (a, b, k) => a + (b - a) * k;
+function step(dt) {
+  S.T += dt; S.born += dt; const T = S.T;
+  let goal = S.idle, ge = [0, 0];
+  if (T - S.seen < 4) { // watch the cursor: eyes first, head follows
+    const hx = cx * W + (-.15) * H / 2 / zoom, hy = (1 - cyy) * H - .68 * H / 2 / zoom, dx = (S.ptr[0] - hx) / (H * .55), dy = (S.ptr[1] - hy) / (H * .55);
+    goal = [.5 + Math.max(-.75, Math.min(.65, dx * .7)), Math.max(-.3, Math.min(.42, dy * .45))];
+    ge = [Math.max(-.8, Math.min(.8, dx * .9)), Math.max(-.6, Math.min(.6, -dy * .7))];
+  } else if (T > S.idleNext) { S.idleNext = T + 3 + Math.random() * 5; S.idle = [.15 + Math.random() * .7, -.06 + Math.random() * .18]; }
+  // left alone, it washes a paw now and then
+  S.groom += dt; if (T > S.groomNext) { S.groomNext = T + 16 + Math.random() * 10; if (T - S.seen > 4 && S.pawT > 1.5) S.groom = 0; }
+  if (T - S.seen < 4 && S.groom < 5.2) S.groom = Math.max(S.groom, 4.5);
+  const gr = S.groom < 5.6 ? Math.min(1, S.groom / .8, Math.max(0, (5.6 - S.groom) / .8)) : 0, G1 = gr * gr * (3 - 2 * gr), lick = Math.sin(S.T * 7);
+  if (gr > 0) { goal = [.12, .42 + lick * .1 * G1]; ge = [0, -.4]; }
+  for (let i = 0; i < 2; i++) { S.look[i] = ease(S.look[i], goal[i], Math.min(1, dt * 2.6)); S.eye[i] = ease(S.eye[i], ge[i], Math.min(1, dt * 9)); }
+  S.pupil = ease(S.pupil, T - S.seen < 4 ? .85 : .35, Math.min(1, dt * 2)); S.near = ease(S.near, S.want, Math.min(1, dt * 7));
+  if (T > S.blink) { S.blinkT = 0; S.slow = S.slowNext || 0; S.slowNext = 0; S.blink = T + 2.5 + Math.random() * 5; }
+  S.blinkT += dt; const bl = S.slow ? 1.7 : .28; S.lid = gr > 0 ? Math.max(.0, G1 * .72) : S.blinkT < bl ? Math.pow(Math.sin(Math.PI * S.blinkT / bl), S.slow ? .6 : 1) : 0;
+  if (T > S.earNext) { S.earT[Math.random() < .5 ? 0 : 1] = 0; S.earNext = T + 3 + Math.random() * 6; }
+  for (let i = 0; i < 2; i++) { S.earT[i] += dt; S.ear[i] = S.earT[i] < .5 ? Math.sin(S.earT[i] * 25) * (1 - S.earT[i] / .5) : 0; }
+  S.pawT += dt; const pw = S.pawT < 1.5 ? S.pawT : 1.5, rise = Math.sin(Math.PI * Math.min(1, pw / 1.5)), bat = pw > .3 && pw < 1.2 ? Math.sin((pw - .3) * 14) : 0; // up, two swats, down
+  S.paw = [rise * (-.12 + bat * .12), rise * (.86 + bat * .12), rise * (.42 + Math.abs(bat) * .12)];
+  if (gr > 0) S.paw = [G1 * .1, G1 * (1.13 + lick * .025), G1 * .3];
+  S.swish *= Math.exp(-dt * .7);
+}
+function tail() { const T = S.T, a = .16 + S.swish * .3, w = 1.5 + S.swish * .9, s = k => Math.sin(S.T * w - k) * a, o = [];
+  o.push([.42, .2, -.62], [.84, .12, -.62], [1.16, .1, -.22], [1.24, .1, .28], [1.25, .06, .78]);
+  o.push([1.25 + s(0) * .25, -.2, .95], [1.24 + s(.5) * .7, -.46, .97], [1.22 + s(1) * 1.2, -.68, 1.0], [1.12 + s(1.5) * 1.5, -.82 + Math.abs(s(1.5)) * .3, 1.04]);
+  return new Float32Array(o.flat()); }
+function draw(quiet) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SW, SH); gl.useProgram(scene.p); const u = scene.u;
+  gl.uniform2f(u.uRes, SW, SH); gl.uniform2f(u.uC, cx, cyy); gl.uniform1f(u.uT, S.T % 1000); gl.uniform1f(u.uZoom, zoom); gl.uniform1f(u.uBreath, Math.sin(S.T * 1.7) * .009);
+  gl.uniform1f(u.uLid, S.lid); gl.uniform1f(u.uPupil, S.pupil); gl.uniform2f(u.uLook, S.look[0], S.look[1]); gl.uniform2f(u.uEye, S.eye[0], S.eye[1]); gl.uniform2f(u.uEar, S.ear[0], S.ear[1]); gl.uniform3fv(u["uTail[0]"], tail()); gl.uniform3fv(u.uPaw, S.paw);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(block.p); const b = block.u;
+  gl.uniform2f(b.uGrid, cols, rows); gl.uniform2f(b.uRes, W, H); gl.uniform2f(b.uPtr, S.ptr[0], H - S.ptr[1]); gl.uniform1f(b.uT, S.T % 600); gl.uniform1f(b.uBorn, S.born); gl.uniform1f(b.uNear, S.near); gl.uniform1f(b.uQuiet, quiet ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+let live = false, last = 0, slowN = 0, n = 0;
+function frame(now) {
+  if (still.matches || document.hidden || gl.isContextLost()) { live = false; return; }
+  requestAnimationFrame(frame); const gap = now - last; if (gap < 31) return; last = now;
+  if (++n > 30 && gap < 400) { slowN = gap > 46 ? slowN + 1 : Math.max(0, slowN - 1); if (slowN > 25 && q > .5) { q *= .8; slowN = 0; n = 0; layout(); } } // slower gpus get a smaller scene, same blocks
+  step(Math.min(.06, gap / 1000)); draw(false);
+}
+const run = () => { if (still.matches) { S.T = 2; S.look = [.5, .05]; draw(true); } else if (!live) { live = true; last = performance.now(); n = 0; requestAnimationFrame(frame); } };
+const at = e => { const r = cv.getBoundingClientRect(); S.ptr = [e.clientX - r.left, e.clientY - r.top]; S.want = 1; S.seen = S.T; };
+addEventListener("pointermove", at); document.documentElement.addEventListener("pointerleave", () => S.want = 0);
+cv.addEventListener("pointerdown", e => { at(e); S.slowNext = 1; S.blink = S.T + 1.6; S.swish = 1; S.earT = [0, .1]; if (S.pawT > 1.5) S.pawT = 0; }); // a click gets a swat and a slow blink
+addEventListener("pointerup", e => { if (e.pointerType !== "mouse") S.want = 0; });
+cv.addEventListener("webglcontextlost", e => e.preventDefault()); cv.addEventListener("webglcontextrestored", () => { init(); layout(); run(); });
+document.addEventListener("visibilitychange", run); still.addEventListener("change", run);
+init(); layout(); new ResizeObserver(() => { layout(); if (still.matches) draw(true); }).observe(cv); run();
+})();
+</script>
+</body>
+</html>

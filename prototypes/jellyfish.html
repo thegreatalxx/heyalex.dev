@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Alexander Wondwossen</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#ecebe6;overflow:hidden;font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+.frame{position:fixed;inset:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));border:1px solid #23242c;overflow:hidden}
+#jf{position:absolute;inset:0;width:100%;height:100%;display:block}
+.id{position:absolute;left:clamp(20px,3vw,44px);bottom:clamp(22px,3.4vw,44px);pointer-events:none;animation:rise 1.2s .5s cubic-bezier(.2,.9,.2,1) both}
+h1{margin:0;font-weight:500;font-size:clamp(26px,4.2vw,60px);line-height:1.12;letter-spacing:-.045em}
+.id p{margin:10px 0 0;font-size:13px;color:#a3a3ae}
+nav{position:absolute;top:clamp(14px,2.2vw,28px);right:clamp(16px,2.4vw,32px);display:flex;gap:4px;font-size:13px}
+nav a{color:#a3a3ae;text-decoration:none;padding:10px;transition:color .15s}
+nav a:hover{color:#fff}
+a:focus-visible{outline:2px solid #4f8dff;outline-offset:-2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:640px){.id p{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.id{animation:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+<canvas id="jf" role="img" aria-label="A sea nettle jellyfish swimming in dark water, drawn in blocks"></canvas>
+<nav aria-label="Links"><a href="/resume">résumé</a><a href="https://github.com/thegreatalxx">GitHub</a><a href="mailto:hi@heyalex.dev">email</a></nav>
+<div class="id"><h1>Alexander Wondwossen</h1><p>AI tools, Apple apps, hardware. Toronto.</p></div>
+</div>
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById("jf"), gl = cv.getContext("webgl", { alpha: false, antialias: false });
+if (!gl) return; // the page still reads fine on black
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+const NOISE = `
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
+
+/* --- the animal. every part is a grid of (u, v); the vertex shader bends it into shape and moves it ---
+   kind 0 bell, 1 inner bell, 2 oral arms, 3 tentacles */
+const VS = `precision highp float;
+attribute vec3 a; uniform float uK,uT,uPh,uFl; uniform vec2 uOff; uniform vec2 uScale; uniform vec3 uRot;
+varying vec2 vU; varying float vId,vD,vZ; varying vec3 vN,vP;
+float pulse(float p){p=fract(p);return smoothstep(0.,.3,p)*(1.-smoothstep(.26,.96,p));}
+vec3 bell(float A,float s,float inner){
+  float c=pulse(uPh-s*.14), ph=s*mix(1.72,1.55,inner), R=mix(1.,.8,inner);
+  float r=sin(ph)*R*(1.-.27*c*pow(s,1.4)+.05*(1.-c)*s), y=cos(ph)*.74*(1.+.2*c)*mix(1.,.74,inner);
+  float lap=smoothstep(.84,1.,s)*(1.-inner);
+  r*=1.+lap*.045*cos(A*32.)+.012*cos(A*16.)*smoothstep(.2,.7,s); y+=lap*(.04*cos(A*32.)-.05);
+  r*=1.+.02*sin(A*3.+uT*.7)*s;
+  return vec3(cos(A)*r,y,sin(A)*r);}
+vec3 part(float u,float v,float id){
+  if(uK<.5) return bell(u*6.28318,v,0.);
+  if(uK<1.5) return bell(u*6.28318,v,1.);
+  if(uK<2.5){ // ruffled ribbons from under the middle
+    float A=id*1.5708+.5+uT*.04, l=v, w=u*2.-1., L=l*2.75;
+    float wd=(.07+.2*sin(min(l*1.9,1.)*3.1416*.5)*(1.-l*.72))*(.75+.25*sin(l*9.+id));
+    float ruf=w*abs(w)*(.11*sin(l*44.+id*2.+uT*1.3+sign(w)*1.4)+.07*sin(l*83.+id*5.-uT*.9))*(1.-.5*l);
+    float sw=l*l*.34; vec3 p=vec3(cos(A)*(.13+.1*l),.3-L,sin(A)*(.13+.1*l));
+    p.x+=sin(uT*.8-l*4.2+id*1.3)*sw+.16*sin(uT*.5-l*9.+id)*l; p.z+=cos(uT*.7-l*3.7+id*2.1)*sw; p.y+=.14*pulse(uPh-l*.5)*(1.-l);
+    float tw=A+l*3.4+sin(uT*.3+id); vec3 dir=vec3(cos(tw),.1*sin(l*30.),sin(tw)),nr=vec3(-sin(tw),.3,cos(tw));
+    return p+dir*w*wd+nr*ruf; }
+  float A=(id+.5)/24.*6.28318, l=v, rnd=fract(sin(id*91.7)*431.3); vec3 b=bell(A,.97,0.); // thin trailing lines
+  float L=l*(2.5+1.5*rnd), k=pulse(uPh-.14-l*.55); vec3 p=vec3(b.x,b.y,b.z);
+  float rr=1.-.42*l-.14*k*l*(1.-l)*2.; p.x*=rr; p.z*=rr; p.y-=L*(1.-.1*k);
+  p.x+=(sin(uT*.75-l*5.+id*1.9)*.17+sin(uT*1.3-l*13.+id)*.045)*l; p.z+=cos(uT*.66-l*4.4+id*2.7)*.17*l;
+  p.x+=(u-.5)*(.034-.02*l); return p; }
+vec3 turn(vec3 p){float c=cos(uRot.y),s=sin(uRot.y);p.xz=mat2(c,-s,s,c)*p.xz;c=cos(uRot.x);s=sin(uRot.x);p.yz=mat2(c,s,-s,c)*p.yz;
+  // the tail lags behind the lean, so the whole body curves
+  float lag=smoothstep(.4,-3.,p.y);float z=uRot.z-lag*.22+sin(uT*.35-lag*2.)*.07*lag;c=cos(z);s=sin(z);p.xy=mat2(c,s,-s,c)*p.xy;return p;}
+void main(){
+  float e=.004; vec3 p=turn(part(a.x,a.y,a.z)),q=turn(part(a.x+e,a.y,a.z)),r=turn(part(a.x,a.y+e,a.z));
+  vN=cross(q-p,r-p); vU=a.xy; vId=a.z; vP=p; vD=uK<1.5?a.y*.5:.5+a.y; vZ=p.z;
+  float w=5.2/(5.2-p.z); gl_Position=vec4(p.xy*w*uScale+uOff,0.,1.); }`;
+const FS = `precision highp float;
+varying vec2 vU; varying float vId,vD,vZ; varying vec3 vN,vP; uniform float uK,uT,uFl,uBack,uPh;${NOISE}
+void main(){
+  vec3 N=normalize(vN+1e-6); float f=1.-abs(N.z), rim=pow(f,2.2), up=N.y*(N.z<0.?-1.:1.), depth=clamp(.72+vZ*.32,.3,1.15);
+  float wave=exp(-pow((vD-uFl*1.5)*5.,2.))*step(0.,uFl);
+  vec3 c=vec3(0.); float al=0.;
+  if(uK<.5){
+    float A=vU.x*6.28318, s=vU.y, k=cos(A*16.);
+    float n=fbm(vec2(vU.x*64.,s*16.)), fine=vn(vec2(vU.x*320.,s*70.));
+    float stripe=smoothstep(.05,.75,k+(n-.5)*1.1)*smoothstep(.2,.5,s)*(1.-.35*smoothstep(.9,1.,s)); // the 16 dark rays
+    float canal=smoothstep(.985,1.,abs(cos(A*16.+(n-.5)*.5)))*smoothstep(.12,.4,s);
+    float spot=smoothstep(.68,.8,vn(vec2(vU.x*150.,s*34.)))*(1.-s*.4);
+    vec3 base=mix(vec3(1.,.66,.26),vec3(.98,.4,.09),s), dark=vec3(.62,.12,.03);
+    c=mix(base,dark,stripe*.85); c*=.6+.55*n+.22*fine; c+=vec3(1.,.82,.5)*(canal*.22+spot*.3);
+    float lip=smoothstep(.93,.985,s); c=mix(c,vec3(1.,.55,.2)*(.7+.6*fine),lip*.7);
+    float light=.4+.75*smoothstep(-.5,.95,up)+rim*.95;
+    al=mix(.36,.9,rim)*(uBack>.5?.5:.8); al=max(al,stripe*.55); c*=light*(uBack>.5?.5:1.);
+    c+=vec3(1.,.72,.36)*pow(max(up,0.),9.)*.4*(1.-uBack);
+  } else if(uK<1.5){
+    float A=vU.x*6.28318, s=vU.y; // four horseshoe gonads show through the bell
+    float q=abs(fract(vU.x*4.)-.5)*2., ring=length(vec2((1.-q)*1.1,(s-.45)*3.2)); float n=fbm(vec2(vU.x*70.,s*26.));
+    float g=smoothstep(.34,.06,abs(ring-.62+(n-.5)*.22));
+    c=mix(vec3(.75,.28,.08),vec3(1.,.8,.5),g)*(.45+.8*n)*(.5+rim); al=.16+.55*g+.3*rim;
+  } else if(uK<2.5){
+    float w=vU.x*2.-1., n=fbm(vec2(w*3.+vId*9.,vU.y*52.)), fine=vn(vec2(w*16.,vU.y*210.));
+    float edge=smoothstep(.45,1.,abs(w));
+    c=mix(vec3(.95,.56,.34),vec3(1.,.93,.82),edge*.75+n*.35)*(.36+.6*n+.38*fine+.5*rim); c*=mix(1.15,.5,vU.y);
+    al=(.34+.5*edge+.25*n)*(1.-smoothstep(.72,1.,vU.y))*smoothstep(0.,.05,vU.y);
+  } else {
+    float bead=.65+.5*sin(vU.y*170.+vId*3.); c=mix(vec3(1.,.5,.22),vec3(.72,.15,.1),vU.y*.8)*bead*1.15; al=.8*(1.-smoothstep(.55,1.,vU.y));
+  }
+  c*=depth; c+=vec3(.35,.85,1.)*wave*(uK<.5?.55:1.5)*(.4+rim); al=max(al,wave*.5*step(.01,al));
+  // scattering: far parts sink into the water
+  c=mix(c,vec3(.02,.05,.14),clamp(-vZ*.22,0.,.45));
+  gl_FragColor=vec4(c*al,al); }`;
+const QUAD = `attribute vec2 a; varying vec2 v; void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+const WATER = `precision highp float; varying vec2 v; uniform float uT; uniform vec2 uRes,uC;${NOISE}
+void main(){ float as=uRes.x/uRes.y; vec2 p=vec2(v.x*as,v.y);
+  vec2 c=vec2(uC.x*as,uC.y); float d=length(p-c);
+  vec3 col=mix(vec3(.004,.008,.026),vec3(.012,.05,.16),smoothstep(0.,1.1,v.y)*.55);
+  col+=vec3(.02,.075,.2)*exp(-d*d*3.2);
+  vec2 o=vec2(as*.7,1.35); vec2 r=p-o; float an=atan(r.x,-r.y); // light coming down from the surface
+  float sh=fbm(vec2(an*7.+uT*.03,uT*.05))*fbm(vec2(an*19.-uT*.04,4.)); col+=vec3(.05,.15,.36)*pow(sh,1.5)*2.4*smoothstep(1.5,.1,length(r))*smoothstep(.1,.9,v.x);
+  col*=.75+.5*fbm(p*3.+vec2(uT*.02,-uT*.03));
+  for(int i=0;i<4;i++){ float k=float(i),sc=9.+k*7.; vec2 g=p*sc+vec2(sin(uT*.1+k)*.6+k*3.7,uT*(.10+.05*k)); vec2 id=floor(g); // drifting specks
+    float h=h21(id+k*17.); vec2 q=fract(g)-.5-(vec2(h,fract(h*57.))-.5)*.6; col+=vec3(.3,.5,.85)*step(.8,h)*smoothstep(.11,.0,length(q))*(.2+.35*fract(h*91.))*(1.-k*.15); }
+  gl_FragColor=vec4(col,1.); }`;
+/* --- scene to blocks: every cell is an average of the scene behind it. the real render shows through a
+   little everywhere, and fully around the cursor --- */
+const BLOCK = `precision highp float; varying vec2 v; uniform sampler2D uTex; uniform vec2 uGrid,uRes,uPtr; uniform float uT,uBorn,uNear,uQuiet;${NOISE}
+void main(){ vec2 cell=floor(v*uGrid); vec3 s=vec3(0.);
+  for(int y=0;y<4;y++)for(int x=0;x<4;x++) s+=texture2D(uTex,(cell+(vec2(float(x),float(y))+.5)/4.)/uGrid).rgb;
+  s/=16.; vec3 raw=texture2D(uTex,v).rgb;
+  float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)), key=smoothstep(.1,.36,mx), L=dot(s,vec3(.3,.59,.11));
+  vec3 c=L+(s-L)*(1.08+.32*key); c*=mix(.5,1.12,key);
+  float h=h21(cell+3.), tt=uT*1.5+h*7., id=floor(tt), on=step(.7,h21(cell+id*1.37)); // random cells light up and fade
+  c*=1.+on*pow(1.-fract(tt),1.6)*.62*key*(1.-uQuiet)+(h21(cell+91.)-.5)*.16*key;
+  c=min(c,vec3(.93,.9,.9));
+  vec2 pc=(cell+.5)/uGrid*uRes; float near=clamp(1.3-length(pc-uPtr)/(min(uRes.x,uRes.y)*.2)+(h-.5)*.4,0.,1.)*uNear;
+  vec3 o=mix(c,raw,mix(.2,1.,near));
+  float rv=mix(clamp((uBorn-h21(cell+11.)*.9)/.5,0.,1.),1.,uQuiet); gl_FragColor=vec4(o*rv*rv,1.); }`;
+const prog = (vs, fs) => { const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+  gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+let body, water, block, quad, mesh, fbo, tex;
+function grid(nu, nv, ids) { const vb = [], ib = []; for (let k = 0; k < ids; k++) { const o = vb.length / 3;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) vb.push(i / nu, j / nv, k);
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = o + j * (nu + 1) + i, r = q + nu + 1; ib.push(q, r, q + 1, q + 1, r, r + 1); } }
+  const m = { v: gl.createBuffer(), i: gl.createBuffer(), n: ib.length };
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vb), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ib), gl.STATIC_DRAW); return m; }
+function init() {
+  body = prog(VS, FS); water = prog(QUAD, WATER); block = prog(QUAD, BLOCK);
+  quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  mesh = { bell: grid(320, 70, 1), inner: grid(160, 40, 1), arms: grid(10, 240, 4), tent: grid(1, 110, 24) };
+  tex = gl.createTexture(); fbo = gl.createFramebuffer(); gl.enableVertexAttribArray(0);
+}
+let W, H, cols, rows, SW, SH, port;
+function layout() {
+  const r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); port = W / H < 1;
+  const k = W < 640 ? Math.min(devicePixelRatio || 1, 2) : Math.min(devicePixelRatio || 1, 1600 / W, 2);
+  cv.width = SW = Math.round(W * k); cv.height = SH = Math.round(H * k);
+  cols = W < 640 ? 96 : 190; rows = Math.max(1, Math.round(H / (W / cols * 1.5)));
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+}
+let ph = .1, T = 0, last = 0, flash = -9, kick = 0, near = 0, want = 0, ptr = [0, 0], lift = 0, vel = 0, born = 0;
+const full = s => { gl.useProgram(s.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
+const tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+function draw(quiet) {
+  const c = port ? [.46, .64] : [.585, .67], size = port ? .4 * W / H * 1.02 : .375; // place of the bell, and its radius in half-heights
+  const off = [c[0] * 2 - 1 + Math.sin(T * .21) * .02, c[1] * 2 - 1 + lift + Math.sin(T * .3) * .015];
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SW, SH); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+  full(water); gl.uniform1f(water.u.uT, T); gl.uniform2f(water.u.uRes, SW, SH); gl.uniform2f(water.u.uC, off[0] * .5 + .5, off[1] * .5 + .45); tri();
+  gl.useProgram(body.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const u = body.u; gl.uniform1f(u.uT, T); gl.uniform1f(u.uPh, ph); gl.uniform1f(u.uFl, flash); gl.uniform2f(u.uOff, off[0], off[1]);
+  gl.uniform2f(u.uScale, size * H / W, size); gl.uniform3f(u.uRot, .2 + Math.sin(T * .27) * .06, T * .1, port ? .2 : .42 + Math.sin(T * .19) * .05);
+  const part = (m, k, back) => { gl.uniform1f(u.uK, k); gl.uniform1f(u.uBack, back); gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); };
+  gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); part(mesh.bell, 0, 1); gl.disable(gl.CULL_FACE);
+  part(mesh.tent, 3, 0); part(mesh.arms, 2, 0); part(mesh.inner, 1, 0);
+  gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); part(mesh.bell, 0, 0); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, SW, SH); full(block); gl.bindTexture(gl.TEXTURE_2D, tex); const b = block.u;
+  gl.uniform2f(b.uGrid, cols, rows); gl.uniform2f(b.uRes, W, H); gl.uniform2f(b.uPtr, ptr[0], H - ptr[1]); gl.uniform1f(b.uT, T % 600); gl.uniform1f(b.uBorn, born); gl.uniform1f(b.uNear, near); gl.uniform1f(b.uQuiet, quiet ? 1 : 0); tri();
+}
+let live = false;
+function frame(now) {
+  if (still.matches || document.hidden || gl.isContextLost()) { live = false; return; }
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+  T += dt; born += dt; flash += dt; kick *= Math.exp(-dt * 1.1); ph += dt * (.34 + kick * .9);
+  const p = ph % 1; vel += ((p < .3 ? .1 + kick * .5 : 0) - vel * 1.6 - lift * .9 - .012) * dt; lift += vel * dt; near += (want - near) * Math.min(1, dt * 7);
+  draw(false);
+}
+const run = () => { if (still.matches) { T = 4; ph = .12; draw(true); } else if (!live) { live = true; last = performance.now(); requestAnimationFrame(frame); } };
+const at = e => { const r = cv.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; want = 1; };
+cv.addEventListener("pointermove", at); cv.addEventListener("pointerleave", () => want = 0);
+cv.addEventListener("pointerdown", e => { at(e); if (!still.matches) { flash = -.05; kick = 1; } });
+cv.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") want = 0; });
+cv.addEventListener("webglcontextlost", e => e.preventDefault()); cv.addEventListener("webglcontextrestored", () => { init(); layout(); run(); });
+document.addEventListener("visibilitychange", run); still.addEventListener("change", run);
+init(); layout(); new ResizeObserver(() => { layout(); if (still.matches) draw(true); }).observe(cv); run();
+})();
+</script>
+</body>
+</html>
