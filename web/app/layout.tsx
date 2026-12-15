@@ -3,7 +3,9 @@ import { BackToTop } from "@/components/shared/back-to-top";
 import { FrameGutters } from "@/components/shared/frame-gutters";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { ThemeColorSync } from "@/components/shared/theme-color-sync";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import generated from "@/config/heyalex.generated.json";
 import { heroConfig } from "@/config/hero";
 import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
@@ -12,11 +14,18 @@ import { Metadata, Viewport } from "next";
 import { DM_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
+/* Cloudflare Web Analytics with the same token, and so the same dashboard, as
+   the rest of heyalex.dev (no cookies). Production builds only. */
+const cfBeaconToken =
+  process.env.NODE_ENV === "production"
+    ? generated.analytics.cfBeaconToken
+    : null;
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  // The skyline's night background; the page is dark-only.
+  // The skyline's night background; ThemeColorSync then follows the sky.
   themeColor: "#07080e",
   colorScheme: "dark",
 };
@@ -167,10 +176,11 @@ export default function RootLayout({
         </noscript>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:outline-2 focus:outline-foreground"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-3 focus:py-3 focus:text-sm focus:outline-2 focus:outline-foreground"
         >
           Skip to content
         </a>
+        <ThemeColorSync />
         <ThemeProvider>
           <TooltipProvider>
               <div data-site-chrome="" className="contents">
@@ -188,6 +198,13 @@ export default function RootLayout({
               </div>
           </TooltipProvider>
         </ThemeProvider>
+        {cfBeaconToken ? (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+          />
+        ) : null}
       </body>
     </html>
   );

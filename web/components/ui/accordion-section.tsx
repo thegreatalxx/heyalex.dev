@@ -34,7 +34,7 @@ export function AccordionSection({
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="group w-full flex items-center justify-between no-js-visible section-heading hover:bg-muted/40 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring mb-3"
+          className="group w-full flex items-center justify-between no-js-visible section-heading hover:bg-muted/40 transition-colors cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-ring mb-3"
           aria-expanded={isExpanded}
           aria-controls={contentId}
         >

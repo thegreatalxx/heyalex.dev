@@ -83,7 +83,7 @@ function BreadcrumbSeparator({
       {...props}
     >
       {children ?? (
-        <span className="font-mono text-[11px]">{"/" + "/"}</span>
+        <span className="font-mono text-xs">{"/" + "/"}</span>
       )}
     </li>
   )

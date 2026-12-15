@@ -200,7 +200,7 @@ export function InsightsChart({ points }: { points: InsightPoint[] }) {
         aria-valuemax={points.length - 1}
         aria-valuenow={sliderIndex}
         aria-valuetext={`${fullDate.format(new Date(`${sliderPoint.date}T00:00:00Z`))} UTC, ${number.format(sliderPoint.visitors)} ${sliderPoint.visitors === 1 ? insightsConfig.visitor : insightsConfig.visitors}, ${number.format(sliderPoint.pageviews)} ${sliderPoint.pageviews === 1 ? insightsConfig.view : insightsConfig.views}`}
-        className="relative touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="relative touch-pan-y outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         style={{ height: TOP + HEIGHT }}
         onPointerMove={selectAtPointer}
         onPointerDown={(event) => {

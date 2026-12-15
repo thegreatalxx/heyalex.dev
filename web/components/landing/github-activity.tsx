@@ -515,7 +515,7 @@ export function GitHubActivity({
       >
         <div className="w-max min-w-full px-0.5">
           <div
-            className="relative mb-1 h-4 font-mono text-[10px] text-muted-foreground"
+            className="relative mb-1 h-4 font-mono text-xs text-muted-foreground"
             aria-hidden="true"
           >
             {monthLabels.map(({ date, column, label }) => (
@@ -595,7 +595,7 @@ export function GitHubActivity({
       )}
 
       <div
-        className="mt-2 flex items-center justify-center gap-1.5 font-mono text-[10px] text-muted-foreground"
+        className="mt-2 flex items-center justify-center gap-1.5 font-mono text-xs text-muted-foreground"
         aria-label={copy.legend}
       >
         <span>{copy.less}</span>

@@ -491,7 +491,7 @@ export function DottedWorldMap({
               <g
                 tabIndex={0}
                 aria-label={label}
-                className="cursor-pointer outline-none"
+                className="cursor-pointer outline-hidden"
               >
                 {/* Invisible hit target for reliable hover/focus. */}
                 <circle

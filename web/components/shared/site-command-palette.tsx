@@ -104,6 +104,8 @@ export function SiteCommandPalette({
             icon: <BookmarkCheckIcon className="size-4" />,
             keywords: ["cv", "resume", "hire", "job"],
             onSelect: () => {
+              // /resume is served by the main worker, not Next, so load it as a page.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
               window.location.href = "/resume";
             },
           },

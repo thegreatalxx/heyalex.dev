@@ -298,10 +298,12 @@
   --accent-foreground: var(--fg);
   --border: color-mix(in oklab, var(--fg) 12%, transparent);
   --input: color-mix(in oklab, var(--fg) 16%, transparent);
-  --ring: color-mix(in oklab, var(--fg) 45%, var(--bg));
+  --ring: color-mix(in oklab, var(--fg) 62%, var(--bg));
   --sidebar: var(--card);
   --sidebar-foreground: var(--fg);
   --sidebar-border: var(--border);
+  --not-found-paper: var(--bg);
+  --not-found-button: color-mix(in oklab, var(--bg) 84%, var(--fg));
   --heatmap-level-0: color-mix(in oklab, var(--bg) 82%, var(--fg));
   --scrollbar-thumb: color-mix(in oklab, var(--bg) 70%, var(--fg));
   --scrollbar-thumb-hover: color-mix(in oklab, var(--bg) 55%, var(--fg));

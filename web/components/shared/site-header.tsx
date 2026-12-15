@@ -2,7 +2,7 @@
 
 import { HeaderActions } from "@/components/shared/header-actions";
 import { Logo } from "@/components/shared/logo";
-import { siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
+import { NavAnchor, siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
 import { navigationConfig } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -23,7 +23,7 @@ export function SiteHeader() {
           aria-label="Home"
           aria-current={pathname === "/" ? "page" : undefined}
           className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            "flex size-11 shrink-0 items-center justify-center rounded-xl outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
             styles.homeLink,
           )}
         >
@@ -57,9 +57,9 @@ export function SiteHeader() {
           {siteNavigationItems.filter((item) => item.id !== "home").map((item) => {
             const active = isNavigationItemActive(item, pathname);
             return (
-              <Link
+              <NavAnchor
                 key={item.id}
-                href={item.href}
+                item={item}
                 aria-current={active ? "location" : undefined}
                 data-active={active}
                 className={cn(styles.tab, item.id === "components" && styles.accent)}
@@ -68,7 +68,7 @@ export function SiteHeader() {
                 <span aria-hidden="true" className={styles.tile}>
                   <item.Icon className="text-foreground" />
                 </span>
-              </Link>
+              </NavAnchor>
             );
           })}
         </div>

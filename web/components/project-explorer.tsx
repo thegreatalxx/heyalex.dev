@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import {
-  ArrowUpRight,
+  ArrowRight,
   ImageIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -207,7 +207,7 @@ function StatusBadge({ status }: { status: ProjectStatus }) {
 
   if (status === "building") {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-blue-500/10 px-1.5 py-0.5 font-sans text-[10px] leading-none text-blue-600 dark:text-blue-400">
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-blue-500/10 px-1.5 py-0.5 font-sans text-xs leading-none text-blue-600 dark:text-blue-400">
         <span className="relative flex size-1.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500 opacity-60 motion-reduce:animate-none" />
           <span className="relative inline-flex size-1.5 rounded-full bg-blue-500" />
@@ -218,7 +218,7 @@ function StatusBadge({ status }: { status: ProjectStatus }) {
   }
 
   return (
-    <span className="inline-flex shrink-0 items-center rounded-sm bg-amber-500/10 px-1.5 py-0.5 font-sans text-[10px] leading-none text-amber-600 dark:text-amber-400">
+    <span className="inline-flex shrink-0 items-center rounded-sm bg-amber-500/10 px-1.5 py-0.5 font-sans text-xs leading-none text-amber-600 dark:text-amber-400">
       new
     </span>
   );
@@ -285,7 +285,7 @@ function WorkRow({
             : undefined
         }
         onBlur={showHoverPreview ? onPreviewEnd : undefined}
-        className="group micro-transition flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20"
+        className="group micro-transition flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="min-w-0 flex-1 truncate text-sm font-medium transition-colors group-hover:text-primary group-focus-visible:text-primary">
           {subtitle ? (
@@ -306,9 +306,9 @@ function WorkRow({
 
         <span
           aria-hidden="true"
-          className="inline-flex shrink-0 text-muted-foreground/30 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-primary"
+          className="inline-flex shrink-0 text-muted-foreground/60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-primary group-focus-visible:translate-x-0.5 group-focus-visible:text-primary motion-reduce:transition-none"
         >
-          {linkIcon ?? <ArrowUpRight className="size-3.5" />}
+          {linkIcon ?? <ArrowRight className="size-3.5" />}
         </span>
       </Link>
     </li>
@@ -331,7 +331,7 @@ export type ProjectExplorerProps = {
   onProjectClick?: (project: ProjectExplorerItem, targetType: "case_study" | "external_url", url: string) => void;
   /** Optional callback fired when a year folder is expanded or collapsed. */
   onYearToggle?: (year: number, action: "expand" | "collapse") => void;
-  /** Replace the arrow shown at the end of each row. Default: lucide `ArrowUpRight`. */
+  /** Replace the arrow shown at the end of each row. Default: lucide `ArrowRight`. */
   linkIcon?: ReactNode;
   /** Artwork for the year toggle, with the current expanded state. */
   yearIcon?: ComponentType<{ open: boolean; className?: string }>;
@@ -617,7 +617,7 @@ export function ProjectExplorer({
                 type="button"
                 onClick={() => toggleYear(group.year)}
                 aria-expanded={isOpen}
-                className="group mb-1 flex min-h-10 cursor-pointer select-none items-center gap-1.5 rounded-sm px-1 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/40"
+                className="group mb-1 flex min-h-11 cursor-pointer select-none items-center gap-1.5 rounded-sm px-1 py-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <YearIcon
                   open={isOpen}
@@ -712,7 +712,7 @@ export function ProjectExplorer({
               <div className="line-clamp-2 min-w-0 flex-1 font-serif text-lg italic leading-5">
                 {previewItem.title}
               </div>
-              <span className="shrink-0 pt-1 font-mono text-[10px] text-muted-foreground">
+              <span className="shrink-0 pt-1 font-mono text-xs text-muted-foreground">
                 {previewItem.year}
               </span>
             </div>

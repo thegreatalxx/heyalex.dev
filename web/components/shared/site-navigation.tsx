@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type ComponentProps, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "@/components/shared/site-icons";
@@ -14,6 +14,15 @@ import styles from "./site-header.module.css";
 export function isNavigationItemActive(item: SiteNavigationItem, pathname: string) {
   const path = item.href;
   return pathname === path || (path !== "/" && pathname.startsWith(`${path}/`));
+}
+
+/* Next <Link> for routes the Next app owns; a plain <a> for the ones the main
+   worker serves (like /resume), so Next doesn't prefetch them. */
+export function NavAnchor({
+  item,
+  ...props
+}: { item: SiteNavigationItem } & Omit<ComponentProps<"a">, "href">) {
+  return item.fullPage ? <a href={item.href} {...props} /> : <Link href={item.href} {...props} />;
 }
 
 export const siteNavigationItems = navigationItems.map((item) => ({
@@ -49,9 +58,9 @@ export function SiteNavigationMenu() {
           {siteNavigationItems.map((item, index) => {
             const isActive = isNavigationItemActive(item, pathname);
             return (
-              <Link
+              <NavAnchor
                 key={item.id}
-                href={item.href}
+                item={item}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 style={{ "--item-delay": `${Math.min(index * 40, 160)}ms` } as CSSProperties}
@@ -64,7 +73,7 @@ export function SiteNavigationMenu() {
                 <item.Icon className="size-6 shrink-0" />
                 <span>{item.label}</span>
                 {isActive && <span aria-hidden="true" className="ml-auto size-1 rounded-full bg-primary" />}
-              </Link>
+              </NavAnchor>
             );
           })}
         </nav>

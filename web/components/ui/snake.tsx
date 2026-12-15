@@ -538,7 +538,7 @@ export function Snake({
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         className={cn(
-          "relative block aspect-square w-full touch-none overflow-hidden rounded-md outline-none",
+          "relative block aspect-square w-full touch-none overflow-hidden rounded-md outline-hidden",
 
           className,
         )}

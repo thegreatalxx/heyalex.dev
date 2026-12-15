@@ -19,7 +19,7 @@ export function TorontoSkyline() {
             <p className={styles.big}>{skylineConfig.name}</p>
             <p className={styles.tag}>{skylineConfig.tagline}</p>
           </div>
-          <a className={styles.cue} href="#projects">
+          <a className={styles.cue} href="#intro">
             scroll <span aria-hidden="true">↓</span>
           </a>
         </div>

@@ -95,7 +95,7 @@ export function ThemeSwitcher({ className, disabled = false }: ThemeSwitcherProp
             whileHover={unavailable || reduceMotion ? undefined : { y: -2 }}
             whileTap={unavailable || reduceMotion ? undefined : { scale: 0.97 }}
             transition={transition}
-            className="group min-w-0 cursor-pointer rounded-xl outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="group min-w-0 cursor-pointer rounded-xl outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span
               className={cn(

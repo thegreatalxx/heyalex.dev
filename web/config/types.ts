@@ -541,8 +541,11 @@ export interface SiteNavigationItem {
   id: string;
   label: string;
   href: string;
-  icon: "home" | "stack" | "testimonial" | "sparkles";
+  icon: "home" | "work" | "resume";
   order: number;
+  /** Served by the main worker, not Next: render a plain <a> so Next
+   *  doesn't prefetch it as an RSC route (that request 404s). */
+  fullPage?: boolean;
 }
 
 export interface PortfolioConfig {

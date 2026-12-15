@@ -2,7 +2,7 @@
 
 import { ProjectExplorer, type ProjectExplorerProps } from "@/components/project-explorer";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
-import { ArrowUpRight } from "@/components/shared/site-icons";
+import { ArrowRight } from "@/components/shared/site-icons";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export function HomeProjectExplorer(props: ProjectExplorerProps) {
     <ProjectExplorer
       {...props}
       yearIcon={WorkYearSticker}
-      linkIcon={<ArrowUpRight className="size-4" />}
+      linkIcon={<ArrowRight className="size-4" />}
       onProjectClick={(project, targetType, url) => {
         trackEvent("project_clicked", {
           project_id: project.id,

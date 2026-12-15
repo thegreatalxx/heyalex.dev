@@ -100,7 +100,7 @@ export function FluidTestimonialCard({
           if (event.pointerType !== "mouse") event.currentTarget.focus({ preventScroll: true });
         }}
         className={cn(
-          "relative isolate m-0 flex min-h-[360px] w-64 max-w-full flex-col overflow-hidden rounded-3xl bg-muted/60 p-5 text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+          "relative isolate m-0 flex min-h-[360px] w-64 max-w-full flex-col overflow-hidden rounded-3xl bg-muted/60 p-5 text-foreground outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring",
           "[--fluid-base:var(--fluid-custom-base,#ffe6a7)] [--fluid-base-end:var(--fluid-custom-base-end,#ffd16f)] [--fluid-gold:var(--fluid-custom-gold,#ffcf35)] [--fluid-gold-soft:var(--fluid-custom-gold-soft,#ffdc76)] [--fluid-orange:var(--fluid-custom-orange,#ff762b)] [--fluid-orange-soft:var(--fluid-custom-orange-soft,#ff9a3d)] [--fluid-highlight:var(--fluid-custom-highlight,#fff2c4)] [--fluid-highlight-soft:var(--fluid-custom-highlight-soft,#ffe9a1)]",
           "dark:[--fluid-base:var(--fluid-custom-dark-base,#25140f)] dark:[--fluid-base-end:var(--fluid-custom-dark-base-end,#32180f)] dark:[--fluid-gold:var(--fluid-custom-dark-gold,#783317)] dark:[--fluid-gold-soft:var(--fluid-custom-dark-gold-soft,#532715)] dark:[--fluid-orange:var(--fluid-custom-dark-orange,#a7411c)] dark:[--fluid-orange-soft:var(--fluid-custom-dark-orange-soft,#783017)] dark:[--fluid-highlight:var(--fluid-custom-dark-highlight,#482517)] dark:[--fluid-highlight-soft:var(--fluid-custom-dark-highlight-soft,#351c12)]",
           className,

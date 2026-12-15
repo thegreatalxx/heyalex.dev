@@ -132,7 +132,7 @@ export function Carousel({
         aria-label={ariaLabel}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className="rounded-md outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
+        className="rounded-md outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
       >
         {/* Viewport — slides share one grid cell so height never collapses
             mid-transition. */}
@@ -182,7 +182,7 @@ export function Carousel({
               onClick={() => goToIndex(itemIndex)}
               aria-label={`Show example: ${item.title}`}
               aria-current={itemIndex === index}
-              className="group flex h-9 items-center px-1 outline-none sm:h-8"
+              className="group flex h-9 items-center px-1 outline-hidden sm:h-8"
             >
               <span
                 aria-hidden="true"

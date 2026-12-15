@@ -244,5 +244,8 @@
         ]
       ]
     }
+  },
+  "analytics": {
+    "cfBeaconToken": "57b3d9d68eb74f1f9409e1d0eef10c62"
   }
 }

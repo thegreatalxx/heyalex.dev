@@ -130,7 +130,7 @@ function BarChart({
                 role="listitem"
                 tabIndex={0}
                 aria-label={item.label ? `${item.label}, ${formatted}` : formatted}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 outline-none focus-visible:ring-1 focus-visible:ring-ring sm:grid-cols-[minmax(6rem,0.5fr)_minmax(0,1fr)_3rem]"
+                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 outline-hidden focus-visible:ring-1 focus-visible:ring-ring sm:grid-cols-[minmax(6rem,0.5fr)_minmax(0,1fr)_3rem]"
               >
                 {item.label ? <p className="truncate text-sm leading-tight">{item.label}</p> : <span />}
                 {showValues ? (
@@ -218,7 +218,7 @@ function BarChart({
                       role="listitem"
                       tabIndex={0}
                       aria-label={item.label ? `${item.label}, ${formatted}` : formatted}
-                      className="group min-w-0 outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="group min-w-0 outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       <div className="relative" style={{ height }}>
                         {showValues ? (

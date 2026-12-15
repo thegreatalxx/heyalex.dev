@@ -241,7 +241,7 @@ function CopyHandleButton() {
         type="button"
         onClick={handleCopy}
         aria-label={`Copy Discord username ${discordSocial.copyValue}`}
-        className="micro-transition inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 font-mono text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 motion-safe:active:scale-95"
+        className="micro-transition inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 font-mono text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring motion-safe:active:scale-95"
       >
         <CopyStatusIcon
           status={status}

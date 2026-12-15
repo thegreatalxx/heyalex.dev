@@ -11,7 +11,9 @@ import { MarkdownAsync } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ProjectContent } from "./project-content";
 
-export const revalidate = 3600;
+// Fully static: every project page is built at deploy time (the Cloudflare
+// cache is read-only), and an unknown id is a plain 404.
+export const dynamicParams = false;
 
 function getEnabledProjects(): Project[] {
   return projectsConfig.filter((p) => p.enabled !== false);

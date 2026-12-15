@@ -82,16 +82,15 @@ export function PrintDots({ x, y }: { x: number; y: number }) {
   );
 }
 
-function createNavigationIcon(name: NavigationStickerName) {
+function createNavigationIcon(name: NavigationStickerName | "folder" | "todo") {
   return function NavigationIcon({ className }: ComponentIconProps) {
     return <PortfolioSticker name={name} className={className} />;
   };
 }
 const navigationIcons: Record<SiteNavigationItem["icon"], ComponentType<ComponentIconProps>> = {
   home: createNavigationIcon("nav-home"),
-  stack: createNavigationIcon("nav-components"),
-  testimonial: createNavigationIcon("nav-testimonials"),
-  sparkles: createNavigationIcon("nav-sponsor"),
+  work: createNavigationIcon("folder"),
+  resume: createNavigationIcon("todo"),
 };
 
 export function getNavigationIcon(name: SiteNavigationItem["icon"]) {

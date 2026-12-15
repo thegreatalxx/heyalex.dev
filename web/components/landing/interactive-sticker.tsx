@@ -66,7 +66,7 @@ export function InteractiveSticker({
       <motion.button
         type="button"
         aria-label={label}
-        className="relative block size-full touch-pan-y rounded-lg outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="relative block size-full touch-pan-y rounded-lg outline-hidden [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         initial={false}
         style={reduceMotion ? undefined : { x, y, rotateX, rotateY }}
         whileHover={reduceMotion ? { opacity: 0.8 } : { scale: 1.075, rotate: tilt }}
