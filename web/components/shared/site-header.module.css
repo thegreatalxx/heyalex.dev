@@ -323,3 +323,68 @@
     transition: none;
   }
 }
+
+/* Flat mono text over the ASCII sky: no glass, no stickers. Each label sits on a
+   square plate of the page colour so it stays legible over the skyline and the
+   content scrolling under the sticky header. */
+.label,
+.utilityFace,
+.githubFace {
+  height: 26px;
+  border-radius: 0;
+  background: color-mix(in oklch, var(--background) 78%, transparent);
+  box-shadow: none;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklch, var(--foreground) 62%, transparent);
+  padding-inline: 8px;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 5px;
+  transition: color var(--motion-duration-fast) var(--motion-ease-standard),
+    text-decoration-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.tab {
+  --tab-ink: inherit;
+}
+
+.tile {
+  display: none;
+}
+
+.tab[data-active="true"] .label,
+.tab[data-state="open"] .label {
+  color: var(--foreground);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover .label,
+  .utility:hover .utilityFace,
+  .githubLink:hover .githubFace {
+    color: var(--foreground);
+    text-decoration-color: currentColor;
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+.tab:focus-visible .label,
+.utility:focus-visible .utilityFace,
+.githubLink:focus-visible .githubFace {
+  color: var(--foreground);
+}
+
+@media (min-width: 0px) {
+  :global(header[data-solid])::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 68px;
+    z-index: -1;
+    background: var(--background);
+    border-bottom: 1px dashed var(--border);
+  }
+}

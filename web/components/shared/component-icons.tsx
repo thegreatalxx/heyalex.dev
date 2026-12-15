@@ -91,6 +91,7 @@ const navigationIcons: Record<SiteNavigationItem["icon"], ComponentType<Componen
   home: createNavigationIcon("nav-home"),
   work: createNavigationIcon("folder"),
   resume: createNavigationIcon("todo"),
+  uses: createNavigationIcon("folder"),
 };
 
 export function getNavigationIcon(name: SiteNavigationItem["icon"]) {

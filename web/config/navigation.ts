@@ -13,4 +13,5 @@ export const navigationItems: SiteNavigationItem[] = [
   { id: "home", label: "Home", href: "/", icon: "home", order: 0 },
   { id: "work", label: "Work", href: "/#projects", icon: "work", order: 1 },
   { id: "resume", label: "Résumé", href: "/resume", icon: "resume", order: 2, fullPage: true },
+  { id: "uses", label: "Uses", href: "/uses", icon: "uses", order: 3 },
 ];

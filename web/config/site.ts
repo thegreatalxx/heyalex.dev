@@ -106,7 +106,10 @@ export const siteConfig: PortfolioConfig = {
       },
       sitemap: `${siteUrl}/sitemap.xml`,
     },
-    sitemap: [{ url: siteUrl, changeFrequency: "weekly", priority: 1 }],
+    sitemap: [
+      { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+      { url: `${siteUrl}/uses`, changeFrequency: "monthly", priority: 0.5 },
+    ],
   },
   personal: personalClientConfig,
   sectionOrder: [

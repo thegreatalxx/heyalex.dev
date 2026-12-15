@@ -20,6 +20,8 @@ one cloudflare worker serves everything:
 - `/mcp` a read-only mcp server (streamable http, json responses, no sessions) with `get_profile`, `list_projects`, `get_project`, `get_resume`; a browser GET shows its docs. discovery: `/.well-known/ai-catalog.json` → `/mcp/server-card` (also at `/.well-known/mcp/server-card.json`)
 - `/api/pets` the cats' shared pet counter (kv key `pets`, batched so kv sees a write every few minutes at most)
 - `/api/photos`, `/photo/<id>.jpg` the photo contact sheet (see below)
+- `/api/ashy` token totals and the last 30 days from the public ashy profile of `ASHY_USER` (wrangler.toml), cached 15 min
+- `/api/music` last.fm now playing or last played (needs the `LASTFM_KEY` secret, else `null`), cached 30 s
 - `/api/push` last push; `/api/game` the old games endpoint, kept for cached pages
 - `/og.mp4`, `/og.jpg` link previews, picked by where the sun is over toronto right now
 
