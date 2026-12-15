@@ -206,3 +206,21 @@ test("mcp discovery: ai catalog at the well-known path points to a valid server 
   assert.equal(init.name, card.name);
   assert.equal(init.version, card.version);
 });
+
+test("WEB binding: browsers get the Next front end for / and /work/<id>; markdown, apis and the résumé stay here", async () => {
+  const seen = [];
+  const WEB = { fetch: async r => { seen.push(new URL(r.url).pathname); return new Response("next", { headers: { "content-type": "text/html" } }); } };
+  const callWeb = (path, init = {}) => worker.fetch(new Request("https://heyalex.dev" + path, init), { WEB }, { waitUntil() {} });
+  for (const path of ["/", `/work/${PROJECTS[0].id}`, "/_next/static/chunks/a.js", "/sky.js"]) {
+    assert.equal(await (await callWeb(path)).text(), "next", path);
+  }
+  assert.deepEqual(seen, ["/", `/work/${PROJECTS[0].id}`, "/_next/static/chunks/a.js", "/sky.js"]);
+  seen.length = 0;
+  assert.match(await (await callWeb("/", { headers: md })).text(), /^# Alexander Wondwossen\n/);
+  assert.match(await (await callWeb("/llms.txt")).text(), /Alexander Wondwossen/);
+  assert.equal((await callWeb("/resume")).headers.get("content-type").split(";")[0], "text/html");
+  assert.equal((await callWeb("/nope", { headers: md })).status, 404);
+  assert.deepEqual(seen, []);
+  // without the binding nothing changes: the worker still renders the home page itself
+  assert.match(await (await call("/")).text(), /^<!doctype html>/i);
+});

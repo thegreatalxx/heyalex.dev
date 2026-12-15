@@ -1,0 +1,111 @@
+/* Full-screen Toronto ASCII skyline above the framed column.
+   The sky script repaints --bg/--fg/--dim/--line/--faint on <html> by time of day. */
+.root {
+  --inset: 18px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100svh;
+  transform: translateX(-50%);
+  z-index: 1;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--fg, #ecebe6);
+  background: var(--bg, #07080e);
+  transition: background-color 1.5s ease;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  display: block;
+  clip-path: inset(var(--inset));
+  pointer-events: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: var(--inset);
+  border: 1px solid rgba(236, 235, 230, 0.16);
+}
+.when {
+  position: absolute;
+  /* below the site header, which floats over the top of the skyline */
+  top: calc(var(--inset) + 62px);
+  right: calc(var(--inset) + 16px);
+  max-width: 60vw;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dim, #8a8a96);
+  background: #00000057;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.hero {
+  position: absolute;
+  left: calc(var(--inset) + clamp(18px, 3vw, 44px));
+  right: calc(var(--inset) + 120px);
+  bottom: calc(var(--inset) + clamp(20px, 3.4vw, 44px));
+  text-shadow: 0 0 10px var(--bg, #07080e), 0 0 28px var(--bg, #07080e);
+}
+.big {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(28px, 4.4vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.tag {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--dim, #8a8a96);
+}
+.cue {
+  position: absolute;
+  right: calc(var(--inset) + clamp(18px, 3vw, 44px));
+  bottom: calc(var(--inset) + clamp(20px, 3.4vw, 44px));
+  pointer-events: auto;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--dim, #8a8a96);
+  text-shadow: 0 0 8px var(--bg, #07080e);
+}
+.cue:hover {
+  color: var(--fg, #ecebe6);
+}
+/* elements the sky script looks up; kept out of sight */
+.hooks {
+  display: none;
+}
+.open {
+  position: absolute;
+  pointer-events: auto;
+}
+/* reserve the viewport for the skyline above the framed content */
+.spacer {
+  height: 100svh;
+}
+@media (max-width: 560px) {
+  .root {
+    --inset: 10px;
+  }
+  .hero {
+    right: calc(var(--inset) + 18px);
+    bottom: calc(var(--inset) + 52px);
+  }
+  /* bottom-left is taken by the site's Menu button on phones */
+  .cue {
+    bottom: calc(var(--inset) + 18px);
+    right: calc(var(--inset) + 18px);
+  }
+}
