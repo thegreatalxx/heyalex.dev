@@ -9,15 +9,9 @@ export const ashyConfig = {
   intro: "Every token my coding agents burn, live from ashy.",
   cards: [
     { id: "cumulative", range: "month", label: "Cumulative token burn" },
-    { id: "burn", range: "month", label: "Tokens burned per day" },
     { id: "calendar", range: "year", label: "Burn calendar for the last year" },
     { id: "models", range: "all", label: "Top models by tokens" },
     { id: "sources", range: "month", label: "Claude Code versus Codex" },
-    { id: "hours", range: "month", label: "Hours with coding agents" },
-    { id: "rhythm", range: "month", label: "When I prompt, by hour" },
-    { id: "personality", range: "month", label: "Agent personality" },
-    { id: "languages", range: "month", label: "Languages touched" },
-    { id: "worked", range: "month", label: "How the agents worked" },
   ],
 } as const;
 
