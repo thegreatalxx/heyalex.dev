@@ -9,7 +9,7 @@
   height: 100svh;
   transform: translateX(-50%);
   z-index: 1;
-  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
   color: var(--fg, #ecebe6);
   background: var(--bg, #07080e);
   transition: background-color 1.5s ease;

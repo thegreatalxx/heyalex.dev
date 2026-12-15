@@ -9,10 +9,9 @@ import {
 import dynamic from "next/dynamic";
 import { bannerClientConfig } from "@/config/site-client";
 import { trackEvent } from "@/lib/analytics";
-import { Moon, Search, Sun } from "@/components/shared/site-icons";
-import { useTheme } from "next-themes";
+import { Search } from "@/components/shared/site-icons";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { navigationConfig } from "@/config/navigation";
 import { FaGithub } from "react-icons/fa6";
 import { SiteSticker } from "@/components/shared/site-sticker";
@@ -151,7 +150,7 @@ function GitHubNavLink() {
         >
           <span className={styles.githubFace}>
             <GitHubStarIcon />
-            {starCount !== null && <span className="font-mono text-[10px]">{starCount}</span>}
+            {starCount !== null && starCount !== "0" && <span className="font-mono text-[10px]">{starCount}</span>}
           </span>
         </Link>
       </TooltipTrigger>
@@ -161,27 +160,9 @@ function GitHubNavLink() {
 }
 
 export function HeaderActions() {
-  const { setTheme, resolvedTheme } = useTheme();
-  const themeAudioRef = useRef<HTMLAudioElement>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
 
-  const playThemeAudio = () => {
-    if (themeAudioRef.current) {
-      themeAudioRef.current.currentTime = 0;
-      themeAudioRef.current.play().catch(() => {});
-    }
-  };
-
-  const toggleTheme = useCallback((method: "button" | "shortcut_key" = "button") => {
-    playThemeAudio();
-    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-    trackEvent("theme_toggled", {
-      theme: nextTheme,
-      method,
-    });
-    setTheme(nextTheme);
-  }, [resolvedTheme, setTheme]);
 
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -200,23 +181,10 @@ export function HeaderActions() {
         return;
       }
 
-      if (
-        e.key.toLowerCase() === bannerClientConfig.themeShortcut.toLowerCase()
-      ) {
-        e.preventDefault();
-        toggleTheme("shortcut_key");
-      }
     };
 
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [toggleTheme]);
-
-  useEffect(() => {
-    const themeAudio = themeAudioRef.current;
-    return () => {
-      themeAudio?.pause();
-    };
   }, []);
 
   return (
@@ -243,31 +211,8 @@ export function HeaderActions() {
           </TooltipContent>
         </Tooltip>
         <GitHubNavLink />
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label={bannerClientConfig.themeToggleLabel}
-              className={`${styles.utility} cursor-pointer`}
-              onClick={() => toggleTheme("button")}
-            >
-              <span className={styles.utilityFace}>
-                <Sun className="size-[14.4px] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />
-                <Moon className="absolute size-[14.4px] rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100 motion-reduce:transition-none" />
-              </span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{bannerClientConfig.themeTooltip} <Kbd>{bannerClientConfig.themeShortcut}</Kbd></p>
-          </TooltipContent>
-        </Tooltip>
       </div>
 
-      <audio
-        ref={themeAudioRef}
-        src={bannerClientConfig.switchAudioSrc}
-        preload="none"
-      />
 
       {paletteMounted && (
         <SiteCommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

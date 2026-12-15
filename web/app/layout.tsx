@@ -9,17 +9,16 @@ import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 import { Metadata, Viewport } from "next";
-import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { DM_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#141414" },
-  ],
+  // The skyline's night background; the page is dark-only.
+  themeColor: "#07080e",
+  colorScheme: "dark",
 };
 
 const DmSans = DM_Sans({
@@ -36,7 +35,7 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = JetBrains_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
@@ -65,12 +64,14 @@ export const metadata: Metadata = {
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
     siteName: siteConfig.meta.shortTitle,
+    images: [siteConfig.meta.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
     creator: siteConfig.meta.twitterCreator,
+    images: [siteConfig.meta.ogImage.url],
   },
   icons: {
     icon: siteConfig.meta.icon,
@@ -164,6 +165,12 @@ export default function RootLayout({
         <noscript>
           <style>{`.no-js-visible { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }`}</style>
         </noscript>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:outline-2 focus:outline-foreground"
+        >
+          Skip to content
+        </a>
         <ThemeProvider>
           <TooltipProvider>
               <div data-site-chrome="" className="contents">

@@ -109,6 +109,7 @@ export interface HeroConfig {
   headlineAfter: string;
   description: string;
   descriptionHighlight: string;
+  cta?: { label: string; href: string };
 }
 
 export interface AboutConfig {
