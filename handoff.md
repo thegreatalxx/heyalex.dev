@@ -24,13 +24,17 @@ old single-page worker until the `WEB` binding is added (see `web/README.md`).
 - Checks: root `npm test` 35/35, `web` `npm test` 2/2, `tsc` and `eslint` clean, browser run through
   main worker + `WEB`: zero CSP violations on `/`, all 7 project pages, 404s, command palette.
 
-## Open bug (was being fixed when this was written)
+## Fixed after the first push: project links and the skyline on Back
 
-Clicking a project row on the home page (`<Link href="/work/kept">` in `web/components/project-explorer.tsx`)
-changes the URL but keeps showing the home page. `window.next.router.push("/work/kept")` works.
-Reproduces on plain `next start`, so it's the Next app, not OpenNext or the worker. The server returns the
-right RSC payload for the navigation. Check whether it also happens in the commits before this round
-(`git stash; git checkout d62533d`) to find what introduced it.
+- Clicking a project row changed the URL but kept the home page. Cause: `web/public/sky.js` still had
+  the old single-page site's router, which cancelled clicks on `/work/` links and pushed the URL itself.
+  Removed; `web/tests/sky.test.ts` fails if it comes back. It also reset the home title to the old format.
+- Going Back to home left a blank skyline (the script runs once per tab). The skyline markup is now an
+  HTML string React doesn't own; `skyline-loader.tsx` keeps the live nodes while you're on another page and
+  puts them back, and `sky.js` sleeps while its canvas is off the page (`__hxSkyWake` restarts it).
+- Verified through main worker + `WEB`: click Kept/Mono/Architect, Back, project page -> `/#projects`,
+  landing on a project page first; skyline drawn and clock live each time, no page errors.
+- Still to re-run on the final build: the CSP-violation pass (`/`, 7 project pages, 404s, palette).
 
 ## Run it end to end locally
 
