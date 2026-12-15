@@ -36,7 +36,7 @@ headers in `next.config.ts` in step with it.
 
 ```sh
 # terminal 1, repo root: the main worker, for the APIs the skyline calls
-npx wrangler dev --port 8787 --local-upstream localhost:8787
+npx wrangler dev --ip 127.0.0.1 --port 8787 --local-upstream localhost:8787
 
 # terminal 2
 cd web
@@ -46,7 +46,9 @@ HX_API_ORIGIN=http://127.0.0.1:8787 npm run dev
 
 Open http://localhost:3000. `HX_API_ORIGIN` makes Next forward `/api/*` and the
 other worker paths to terminal 1. Pass it inline like this, never export it in a
-shell you deploy from: it is read when the app is built.
+shell you deploy from: it is read when the app is built. `--ip 127.0.0.1` makes
+wrangler listen on the address Next forwards to; outside Windows its default is
+`localhost`.
 
 The GitHub contributions section only appears when `GITHUB_TOKEN` (a token
 that can read public contributions) is set while the app builds, in
