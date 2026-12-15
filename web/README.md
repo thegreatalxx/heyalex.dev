@@ -15,7 +15,7 @@ markdown still get it from the main worker.
 | What | Where |
 |---|---|
 | Projects, résumé, pages | `../src/index.html`, copied by `scripts/sync-heyalex-data.mjs` on every `dev` and `build` |
-| Skyline | `public/sky.js`, the drawing code lifted unchanged from `../src/index.html`; mounted by `components/landing/toronto-skyline.tsx` |
+| Skyline | `public/sky.js`, the drawing code from `../src/index.html` without that page's own router (Next does the routing; `tests/sky.test.ts` checks); mounted by `components/landing/toronto-skyline.tsx` |
 | Hero, about, stack, socials | `config/hero.ts`, `config/site.ts`, `config/skills.ts`, `config/socials.ts` |
 | Which sections show | `sectionFlags` in `config/site.ts` |
 
