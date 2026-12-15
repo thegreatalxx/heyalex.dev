@@ -270,6 +270,43 @@
   --meadow-beam-opacity: 0.55;
 }
 
+/* One palette for the whole page: the skyline script (public/sky.js) sets
+   --bg/--fg/--dim/--line/--faint on <html> by Toronto sun phase. Everything
+   below the skyline derives from those, so the page shifts with the sky
+   instead of cutting from navy to grey. Fallbacks match the original site. */
+:root {
+  --bg: #07080e;
+  --fg: #ecebe6;
+  --dim: #8a8a96;
+  --line: #22232c;
+  --faint: #3a3b48;
+  color-scheme: dark;
+}
+
+.dark {
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: color-mix(in oklab, var(--bg) 92%, var(--fg));
+  --card-foreground: var(--fg);
+  --popover: color-mix(in oklab, var(--bg) 90%, var(--fg));
+  --popover-foreground: var(--fg);
+  --secondary: color-mix(in oklab, var(--bg) 86%, var(--fg));
+  --secondary-foreground: var(--fg);
+  --muted: color-mix(in oklab, var(--bg) 86%, var(--fg));
+  --muted-foreground: color-mix(in oklab, var(--fg) 72%, var(--bg));
+  --accent: color-mix(in oklab, var(--bg) 84%, var(--fg));
+  --accent-foreground: var(--fg);
+  --border: color-mix(in oklab, var(--fg) 12%, transparent);
+  --input: color-mix(in oklab, var(--fg) 16%, transparent);
+  --ring: color-mix(in oklab, var(--fg) 45%, var(--bg));
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--fg);
+  --sidebar-border: var(--border);
+  --heatmap-level-0: color-mix(in oklab, var(--bg) 82%, var(--fg));
+  --scrollbar-thumb: color-mix(in oklab, var(--bg) 70%, var(--fg));
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--bg) 55%, var(--fg));
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

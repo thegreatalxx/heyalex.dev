@@ -1,32 +1,21 @@
 "use client";
 
 import {
-  Contrast,
   BookmarkCheckIcon,
   FolderOpen,
-  HeartHandshake,
   Home,
-  Layers,
   Link,
-  MessageSquareQuote,
-  Monitor,
-  Moon,
-  Sun,
 } from "@/components/shared/site-icons";
 import { FaGithub } from "react-icons/fa6";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { useMemo, useState } from "react";
 
-import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import {
   CommandPalette,
   type CommandPaletteGroup,
   type CommandPaletteItem,
-  type CommandPalettePage,
 } from "@/components/ui/command-palette";
-import { bookshelfConfig } from "@/config/books";
 import projectFavicons from "@/config/project-favicons.generated.json";
 import { projectsConfig } from "@/config/projects";
 import { bannerClientConfig, siteUrl } from "@/config/site-client";
@@ -81,7 +70,6 @@ export function SiteCommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const { setTheme } = useTheme();
 
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
@@ -146,53 +134,15 @@ export function SiteCommandPalette({
                 .catch(() => {});
             },
           },
-          {
-            id: "change-theme",
-            label: "Change theme…",
-            icon: <Contrast className="size-4" />,
-            keywords: ["dark", "light", "system", "appearance", "mode"],
-            page: "theme",
-          },
         ],
       },
     ];
   }, [router]);
 
-  const pages = useMemo<CommandPalettePage[]>(
-    () => [
-      {
-        id: "theme",
-        label: "Theme",
-        placeholder: "Search themes…",
-        items: [
-          {
-            id: "theme-light",
-            label: "Light",
-            icon: <Sun className="size-4" />,
-            onSelect: () => setTheme("light"),
-          },
-          {
-            id: "theme-dark",
-            label: "Dark",
-            icon: <Moon className="size-4" />,
-            onSelect: () => setTheme("dark"),
-          },
-          {
-            id: "theme-system",
-            label: "System",
-            icon: <Monitor className="size-4" />,
-            onSelect: () => setTheme("system"),
-          },
-        ],
-      },
-    ],
-    [setTheme],
-  );
 
   return (
     <CommandPalette
       groups={groups}
-      pages={pages}
       open={open}
       onOpenChange={onOpenChange}
       recents

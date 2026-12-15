@@ -27,7 +27,7 @@ export function Hero() {
   const [locationTime, setLocationTime] = useState<string | null>(null);
 
   const [beforeHighlight, afterHighlight] = heroConfig.description.split(
-    heroConfig.descriptionHighlight,
+    heroConfig.descriptionHighlight || "\u0000",
   );
   const isHeadlineAfterPunctuation = Boolean(
     heroConfig.headlineAfter && /^[.,!?;:]/.test(heroConfig.headlineAfter),
@@ -182,7 +182,7 @@ export function Hero() {
           </h1>
 
           <p
-            className={`${styles.description} no-js-visible mt-2 text-sm text-muted-foreground max-sm:text-xs`}
+            className={`${styles.description} no-js-visible mt-2 max-w-[62ch] text-sm text-muted-foreground`}
           >
             {afterHighlight === undefined ? (
               heroConfig.description
@@ -195,6 +195,17 @@ export function Hero() {
                 {afterHighlight}
               </>
             )}
+            {heroConfig.cta ? (
+              <>
+                {" "}
+                <a
+                  href={heroConfig.cta.href}
+                  className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+                >
+                  {heroConfig.cta.label}
+                </a>
+              </>
+            ) : null}
           </p>
 
         </div>

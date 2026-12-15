@@ -1,4 +1,8 @@
 import type { HeroConfig } from "@/config/types";
+import generated from "@/config/heyalex.generated.json";
+import { socialsConfig } from "@/config/socials";
+
+const email = socialsConfig.find((s) => s.action === "mailto" && s.href)?.href;
 
 export const heroConfig: HeroConfig = {
   greeting: "Alex",
@@ -6,7 +10,8 @@ export const heroConfig: HeroConfig = {
   headlineBefore: "I build",
   highlightedPhrases: ["software, apps and little machines", "public"],
   headlineAfter: ".",
-  description:
-    "I build AI tools, native Apple apps, and small hardware that talks to AI agents, from Toronto. I build in public as TheAlxLabs, which means my bugs are public too.",
-  descriptionHighlight: "TheAlxLabs",
+  // From the résumé data in src/index.html, so it never drifts from /resume.
+  description: `${generated.resume.looking}.`,
+  descriptionHighlight: "",
+  cta: email ? { label: `Email ${email.replace("mailto:", "")}`, href: email } : undefined,
 };

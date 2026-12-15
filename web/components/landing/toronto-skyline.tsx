@@ -39,7 +39,7 @@ export function TorontoSkyline() {
           <ul id="proj" />
           <section id="detail">
             <a className="back" href="#" />
-            <h2 id="dtitle" />
+            <p id="dtitle" />
             <p id="dsub" />
             <div id="dprev" />
             <div id="dbody" />
