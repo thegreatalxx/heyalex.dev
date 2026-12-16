@@ -73,6 +73,11 @@ no ISR: the static-assets cache is read-only, so don't add `revalidate`.
 
 ## Deploy
 
+A push to `main` deploys both workers through Cloudflare Workers Builds:
+`heyalex-web` builds from `web/` (`npm run cf:build`, then
+`npx opennextjs-cloudflare deploy`), and `heyalex` runs `npx wrangler deploy`
+from the root. Other branches don't build. To deploy by hand instead:
+
 1. `cd web && npm run cf:deploy`. This creates or updates the `heyalex-web`
    worker. It has no route, no workers.dev URL and no preview URLs.
 2. `npx wrangler deploy` from the repo root. `../wrangler.toml` binds `WEB` to
