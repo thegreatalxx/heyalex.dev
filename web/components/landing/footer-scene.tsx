@@ -168,8 +168,6 @@ export function FooterScene({ children }: { children?: ReactNode }) {
             <a href={footerConfig.source.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">
               {footerConfig.source.label}
             </a>
-            <span aria-hidden="true">·</span>
-            <span>{footerConfig.credit}</span>
           </p>
         </div>
         <div className="mt-14">
