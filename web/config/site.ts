@@ -42,6 +42,12 @@ export const aboutItems: AboutItem[] = [
     illustration: "plane",
     body: "and I like shipping more than planning.",
   },
+  {
+    id: "chess",
+    lead: "Away from the keyboard,",
+    illustration: "knight",
+    body: "I like chess.",
+  },
 ];
 
 export const footerConfig: FooterConfig = footerClientConfig;
