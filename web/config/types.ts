@@ -147,7 +147,7 @@ export type AboutGreetings = Record<"morning" | "afternoon" | "evening", string>
 export interface AboutItem {
   id: string;
   lead: string;
-  illustration: "browser" | "notebook" | "plane";
+  illustration: "browser" | "notebook" | "plane" | "knight";
   body: string;
 }
 

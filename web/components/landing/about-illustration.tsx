@@ -157,6 +157,37 @@ export function AboutIllustration({
           </g>
         </>
       )}
+      {kind === "knight" && (
+        <>
+          <ellipse
+            cx="30"
+            cy="35"
+            rx="18"
+            ry="2.5"
+            className={`${styles.shadow} fill-foreground/8`}
+          />
+          <g className={styles.object}>
+            <path
+              d="M17 33v-2.5c0-1 .8-1.5 1.8-1.5h14.4c1 0 1.8.5 1.8 1.5V33Z"
+              className="fill-card stroke-border"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M20 29c0-4.5 3.5-6.5 4.5-9.5l-3.2-.8c-1.8-.5-2.3-2.8-1-4.2l5.4-6c1.2-1.6 3.2-2.2 4.6-1.2 4.2 2.6 6 7.6 5.3 13-.5 3.6-2 5.6-2 8.7Z"
+              className="fill-card stroke-primary/60"
+              strokeWidth="1.2"
+            />
+            <path d="M28 8.5c3 2 4.5 6 4 11" className="stroke-primary/30" strokeWidth="1.2" />
+            <circle cx="26" cy="12.5" r="1.1" className="fill-primary/70" />
+            <circle cx="45" cy="22.5" r="2.8" className="fill-primary/25 stroke-primary/60" strokeWidth="1.2" />
+            <path
+              d="M41.5 33l1-5.5c.4-1.4 4.6-1.4 5 0l1 5.5Z"
+              className="fill-primary/25 stroke-primary/60"
+              strokeWidth="1.2"
+            />
+          </g>
+        </>
+      )}
     </svg>
   );
 }
