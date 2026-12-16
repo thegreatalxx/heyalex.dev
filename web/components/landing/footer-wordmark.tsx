@@ -1,55 +1,66 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { Major_Mono_Display, Press_Start_2P, Rubik_Mono_One } from "next/font/google";
-import { VerseText, type VerseTextHandle } from "@/components/verse-text";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Bricolage_Grotesque, Fraunces, Playfair_Display, Syne } from "next/font/google";
 import { cn } from "@/lib/utils";
 
-/* The footer's giant word. Every couple of seconds it reprints in another
-   font with the same misprint glitch as the name in the hero. Reduced motion
-   keeps the first font, printed. */
+/* The footer's giant word. Every few seconds it crossfades into another
+   typeface. Every face is stacked in one fixed-size box and fitted to it, so a
+   change never moves the page. Reduced motion keeps the first face. */
 
-const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const rubikMono = Rubik_Mono_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const majorMono = Major_Mono_Display({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
+const bricolage = Bricolage_Grotesque({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
+const fraunces = Fraunces({ weight: "500", subsets: ["latin"], display: "swap", preload: false });
+const syne = Syne({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
+const playfair = Playfair_Display({ weight: "500", style: "italic", subsets: ["latin"], display: "swap", preload: false });
 
-const FONTS = [
-  "font-mono font-bold tracking-tight",
-  "font-serif italic",
-  pressStart.className,
-  "font-sans font-bold tracking-tight",
-  rubikMono.className,
-  majorMono.className,
+const FACES = [
+  "font-sans font-semibold tracking-[-0.045em]",
+  cn("font-serif italic tracking-[-0.02em]"),
+  cn(bricolage.className, "tracking-[-0.05em]"),
+  cn(fraunces.className, "tracking-[-0.03em]"),
+  cn(syne.className, "tracking-[-0.04em]"),
+  cn(playfair.className, "tracking-[-0.02em]"),
 ];
 
-const HOLD_MS = 2000;
+const HOLD_MS = 2800;
 const BASE_PX = 100;
+/** Share of the box the word may fill, across and down. */
+const FILL_X = 0.9;
+const FILL_Y = 0.92;
 
 export function FooterWordmark({ text }: { text: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLSpanElement>(null);
-  const verseRef = useRef<VerseTextHandle>(null);
+  const measureRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [index, setIndex] = useState(0);
-  const [fontSize, setFontSize] = useState<number | null>(null);
+  const [sizes, setSizes] = useState<number[] | null>(null);
 
-  // Size the word to the box's width in the current font.
+  // Fit every face to the box once, and again whenever the box or a font changes.
   useLayoutEffect(() => {
     const box = boxRef.current;
-    const measure = measureRef.current;
-    if (!box || !measure) return;
+    if (!box) return;
     const fit = () => {
-      const natural = measure.getBoundingClientRect().width;
-      if (natural > 0) setFontSize((BASE_PX * box.clientWidth * 0.96) / natural);
+      const w = box.clientWidth * FILL_X;
+      const h = box.clientHeight * FILL_Y;
+      setSizes(
+        measureRefs.current.map((el) => {
+          const r = el?.getBoundingClientRect();
+          if (!r || !r.width || !r.height) return 0;
+          return Math.min((BASE_PX * w) / r.width, (BASE_PX * h) / r.height);
+        })
+      );
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(box);
-    observer.observe(measure);
     void document.fonts?.ready.then(fit);
-    return () => observer.disconnect();
-  }, [index]);
+    document.fonts?.addEventListener?.("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", fit);
+    };
+  }, [text]);
 
-  // Cycle fonts while it's on screen and the tab is visible.
+  // Cycle faces while it's on screen and the tab is visible.
   useEffect(() => {
     const box = boxRef.current;
     if (!box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -59,7 +70,7 @@ export function FooterWordmark({ text }: { text: string }) {
     const start = () => {
       stop();
       if (!visible || document.hidden) return;
-      timer = window.setInterval(() => setIndex((i) => (i + 1) % FONTS.length), HOLD_MS);
+      timer = window.setInterval(() => setIndex((i) => (i + 1) % FACES.length), HOLD_MS);
     };
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -74,26 +85,40 @@ export function FooterWordmark({ text }: { text: string }) {
     };
   }, []);
 
-  // Each new font prints in with the glitch.
-  useEffect(() => {
-    if (index > 0) verseRef.current?.replay();
-  }, [index]);
-
   return (
-    <div ref={boxRef} aria-hidden="true" className="relative w-full select-none overflow-visible">
-      <span
-        ref={measureRef}
-        className={cn("pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap leading-none", FONTS[index])}
-        style={{ fontSize: BASE_PX }}
-      >
-        {text}
-      </span>
-      <div
-        className={cn("whitespace-nowrap leading-[0.9] text-foreground", FONTS[index])}
-        style={{ fontSize: fontSize ?? undefined, visibility: fontSize ? undefined : "hidden" }}
-      >
-        <VerseText ref={verseRef} text={text} tone="dark" idle style={{ "--vt-ink": "var(--foreground)", "--vt-leading": "0.9" } as CSSProperties} />
-      </div>
+    <div
+      ref={boxRef}
+      aria-hidden="true"
+      className="relative mx-auto aspect-[3.4/1] w-full select-none overflow-hidden sm:aspect-[4/1]"
+    >
+      {FACES.map((face, i) => (
+        <div key={i} className="absolute inset-0 flex items-center justify-center">
+          {/* measured at a fixed size; invisible */}
+          <span
+            ref={(el) => {
+              measureRefs.current[i] = el;
+            }}
+            className={cn("invisible absolute whitespace-nowrap leading-none", face)}
+            style={{ fontSize: BASE_PX }}
+          >
+            {text}
+          </span>
+          <span
+            className={cn(
+              "whitespace-nowrap leading-none text-foreground transition-[opacity,filter,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              face
+            )}
+            style={{
+              fontSize: sizes?.[i] || undefined,
+              opacity: sizes && i === index ? 1 : 0,
+              filter: i === index ? "blur(0px)" : "blur(10px)",
+              transform: i === index ? "scale(1)" : "scale(0.97)",
+            }}
+          >
+            {text}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
