@@ -1,36 +1,39 @@
 "use client";
 
-import {
-  Fragment,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { SiteSticker } from "@/components/shared/site-sticker";
+import Link from "next/link";
+import generated from "@/config/heyalex.generated.json";
+import { navigationItems } from "@/config/navigation";
+import { projectsConfig } from "@/config/projects";
+import { socialsConfig } from "@/config/socials";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
 import styles from "./footer-scene.module.css";
 
 const FooterEarth = dynamic(
-  () =>
-    import("@/components/landing/footer-earth").then((mod) => mod.FooterEarth),
+  () => import("@/components/landing/footer-earth").then((mod) => mod.FooterEarth),
   { ssr: false },
 );
 
-const QUOTE_WORDS = (() => {
-  const seen = new Map<string, number>();
-  return footerConfig.quote.split(" ").map((word, delayStep) => {
-    const count = (seen.get(word) ?? 0) + 1;
-    seen.set(word, count);
-    return {
-      id: `${word}-${count}`,
-      word,
-      delayMs: delayStep * 75,
-    };
-  });
-})();
+const resume = generated.resume;
+const email = socialsConfig.find((s) => s.enabled && s.action === "mailto");
+const elsewhere = socialsConfig
+  .filter((s) => s.enabled && s.action !== "mailto")
+  .sort((a, b) => a.order - b.order);
+const siteLinks = navigationItems.filter((item) => item.id !== "home").sort((a, b) => a.order - b.order);
+const workLinks = projectsConfig.filter((p) => p.enabled).sort((a, b) => a.order - b.order);
+
+const linkClass =
+  "inline-flex min-h-8 items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground";
+
+function Column({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-foreground">{title}</h2>
+      <ul className="mt-3 space-y-0.5 text-sm">{children}</ul>
+    </nav>
+  );
+}
 
 export function FooterScene({ children }: { children?: ReactNode }) {
   const stackRef = useRef<HTMLDivElement>(null);
@@ -51,51 +54,24 @@ export function FooterScene({ children }: { children?: ReactNode }) {
       });
       return () => window.cancelAnimationFrame(id);
     }
-
-    const observers: IntersectionObserver[] = [];
-
-    if (stackNode) {
-      const stackObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            setStackVisible(true);
-            stackObserver.disconnect();
-          }
-        },
-        { rootMargin: "0px 0px -120px 0px", threshold: 0.5 },
-      );
-      stackObserver.observe(stackNode);
-      observers.push(stackObserver);
-    }
-
-    if (earthNode) {
-      const mountObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            setEarthMounted(true);
-            mountObserver.disconnect();
-          }
-        },
-        { rootMargin: "400px 0px" },
-      );
-      mountObserver.observe(earthNode);
-      observers.push(mountObserver);
-
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            setEarthVisible(true);
-            revealObserver.disconnect();
-          }
-        },
-        { rootMargin: "0px 0px -80px 0px", threshold: 0.1 },
-      );
-      revealObserver.observe(earthNode);
-      observers.push(revealObserver);
-    }
-
+    const watch = (node: Element | null, options: IntersectionObserverInit, done: () => void) => {
+      if (!node) return null;
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          done();
+          observer.disconnect();
+        }
+      }, options);
+      observer.observe(node);
+      return observer;
+    };
+    const observers = [
+      watch(stackNode, { rootMargin: "0px 0px -80px 0px", threshold: 0.15 }, () => setStackVisible(true)),
+      watch(earthNode, { rootMargin: "400px 0px" }, () => setEarthMounted(true)),
+      watch(earthNode, { rootMargin: "0px 0px -80px 0px", threshold: 0.1 }, () => setEarthVisible(true)),
+    ];
     return () => {
-      for (const observer of observers) observer.disconnect();
+      for (const observer of observers) observer?.disconnect();
     };
   }, []);
 
@@ -104,65 +80,106 @@ export function FooterScene({ children }: { children?: ReactNode }) {
     if (!node) return;
     node.style.setProperty("--earth-x", "0px");
     node.style.setProperty("--earth-y", "0px");
-    node.style.setProperty("--earth-r", "0deg");
   };
 
+  const year = new Date().getFullYear();
+
   return (
-    <footer
-      data-footer-reveal=""
-      className="relative w-full overflow-hidden bg-background"
-    >
+    <footer data-footer-reveal="" className="relative w-full overflow-hidden border-t border-dashed bg-background">
       <noscript>
         <style>{`[data-footer-reveal] [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style>
       </noscript>
       <div
         ref={stackRef}
         data-visible={stackVisible ? "true" : undefined}
-        className={`${styles.stack} relative z-10 mx-auto flex max-w-[var(--frame-max-w)] flex-col items-center px-6 pt-14 sm:pt-20`}
+        className={`${styles.stack} relative z-10 mx-auto max-w-[var(--frame-max-w)] px-6 pt-14 sm:pt-20`}
       >
-        <figure className="max-w-sm text-center">
-          <blockquote className="text-balance font-serif text-2xl italic leading-snug text-foreground">
-            <p>
-              {QUOTE_WORDS.map((item) => (
-                <Fragment key={item.id}>
-                  {item.delayMs > 0 && " "}
-                  <span
-                    data-reveal=""
-                    className={`${styles.word} inline-block`}
-                    style={{ "--word-delay": `${item.delayMs}ms` } as CSSProperties}
-                  >
-                    {item.word}
-                  </span>
-                </Fragment>
-              ))}
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
+          <div data-reveal="" className={styles.item} style={{ "--item-delay": "0ms" } as CSSProperties}>
+            <p className="text-balance font-serif text-3xl italic leading-tight text-foreground sm:text-4xl">
+              {footerConfig.quote}
             </p>
-          </blockquote>
-          <figcaption
-            data-reveal=""
-            className={`${styles.item} mt-4 font-mono text-xs tracking-[0.12em] text-muted-foreground`}
-            style={{ "--item-delay": "0ms" } as CSSProperties}
-          >
-            {footerConfig.attribution}
-          </figcaption>
-        </figure>
+            <p className="mt-5 max-w-[40ch] text-sm text-muted-foreground">
+              {resume.looking}. {footerConfig.contactLine}
+            </p>
+            {email ? (
+              <a
+                href={email.href}
+                className="mt-3 inline-flex min-h-11 items-center border border-dashed px-4 font-mono text-sm text-foreground transition-colors hover:border-foreground"
+              >
+                {email.handle}
+              </a>
+            ) : null}
+          </div>
 
-        <div
-          data-reveal=""
-          className={`${styles.item} mt-7 flex flex-col items-center gap-1 sm:flex-row sm:gap-6`}
-          style={{ "--item-delay": "320ms" } as CSSProperties}
-        >
-          <p className="text-center font-mono text-xs leading-relaxed tracking-[0.06em] text-muted-foreground">
-            {footerConfig.credit}
-            <SiteSticker
-              name="coffee"
-              size="1.6em"
-              loading="lazy"
-              className="ml-1.5 align-middle"
-              aria-hidden="true"
-            />
-          </p>
+          <div
+            data-reveal=""
+            className={`${styles.item} grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4`}
+            style={{ "--item-delay": "120ms" } as CSSProperties}
+          >
+            <Column title={footerConfig.columns.site}>
+              {siteLinks.map((item) => (
+                <li key={item.id}>
+                  {item.fullPage ? (
+                    <a href={item.href} className={linkClass}>{item.label}</a>
+                  ) : (
+                    <Link href={item.href} className={linkClass}>{item.label}</Link>
+                  )}
+                </li>
+              ))}
+            </Column>
+            <Column title={footerConfig.columns.work}>
+              {workLinks.map((project) => (
+                <li key={project.id}>
+                  <Link href={`/work/${project.id}`} className={linkClass}>{project.title}</Link>
+                </li>
+              ))}
+            </Column>
+            <Column title={footerConfig.columns.elsewhere}>
+              {elsewhere.map((social) => (
+                <li key={social.id}>
+                  <a href={social.href} target="_blank" rel="noreferrer" className={linkClass}>
+                    {social.platform}
+                  </a>
+                </li>
+              ))}
+            </Column>
+            <Column title={footerConfig.columns.agents}>
+              {footerConfig.agentLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className={linkClass}>{link.label}</a>
+                </li>
+              ))}
+            </Column>
+          </div>
         </div>
 
+        <p
+          aria-hidden="true"
+          data-reveal=""
+          className={`${styles.item} mt-16 select-none`}
+          style={{ "--item-delay": "240ms" } as CSSProperties}
+        >
+          <svg viewBox="0 0 1000 170" className="block h-auto w-full" preserveAspectRatio="none">
+            <text
+              x="0"
+              y="148"
+              textLength="1000"
+              lengthAdjust="spacingAndGlyphs"
+              className="fill-foreground font-mono"
+              style={{ fontSize: 196, fontWeight: 700, letterSpacing: "-0.04em" }}
+            >
+              {footerConfig.wordmark}
+            </text>
+          </svg>
+        </p>
+
+        <div className="mt-6 flex flex-col gap-2 border-t border-dashed py-5 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {resume.name} · {resume.place}
+          </p>
+          <p>{footerConfig.credit}</p>
+        </div>
       </div>
 
       <div
@@ -177,26 +194,19 @@ export function FooterScene({ children }: { children?: ReactNode }) {
           const bounds = event.currentTarget.getBoundingClientRect();
           const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
           const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
-          node.style.setProperty("--earth-x", `${(horizontal * 16).toFixed(2)}px`);
-          node.style.setProperty("--earth-y", `${(vertical * 8).toFixed(2)}px`);
-          node.style.setProperty("--earth-r", `${(horizontal * 1.2).toFixed(2)}deg`);
+          node.style.setProperty("--earth-x", `${(horizontal * 12).toFixed(2)}px`);
+          node.style.setProperty("--earth-y", `${(vertical * 6).toFixed(2)}px`);
         }}
         onPointerLeave={resetEarth}
         onPointerCancel={resetEarth}
-        className={`${styles.earthStage} relative mt-2 h-48 select-none overflow-hidden sm:h-52`}
+        className={`${styles.earthStage} relative z-[60] h-[200px] select-none overflow-hidden sm:h-[300px]`}
       >
-        <div className="relative left-1/2 h-full w-[calc(100%+24px)] min-w-180 -translate-x-1/2">
-          <div
-            ref={earthParallaxRef}
-            className={`${styles.earthParallax} h-full origin-bottom`}
-          >
-            {earthMounted ? <FooterEarth /> : null}
-          </div>
+        <div ref={earthParallaxRef} className={`${styles.earthParallax} relative h-full w-full origin-bottom`}>
+          {earthMounted ? <FooterEarth /> : null}
         </div>
-
-        <div className="absolute inset-x-4 top-1/2 z-10 flex -translate-y-1/2 justify-center">
-          {children}
-        </div>
+        {children ? (
+          <div className="absolute inset-x-4 top-1/2 z-10 flex -translate-y-1/2 justify-center">{children}</div>
+        ) : null}
       </div>
     </footer>
   );
