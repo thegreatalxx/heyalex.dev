@@ -1337,11 +1337,14 @@ function VerseTextBody({
   // null: not printed yet; then the tick it is on
   const [tick, setTick] = useState<number | null>(null)
   const position = useRef(0)
+  // bumped by replay() so a clock asleep between idle bursts wakes up
+  const [replays, setReplays] = useState(0)
 
   useImperativeHandle(ref, () => ({
     replay() {
       position.current = 0
       setTick(0)
+      setReplays((n) => n + 1)
     },
   }))
 
@@ -1452,7 +1455,7 @@ function VerseTextBody({
       cancelAnimationFrame(raf)
       if (sleepTimer) window.clearTimeout(sleepTimer)
     }
-  }, [running, speed, idle, schedule, seed])
+  }, [running, speed, idle, schedule, seed, replays])
 
   // the tick on screen: null while it waits, unprinted, or once still
   const at = controlled

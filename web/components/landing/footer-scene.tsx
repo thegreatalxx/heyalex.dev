@@ -9,6 +9,7 @@ import { projectsConfig } from "@/config/projects";
 import { socialsConfig } from "@/config/socials";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
 import styles from "./footer-scene.module.css";
+import { FooterWordmark } from "@/components/landing/footer-wordmark";
 
 const FooterEarth = dynamic(
   () => import("@/components/landing/footer-earth").then((mod) => mod.FooterEarth),
@@ -154,31 +155,14 @@ export function FooterScene({ children }: { children?: ReactNode }) {
           </div>
         </div>
 
-        <p
-          aria-hidden="true"
-          data-reveal=""
-          className={`${styles.item} mt-16 select-none`}
-          style={{ "--item-delay": "240ms" } as CSSProperties}
-        >
-          <svg viewBox="0 0 1000 170" className="block h-auto w-full" preserveAspectRatio="none">
-            <text
-              x="0"
-              y="148"
-              textLength="1000"
-              lengthAdjust="spacingAndGlyphs"
-              className="fill-foreground font-mono"
-              style={{ fontSize: 196, fontWeight: 700, letterSpacing: "-0.04em" }}
-            >
-              {footerConfig.wordmark}
-            </text>
-          </svg>
-        </p>
-
-        <div className="mt-6 flex flex-col gap-2 border-t border-dashed py-5 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-2 border-t border-dashed py-5 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {resume.name} · {resume.place}
           </p>
           <p>{footerConfig.credit}</p>
+        </div>
+        <div className="mt-14">
+          <FooterWordmark text={footerConfig.wordmark} />
         </div>
       </div>
 
@@ -199,7 +183,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
         }}
         onPointerLeave={resetEarth}
         onPointerCancel={resetEarth}
-        className={`${styles.earthStage} relative z-[60] h-[200px] select-none overflow-hidden sm:h-[300px]`}
+        className={`${styles.earthStage} relative z-[60] -mt-[13vw] h-[200px] select-none overflow-hidden sm:h-[300px] lg:-mt-[min(11vw,10rem)]`}
       >
         <div ref={earthParallaxRef} className={`${styles.earthParallax} relative h-full w-full origin-bottom`}>
           {earthMounted ? <FooterEarth /> : null}

@@ -316,6 +316,8 @@ const PROJECTS = PDATA.map(p => ({ id: p.id, name: p.n, desc: p.d }));
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const LIST = PDATA.map(p => `<li data-id="${esc(p.id)}"><div class="row"><a class="n" href="/work/${esc(p.id)}">${esc(p.n)}</a><span class="lead"></span><span class="y">${esc(p.y)}</span></div><p class="desc">${esc(p.d)}</p></li>`).join("");
 const detailBody = p => `<h2>What it is</h2><p>${esc(p.what)}</p>${p.built ? `<p class="dim">Built at the ${esc(p.built)}.</p>` : ""}` +
+  (p.problem ? `<h2>The problem</h2><p>${esc(p.problem)}</p>` : "") +
+  (p.who ? `<h2>Who it helps</h2><p>${esc(p.who)}</p>` : "") +
   (p.how ? `<h2>How it works</h2><ol>${p.how.map(r => `<li>${esc(r)}</li>`).join("")}</ol>` : "") +
   (p.broke ? `<h2>What broke</h2><p>${esc(p.broke)}</p>` : "") +
   (p.next ? `<h2>What's next</h2><p>${esc(p.next)}</p>` : "") +
@@ -536,6 +538,7 @@ const mdLink = (t, u) => `[${t}](${u.startsWith("/") ? SITE + u : u})`;
 const mdAbs = s => String(s).replace(/\]\(\//g, `](${SITE}/`);
 
 const projectMD = p => [`# ${p.n}`, "", `${p.y} · ${p.stack}`, "", p.d, "", "## What it is", "", p.what, ...(p.built ? ["", `Built at the ${p.built}.`] : []),
+  ...(p.problem ? ["", "## The problem", "", p.problem] : []), ...(p.who ? ["", "## Who it helps", "", p.who] : []),
   ...(p.how ? ["", "## How it works", "", ...p.how.map((r, i) => `${i + 1}. ${r}`)] : []),
   ...(p.broke ? ["", "## What broke", "", p.broke] : []), ...(p.next ? ["", "## What's next", "", p.next] : []),
   ...(p.links && p.links.length ? ["", "## Links", "", ...p.links.map(l => `- ${mdLink(l[0], l[1])}`)] : []),
