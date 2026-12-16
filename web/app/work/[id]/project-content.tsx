@@ -5,7 +5,6 @@ import { PaperFrame } from "@/components/shared/paper-frame";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import { projectsSectionConfig } from "@/config/projects";
 import { socialsConfig } from "@/config/socials";
-import { sponsorSupportLinks } from "@/config/sponsors";
 import type { Project } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -35,18 +34,18 @@ const pillClass = "group h-9 gap-1.5 rounded-full px-4 text-[13px]";
 const quietLinkClass =
   "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
-const MVP_X_DM_URL =
-  sponsorSupportLinks.find(
-    (link) => link.id === "talk-on-x" && link.enabled !== false,
-  )?.href ??
-  socialsConfig.find((social) => social.id === "x" && social.enabled !== false)
-    ?.href ??
-  "https://x.com/AdiKodez";
+// Alex's own contact links only (config/socials.ts); a missing one is left out.
+const MVP_X_DM_URL = socialsConfig.find(
+  (social) => social.id === "x" && social.enabled !== false,
+)?.href;
 
-const MVP_EMAIL_URL =
-  socialsConfig.find(
-    (social) => social.id === "email" && social.enabled !== false,
-  )?.href ?? "mailto:adityakodez@gmail.com";
+const MVP_EMAIL_URL = socialsConfig.find(
+  (social) => social.action === "mailto" && social.enabled !== false,
+)?.href;
+
+// Without JavaScript, motion never runs, so its prerendered hidden state would stick.
+const NO_JS_VISIBLE = `[data-project-page], [data-project-page] * { opacity: 1 !important; transform: none !important; filter: none !important; }`;
+
 export function ProjectContent({
   project,
   weeklyDownloads,
@@ -67,6 +66,9 @@ export function ProjectContent({
       data-project-page=""
       className="relative flex min-h-dvh flex-col justify-center overflow-x-clip bg-background px-5 pt-16 pb-24 md:pb-12"
     >
+      <noscript>
+        <style>{NO_JS_VISIBLE}</style>
+      </noscript>
       <article className="mx-auto flex w-full max-w-[30.5rem] flex-col">
       <m.div variants={itemVariants} className="mb-8">
         <Link
@@ -186,35 +188,39 @@ export function ProjectContent({
           className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed pt-3.5 text-xs text-muted-foreground"
         >
           <span>{projectsSectionConfig.mvpInquiryPrompt}</span>
-          <a
-            href={MVP_X_DM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              trackEvent("mvp_inquiry_clicked", {
-                source: project.id,
-                channel: "x",
-              });
-            }}
-            className={quietLinkClass}
-          >
-            {projectsSectionConfig.mvpInquiryActionLabel}
-            <ArrowUpRight aria-hidden className="ml-0.5 inline size-3" />
-            <span className="sr-only">, opens in a new tab</span>
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href={MVP_EMAIL_URL}
-            onClick={() => {
-              trackEvent("mvp_inquiry_clicked", {
-                source: project.id,
-                channel: "email",
-              });
-            }}
-            className={quietLinkClass}
-          >
-            {projectsSectionConfig.mvpInquiryEmailLabel}
-          </a>
+          {MVP_X_DM_URL ? (
+            <a
+              href={MVP_X_DM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackEvent("mvp_inquiry_clicked", {
+                  source: project.id,
+                  channel: "x",
+                });
+              }}
+              className={quietLinkClass}
+            >
+              {projectsSectionConfig.mvpInquiryActionLabel}
+              <ArrowUpRight aria-hidden className="ml-0.5 inline size-3" />
+              <span className="sr-only">, opens in a new tab</span>
+            </a>
+          ) : null}
+          {MVP_X_DM_URL && MVP_EMAIL_URL ? <span aria-hidden="true">·</span> : null}
+          {MVP_EMAIL_URL ? (
+            <a
+              href={MVP_EMAIL_URL}
+              onClick={() => {
+                trackEvent("mvp_inquiry_clicked", {
+                  source: project.id,
+                  channel: "email",
+                });
+              }}
+              className={quietLinkClass}
+            >
+              {projectsSectionConfig.mvpInquiryEmailLabel}
+            </a>
+          ) : null}
         </m.footer>
       </article>
     </m.main>
