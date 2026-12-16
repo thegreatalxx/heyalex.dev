@@ -723,6 +723,24 @@ export default {
       return json({ ok: true, status: v, minutes: mins });
     }
 
+    // "currently building": a longer-lived line than the status above; it stays until replaced or cleared
+    if (p === "/api/now" && m === "GET") {
+      const raw = await env.STATUS.get("now");
+      let v = null; try { v = raw ? JSON.parse(raw) : null; } catch (e) {}
+      return json(v && typeof v.text === "string" ? { text: v.text, at: Number(v.at) || null } : null);
+    }
+    if (p === "/api/now" && m === "POST") {
+      if (!(await authed(req, env))) return json({ error: "unauthorized" }, 401);
+      let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
+      if (!b || typeof b !== "object" || Array.isArray(b)) return json({ error: "bad json" }, 400);
+      if (b.clear) { await env.STATUS.delete("now"); return json({ ok: true, cleared: true }); }
+      const text = typeof b.text === "string" ? b.text.trim().slice(0, 140) : "";
+      if (!text) return json({ error: "text is required" }, 400);
+      const v = { text, at: Date.now() };
+      await env.STATUS.put("now", JSON.stringify(v));
+      return json({ ok: true, now: v });
+    }
+
     if (p === "/api/music" && m === "GET") return json(await cached(ctx, "music", 30, () => lastTrack(env)));
     if (p === "/api/push" && m === "GET") return json(await cached(ctx, "push", 300, () => lastPush(env)));
     if (p === "/api/game" && m === "GET") return json(await cached(ctx, "games", 300, games));

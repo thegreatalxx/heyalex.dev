@@ -13,5 +13,6 @@ export const heroConfig: HeroConfig = {
   // From the résumé data in src/index.html, so it never drifts from /resume.
   description: `${generated.resume.looking}.`,
   descriptionHighlight: "",
+  nowLabel: "Currently:",
   cta: email ? { label: `Email ${email.replace("mailto:", "")}`, href: email } : undefined,
 };

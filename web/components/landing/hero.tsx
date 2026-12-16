@@ -4,6 +4,7 @@ import { SiteSticker } from "@/components/shared/site-sticker";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { VerseText } from "@/components/verse-text";
 import { heroConfig } from "@/config/hero";
+import { NowLine } from "@/components/landing/now-line";
 import { personalClientConfig } from "@/config/site-client";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -207,7 +208,7 @@ export function Hero() {
               </>
             ) : null}
           </p>
-
+          <NowLine />
         </div>
       </div>
 

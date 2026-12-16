@@ -110,6 +110,8 @@ export interface HeroConfig {
   description: string;
   descriptionHighlight: string;
   cta?: { label: string; href: string };
+  /** Label before the /api/now line under the hero. */
+  nowLabel: string;
 }
 
 export interface AboutConfig {

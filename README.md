@@ -20,6 +20,7 @@ one cloudflare worker serves everything:
 - `/mcp` a read-only mcp server (streamable http, json responses, no sessions) with `get_profile`, `list_projects`, `get_project`, `get_resume`; a browser GET shows its docs. discovery: `/.well-known/ai-catalog.json` → `/mcp/server-card` (also at `/.well-known/mcp/server-card.json`)
 - `/api/pets` the cats' shared pet counter (kv key `pets`, batched so kv sees a write every few minutes at most)
 - `/api/photos`, `/photo/<id>.jpg` the photo contact sheet (see below)
+- `/api/now` the "currently" line under the hero (kv key `now`, no expiry; POST with the status token)
 - `/api/music` last.fm now playing or last played (needs the `LASTFM_KEY` secret, else `null`), cached 30 s
 - `/api/push` last push; `/api/game` the old games endpoint, kept for cached pages
 - `/og.mp4`, `/og.jpg` link previews, picked by where the sun is over toronto right now
@@ -76,6 +77,15 @@ npm test                # offline worker tests, plain node (22.15+), no install 
 ```bash
 printf 'authorization: Bearer %s\n' "$STATUS_TOKEN" | curl -X POST https://heyalex.dev/api/status \
   -H @- -d '{"kind":"custom","text":"alex is at the gym (lying)","minutes":60}'
+```
+
+## set the "currently" line
+
+stays under the hero until you replace or clear it (`{"clear":true}`):
+
+```bash
+printf 'authorization: Bearer %s\n' "$STATUS_TOKEN" | curl -X POST https://heyalex.dev/api/now \
+  -H @- -d '{"text":"building the shipping log"}'
 ```
 
 `{"kind":"claude"}` → "alex is harassing claude again". `{"clear":true}` goes back to the clock.
