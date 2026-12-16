@@ -60,8 +60,8 @@ To run it the way Cloudflare will (Next on workerd behind the main worker):
 
 ```sh
 cd web && npm run cf:build && npx opennextjs-cloudflare preview --port 8788 --inspector-port 9231
-# repo root, with the WEB binding below added to a copy of wrangler.toml:
-npx wrangler dev -c wrangler.local.toml --port 8787 --local-upstream localhost:8787
+# repo root (wrangler.toml's WEB binding finds the preview above):
+npx wrangler dev --ip 127.0.0.1 --port 8787 --local-upstream localhost:8787
 ```
 
 ## How pages are served
@@ -73,18 +73,12 @@ no ISR: the static-assets cache is read-only, so don't add `revalidate`.
 
 ## Deploy
 
-1. `cd web && npm run cf:deploy`. This creates the `heyalex-web` worker. It has
-   no route, no workers.dev URL and no preview URLs, so nothing is public yet.
-2. Add the binding to `../wrangler.toml`:
-
-   ```toml
-   [[services]]
-   binding = "WEB"
-   service = "heyalex-web"
-   ```
-
-3. `npx wrangler deploy` from the repo root. heyalex.dev now serves the Next
-   front end. To roll back, remove the binding and deploy again.
+1. `cd web && npm run cf:deploy`. This creates or updates the `heyalex-web`
+   worker. It has no route, no workers.dev URL and no preview URLs.
+2. `npx wrangler deploy` from the repo root. `../wrangler.toml` binds `WEB` to
+   `heyalex-web`, so heyalex.dev serves the Next front end. Deploy `heyalex-web`
+   first: the main worker can't deploy while the service it binds to is missing.
+   To roll back, remove the `[[services]]` block and deploy again.
 
 ## Tests
 
