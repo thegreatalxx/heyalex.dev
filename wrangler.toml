@@ -22,6 +22,11 @@ GH_USER = "thegreatalxx"
 binding = "STATUS"
 id = "9ed339e2bddf4fa0a9bce1c8cb863fa9"
 
+# the Next front end (web/, deployed as heyalex-web); remove this and deploy to roll back
+[[services]]
+binding = "WEB"
+service = "heyalex-web"
+
 [[rules]]
 type = "Text"
 globs = ["**/*.html", "**/*.svg"]
