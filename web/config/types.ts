@@ -130,17 +130,16 @@ export interface FooterConfig {
   columns: { site: string; work: string; elsewhere: string; agents: string };
   /** Machine-readable pages, listed under the agents column. */
   agentLinks: { label: string; href: string }[];
+  /** Pages the main worker serves, listed under the site column after the nav items. */
+  moreLinks: { label: string; href: string }[];
+  /** Subject prefilled on the footer's email link. */
+  emailSubject: string;
+  source: { label: string; href: string };
   artwork: {
     src: string;
     width: number;
     height: number;
   };
-}
-
-export interface TrazoColophonConfig {
-  label: string;
-  ctaLabel: string;
-  href: string;
 }
 
 export type AboutGreetings = Record<"morning" | "afternoon" | "evening", string>;
@@ -214,6 +213,7 @@ export type SocialIcon =
   | "reddit"
   | "mail"
   | "web"
+  | "instagram"
   | "coffee";
 
 export interface Testimonial {

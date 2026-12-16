@@ -2,7 +2,6 @@ import type {
   FooterConfig,
   PersonalInfo,
   PortfolioConfig,
-  TrazoColophonConfig,
 } from "@/config/types";
 
 export const siteUrl = "https://heyalex.dev";
@@ -45,15 +44,18 @@ export const footerClientConfig: FooterConfig = {
     { label: "MCP server", href: "/mcp" },
     { label: "Résumé (text)", href: "/resume" },
   ],
+  moreLinks: [
+    { label: "About", href: "/about" },
+    { label: "Business", href: "/business" },
+    { label: "fast", href: "/fast" },
+    { label: "Contact", href: "/contact" },
+    { label: "Privacy", href: "/privacy" },
+  ],
+  emailSubject: "Part-time role",
+  source: { label: "Source on GitHub", href: "https://github.com/thegreatalxx/heyalex.dev" },
   artwork: {
     src: "/images/footer-garden-strip.webp",
     width: 1264,
     height: 600,
   },
-};
-
-export const trazoColophonConfig: TrazoColophonConfig = {
-  label: "Explore the Trazo sticker library",
-  ctaLabel: "Explore Trazo",
-  href: "https://trazo.akoder.xyz/library?utm_source=akoder.xyz&utm_medium=referral&utm_campaign=portfolio_stickers&utm_content=site_colophon",
 };

@@ -3,7 +3,6 @@ import {
   footerClientConfig,
   personalClientConfig,
   siteUrl,
-  trazoColophonConfig as trazoColophon,
 } from "@/config/site-client";
 import { socialsConfig } from "@/config/socials";
 import type {
@@ -11,7 +10,6 @@ import type {
   AboutItem,
   FooterConfig,
   PortfolioConfig,
-  TrazoColophonConfig,
 } from "@/config/types";
 import SoloLearnIcon from "@/public/sololearn-icon";
 import BrandNextjs from "@/public/stacks/nextjs";
@@ -48,7 +46,6 @@ export const aboutItems: AboutItem[] = [
 
 export const footerConfig: FooterConfig = footerClientConfig;
 
-export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 
 export const siteConfig: PortfolioConfig = {
   meta: {
