@@ -4,6 +4,7 @@ import { HeaderActions } from "@/components/shared/header-actions";
 import { Logo } from "@/components/shared/logo";
 import { NavAnchor, siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
 import { navigationConfig } from "@/config/navigation";
+import { heroConfig } from "@/config/hero";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -58,6 +59,14 @@ export function SiteHeader() {
             );
           })}
         </div>
+        <a
+          href={navigationConfig.openToWork.href}
+          title={heroConfig.description}
+          className={styles.openToWork}
+        >
+          <span aria-hidden="true" className={styles.openDot} />
+          {navigationConfig.openToWork.label}
+        </a>
       </nav>
       <HeaderActions />
     </header>

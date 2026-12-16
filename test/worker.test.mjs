@@ -202,6 +202,20 @@ test("POST /api/status needs STATUS_TOKEN and rejects non-object bodies", async 
   assert.equal(env.STATUS.m.has("manual"), false);
 });
 
+test("/api/now: auth, text required, kept until cleared", async () => {
+  const post = (body, auth) => call("/api/now", { method: "POST", headers: auth ? { authorization: auth } : {}, body });
+  assert.equal(await (await call("/api/now")).json(), null);
+  assert.equal((await post('{"text":"x"}')).status, 401);
+  for (const bad of ["null", "[]", "{", '{"text":"   "}', '{"text":3}']) assert.equal((await post(bad, "Bearer " + STATUS_TOKEN)).status, 400, bad);
+  assert.equal((await post(JSON.stringify({ text: "  building the shipping log  " }), "Bearer " + STATUS_TOKEN)).status, 200);
+  const now = await (await call("/api/now")).json();
+  assert.equal(now.text, "building the shipping log");
+  assert.equal(typeof now.at, "number");
+  assert.equal(env.STATUS.m.get("ttl:now"), undefined, "no expiry");
+  assert.equal((await post('{"clear":true}', "Bearer " + STATUS_TOKEN)).status, 200);
+  assert.equal(await (await call("/api/now")).json(), null);
+});
+
 test("PUT /api/asset: auth, name allowlist, and an oversize body is refused before it is read", async () => {
   const fakeReq = (name, headers, readBody) => ({
     url: `https://heyalex.dev/api/asset/${name}`, method: "PUT", headers: new Headers(headers),

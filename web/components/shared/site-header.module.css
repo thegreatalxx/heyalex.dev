@@ -388,3 +388,42 @@
     border-bottom: 1px dashed var(--border);
   }
 }
+
+/* "open to work": links to the résumé, on every page */
+.openToWork {
+  margin-left: 0.5rem;
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px dashed var(--border);
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  padding: 0 0.625rem;
+  font-family: var(--font-geist-mono);
+  font-size: 12px;
+  color: var(--muted-foreground);
+  transition: color 150ms, border-color 150ms;
+}
+.openToWork:hover,
+.openToWork:focus-visible {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+.openDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #3ddc84;
+  box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6);
+  animation: openPulse 2.4s ease-out infinite;
+}
+@keyframes openPulse {
+  70% { box-shadow: 0 0 0 6px rgb(61 220 132 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(61 220 132 / 0); }
+}
+@media (pointer: coarse) {
+  .openToWork { min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .openDot { animation: none; }
+}

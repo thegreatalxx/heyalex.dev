@@ -7,6 +7,7 @@ export const navigationConfig = {
   search: "Open command palette",
   backToTop: "Back to top",
   githubLabel: "View source on GitHub (opens in a new tab)",
+  openToWork: { label: "open to work", href: "/resume" },
 };
 
 export const navigationItems: SiteNavigationItem[] = [
