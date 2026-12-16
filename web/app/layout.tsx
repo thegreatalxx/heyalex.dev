@@ -147,8 +147,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      style={{ colorScheme: "dark" }}
       className={cn(
-        "bg-background font-sans",
+        // Dark-only site: set in the HTML too, so it holds without JavaScript.
+        "dark bg-background font-sans",
         DmSans.variable,
         instrumentSerif.variable,
       )}
