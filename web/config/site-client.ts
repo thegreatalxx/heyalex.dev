@@ -37,6 +37,14 @@ export const footerClientConfig: FooterConfig = {
   quote: "I like shipping more than planning.",
   attribution: "Alex",
   credit: "Layout adapted from Aditya Ojha's portfolio (MIT).",
+  contactLine: "Say hi:",
+  wordmark: "heyalex",
+  columns: { site: "Site", work: "Work", elsewhere: "Elsewhere", agents: "For agents" },
+  agentLinks: [
+    { label: "llms.txt", href: "/llms.txt" },
+    { label: "MCP server", href: "/mcp" },
+    { label: "Résumé (text)", href: "/resume" },
+  ],
   artwork: {
     src: "/images/footer-garden-strip.webp",
     width: 1264,

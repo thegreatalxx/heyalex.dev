@@ -10,8 +10,6 @@ export const ashyConfig = {
   cards: [
     { id: "cumulative", range: "month", label: "Cumulative token burn" },
     { id: "calendar", range: "year", label: "Burn calendar for the last year" },
-    { id: "models", range: "all", label: "Top models by tokens" },
-    { id: "sources", range: "month", label: "Claude Code versus Codex" },
   ],
 } as const;
 

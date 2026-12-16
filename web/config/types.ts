@@ -121,6 +121,13 @@ export interface FooterConfig {
   quote: string;
   attribution: string;
   credit: string;
+  /** One line under the quote, before the email link. */
+  contactLine: string;
+  /** The giant full-width word across the footer. */
+  wordmark: string;
+  columns: { site: string; work: string; elsewhere: string; agents: string };
+  /** Machine-readable pages, listed under the agents column. */
+  agentLinks: { label: string; href: string }[];
   artwork: {
     src: string;
     width: number;

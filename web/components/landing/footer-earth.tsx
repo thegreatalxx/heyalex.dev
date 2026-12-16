@@ -7,16 +7,23 @@ const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const PIXEL_SIZE = 2;
 const ORBIT_DURATION = 32000;
 
-function satelliteOrbit(width: number, height: number, visibleWidth: number): Keyframe[] {
-  const radius = width * 0.68;
-  const centerY = height + Math.sqrt(radius * radius - width * width / 4);
+// A full hemisphere: the globe's centre sits on the stage's bottom edge and its
+// radius is the stage height (or half the width, on a stage narrower than 2:1).
+function hemisphere(width: number, height: number) {
+  const radius = Math.max(1, Math.min(height, width / 2) - 1);
+  return { radius, centerY: height };
+}
+
+function satelliteOrbit(width: number, height: number): Keyframe[] {
+  const { radius, centerY } = hemisphere(width, height);
 
   return Array.from({ length: 97 }, (_, index) => {
     const angle = index / 96 * Math.PI * 2 - 0.8;
     const depth = Math.cos(angle);
-    const x = Math.sin(angle) * Math.min(width, visibleWidth) * 0.34;
-    const y = height * (0.27 + Math.sin(angle) * 0.09 - depth * 0.15);
-    const horizon = centerY - Math.sqrt(radius * radius - x * x);
+    const x = Math.sin(angle) * radius * 1.18;
+    // Seen from a little above: the near half of the orbit dips across the globe.
+    const y = centerY - radius * (1.02 + Math.sin(angle) * 0.1 - depth * 0.42);
+    const horizon = Math.abs(x) < radius ? centerY - Math.sqrt(radius * radius - x * x) : Infinity;
     // The far side of the orbit disappears behind the Earth's silhouette.
     const opacity = depth >= 0 ? 1 : Math.max(0, Math.min(1, (horizon - y - 6) / 18));
 
@@ -103,8 +110,7 @@ export function FooterEarth() {
     let spEdge = new Float32Array(0);
 
     const buildSphereLut = (width: number, height: number) => {
-      const radius = width * 0.68;
-      const centerY = height + Math.sqrt(radius * radius - (width * width) / 4);
+      const { radius, centerY } = hemisphere(width, height);
       const halfWidth = width / 2;
       const maxPixels = width * height;
 
@@ -133,8 +139,9 @@ export function FooterEarth() {
           if (distance >= 1) continue;
 
           const z = Math.sqrt(1 - distance);
-          const latitude = Math.asin(y * 0.66 - z * 0.75);
-          const baseLon = Math.atan2(x, y * 0.75 + z * 0.66);
+          // Tilted 25° toward the viewer, so the middle of the disc sits near 25°N.
+          const latitude = Math.asin(y * 0.906 + z * 0.423);
+          const baseLon = Math.atan2(x, z * 0.906 - y * 0.423);
           const mapY = Math.min(
             map.height - 1,
             Math.floor((0.5 - latitude / Math.PI) * map.height),
@@ -246,7 +253,7 @@ export function FooterEarth() {
       }
       const orbitTime = orbit?.currentTime ?? 0;
       orbit?.cancel();
-      orbit = satelliteRef.current?.animate(satelliteOrbit(bounds.width, bounds.height, footer?.clientWidth ?? bounds.width), {
+      orbit = satelliteRef.current?.animate(satelliteOrbit(bounds.width, bounds.height), {
         duration: ORBIT_DURATION,
         iterations: Infinity,
         easing: "linear",
@@ -328,14 +335,14 @@ export function FooterEarth() {
       style={{ imageRendering: "pixelated" }}
     />
     <noscript>
-      <svg viewBox="0 0 720 200" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 720 200" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <pattern id="earth-static-dither" width="4" height="4" patternUnits="userSpaceOnUse">
             <rect width="2" height="2" fill="rgb(var(--footer-earth-ocean))" />
             <rect x="2" y="2" width="2" height="2" fill="rgb(var(--footer-earth-light))" />
           </pattern>
         </defs>
-        <circle cx="360" cy="532" r="490" fill="url(#earth-static-dither)" />
+        <circle cx="360" cy="200" r="199" fill="url(#earth-static-dither)" />
       </svg>
     </noscript>
   </>;
