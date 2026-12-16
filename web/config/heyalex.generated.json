@@ -71,7 +71,12 @@
       "art": "page",
       "stack": "Web studio",
       "what": "My web studio. I build fast, AI-ready websites for small businesses: one page or a few, plus an optional monthly care plan for hosting, security, and small edits.",
-      "links": []
+      "links": [
+        [
+          "Pagecraft Studio site",
+          "https://pagecraft.northcraft.company"
+        ]
+      ]
     },
     {
       "id": "mono",
@@ -166,6 +171,10 @@
             [
               "Pagecraft Studio",
               "/work/pagecraft"
+            ],
+            [
+              "Pagecraft Studio site",
+              "https://pagecraft.northcraft.company"
             ]
           ]
         }
