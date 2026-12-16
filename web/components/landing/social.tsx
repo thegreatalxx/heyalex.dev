@@ -1,7 +1,7 @@
 "use client";
 
 import { LuGlobe, LuMail } from "react-icons/lu";
-import { SiBuymeacoffee } from "react-icons/si";
+import { SiBuymeacoffee, SiInstagram } from "react-icons/si";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -53,6 +53,8 @@ function SocialIconNode({
       return <LuMail size={size} />;
     case "web":
       return <LuGlobe size={size} />;
+    case "instagram":
+      return <SiInstagram size={size} />;
     case "coffee":
       return <SiBuymeacoffee size={size} />;
     case "reddit":

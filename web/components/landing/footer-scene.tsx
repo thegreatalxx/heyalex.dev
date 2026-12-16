@@ -105,7 +105,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
             </p>
             {email ? (
               <a
-                href={email.href}
+                href={`${email.href}?subject=${encodeURIComponent(footerConfig.emailSubject)}`}
                 className="mt-3 inline-flex min-h-11 items-center border border-dashed px-4 font-mono text-sm text-foreground transition-colors hover:border-foreground"
               >
                 {email.handle}
@@ -126,6 +126,11 @@ export function FooterScene({ children }: { children?: ReactNode }) {
                   ) : (
                     <Link href={item.href} className={linkClass}>{item.label}</Link>
                   )}
+                </li>
+              ))}
+              {footerConfig.moreLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className={linkClass}>{link.label}</a>
                 </li>
               ))}
             </Column>
@@ -159,7 +164,13 @@ export function FooterScene({ children }: { children?: ReactNode }) {
           <p>
             © {year} {resume.name} · {resume.place}
           </p>
-          <p>{footerConfig.credit}</p>
+          <p className="flex flex-wrap gap-x-3">
+            <a href={footerConfig.source.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">
+              {footerConfig.source.label}
+            </a>
+            <span aria-hidden="true">·</span>
+            <span>{footerConfig.credit}</span>
+          </p>
         </div>
         <div className="mt-14">
           <FooterWordmark text={footerConfig.wordmark} />

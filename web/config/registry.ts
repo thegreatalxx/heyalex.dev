@@ -8,10 +8,10 @@
  * pulling the icon sets that `config/site.ts` depends on.
  */
 
-export const siteUrl = "https://akoder.xyz";
+export const siteUrl = "https://heyalex.dev";
 
 /** Default branch of the site repository, used to link files on GitHub. */
-export const repoBlobUrl = "https://github.com/AdityaKodez/adityaojha/blob/main";
+export const repoBlobUrl = "https://github.com/thegreatalxx/heyalex.dev/blob/main/web";
 
 export const registryConfig = {
   /** Namespace users configure in their own `components.json`. */

@@ -27,6 +27,16 @@ export const socialsConfig: SocialLink[] = [
     enabled: true,
   },
   {
+    id: "instagram",
+    platform: "Instagram",
+    handle: "@thealxlabs",
+    href: "https://www.instagram.com/thealxlabs",
+    icon: "instagram",
+    action: "external",
+    order: 2.5,
+    enabled: true,
+  },
+  {
     id: "thealxlabs",
     platform: "TheAlxLabs",
     handle: "thealxlabs.ca",
