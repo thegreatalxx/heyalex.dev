@@ -122,7 +122,6 @@ export interface AboutConfig {
 export interface FooterConfig {
   quote: string;
   attribution: string;
-  credit: string;
   /** One line under the quote, before the email link. */
   contactLine: string;
   /** The giant full-width word across the footer. */

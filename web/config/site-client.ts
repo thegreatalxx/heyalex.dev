@@ -35,7 +35,6 @@ export const bannerClientConfig: PortfolioConfig["banner"] = {
 export const footerClientConfig: FooterConfig = {
   quote: "I like shipping more than planning.",
   attribution: "Alex",
-  credit: "Layout adapted from Aditya Ojha's portfolio (MIT).",
   contactLine: "Say hi:",
   wordmark: "heyalex",
   columns: { site: "Site", work: "Work", elsewhere: "Elsewhere", agents: "For agents" },
