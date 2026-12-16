@@ -183,7 +183,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
         }}
         onPointerLeave={resetEarth}
         onPointerCancel={resetEarth}
-        className={`${styles.earthStage} relative z-[60] -mt-[13vw] h-[200px] select-none overflow-hidden sm:h-[300px] lg:-mt-[min(11vw,10rem)]`}
+        className={`${styles.earthStage} relative z-[60] -mt-[4vw] h-[200px] select-none overflow-hidden sm:h-[300px] lg:-mt-[min(3.5vw,3rem)]`}
       >
         <div ref={earthParallaxRef} className={`${styles.earthParallax} relative h-full w-full origin-bottom`}>
           {earthMounted ? <FooterEarth /> : null}
