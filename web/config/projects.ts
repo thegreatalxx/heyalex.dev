@@ -14,6 +14,8 @@ export const projectsSectionConfig = {
 };
 
 type Source = (typeof data.projects)[number] & {
+  problem?: string;
+  who?: string;
   how?: string[];
   broke?: string;
   next?: string | null;
@@ -27,10 +29,15 @@ const isSocial = (url: string) => /^https:\/\/(x|twitter)\.com\//.test(url);
 function toProject(p: Source, order: number): Project {
   const links = (p.links ?? []).map(([, url]) => url);
   const year = Number((p.y.match(/\d{4}/) ?? [""])[0]) || new Date().getFullYear();
+  // A case study when the source has the parts, in the same order as the
+  // worker's own project pages and markdown.
+  const section = (title: string, body?: string | null) => (body ? `## ${title}\n\n${body}` : "");
   const content = [
-    ...(p.how ?? []),
-    p.broke ? `What broke: ${p.broke}` : "",
-    p.next ? `Next: ${p.next}` : "",
+    section("The problem", p.problem),
+    section("Who it helps", p.who),
+    section("How it works", p.how?.map((step, i) => `${i + 1}. ${step}`).join("\n")),
+    section("What broke", p.broke),
+    section("What's next", p.next),
   ]
     .filter(Boolean)
     .join("\n\n");
