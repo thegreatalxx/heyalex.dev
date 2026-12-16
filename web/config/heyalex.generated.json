@@ -8,8 +8,8 @@
       "art": "kept",
       "stack": "Swift · macOS · Ollama · local models",
       "what": "A private AI that lives on a business's own Mac. It learns that one company from its own info and docs, and runs locally on Ollama instead of a monthly AI subscription.",
-      "problem": "A small business that wants an AI assistant usually pays for one every month, and has to send its own info and docs to a cloud service so the assistant can answer from them.",
-      "who": "One business at a time: each copy learns a single company from its own info and docs, and stays on that company's Mac.",
+      "problem": "A small business that wants an AI assistant usually pays for one every month, and has to send its own info and docs to a cloud service so the assistant can answer from them. The bill never stops, and the company's customer details, prices and internal docs end up on someone else's servers. Setting up something private instead means picking models, installing tools and wiring up a knowledge base, which most small businesses don't have time for.",
+      "who": "One business at a time: each copy learns a single company from its own info and docs, and stays on that company's Mac. It's for a small team that wants answers about its own business without a monthly AI bill: a one-time license instead of a subscription, and models that run locally on Ollama. If they don't want to set it up, I configure the Mac for them and ship it ready to go, and they keep adding to it from a dashboard.",
       "how": [
         "Buy a one-time license key and install the Mac app.",
         "A setup wizard asks for the business's info and docs and builds a knowledge base the AI answers from.",
