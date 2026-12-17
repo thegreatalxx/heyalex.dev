@@ -16,7 +16,17 @@
         "Or skip setup: I configure a Mac, ship it, and the company keeps adding to it from a dashboard."
       ],
       "next": "Launch. It's built; I'm saving up for the Apple developer certificate and the kept.computer domain so I can sign it and ship it.",
-      "links": []
+      "links": [],
+      "ask": [
+        "Want this for your business? Email me and I'll tell you when it ships.",
+        "mailto:hi@heyalex.dev?subject=Kept%20for%20my%20business",
+        "Email me"
+      ],
+      "schema": {
+        "type": "SoftwareApplication",
+        "category": "BusinessApplication",
+        "os": "macOS"
+      }
     },
     {
       "id": "conduit",
@@ -39,7 +49,10 @@
           "Launch post on X",
           "https://x.com/thealxlabs/status/2112234573170131254"
         ]
-      ]
+      ],
+      "schema": {
+        "type": "CreativeWork"
+      }
     },
     {
       "id": "architect",
@@ -61,7 +74,12 @@
           "Architect on GitHub",
           "https://github.com/thegreatalxx/ARCHITECT"
         ]
-      ]
+      ],
+      "schema": {
+        "type": "WebApplication",
+        "category": "DeveloperApplication",
+        "os": "Web"
+      }
     },
     {
       "id": "pagecraft",
@@ -76,7 +94,10 @@
           "Pagecraft Studio site",
           "https://pagecraft.northcraft.company"
         ]
-      ]
+      ],
+      "schema": {
+        "type": "Service"
+      }
     },
     {
       "id": "mono",
@@ -102,7 +123,12 @@
           "Mono for macOS on GitHub",
           "https://github.com/thegreatalxx/Mono-macOS"
         ]
-      ]
+      ],
+      "schema": {
+        "type": "SoftwareApplication",
+        "category": "UtilitiesApplication",
+        "os": "iPadOS, macOS"
+      }
     },
     {
       "id": "aether-weather",
@@ -122,7 +148,12 @@
           "Aether on GitHub",
           "https://github.com/thegreatalxx/aether-weather"
         ]
-      ]
+      ],
+      "schema": {
+        "type": "WebApplication",
+        "category": "UtilitiesApplication",
+        "os": "Web"
+      }
     },
     {
       "id": "exif-dashboard",
@@ -143,27 +174,24 @@
           "EXIF Dashboard Pro on GitHub",
           "https://github.com/thegreatalxx/exif-dashboard-pro"
         ]
-      ]
+      ],
+      "schema": {
+        "type": "WebApplication",
+        "category": "MultimediaApplication",
+        "os": "Web"
+      }
     }
   ],
   "pages": [
     {
       "id": "business",
       "n": "Business",
-      "tag": "Payments",
-      "sub": "Payments · Financial literacy · Web studio",
+      "tag": "Web studio",
+      "sub": "Web studio · Financial literacy",
       "art": "biz",
-      "d": "A payments business, a youth financial literacy account, and my web studio.",
-      "desc": "Alexander Wondwossen's business experience: a payments business, a youth financial literacy account, and Pagecraft Studio.",
+      "d": "My web studio and a youth financial literacy account.",
+      "desc": "Alexander Wondwossen's business experience: Pagecraft Studio, his web studio, and a youth financial literacy account.",
       "sections": [
-        {
-          "h": "Payments",
-          "p": "I started my own business selling payments."
-        },
-        {
-          "h": "Financial literacy",
-          "p": "I run a financial literacy account for young people."
-        },
         {
           "h": "Pagecraft Studio",
           "p": "My web studio. I build fast, AI-ready websites for small businesses: one page or a few, plus an optional monthly care plan for hosting, security, and small edits.",
@@ -177,6 +205,10 @@
               "https://pagecraft.northcraft.company"
             ]
           ]
+        },
+        {
+          "h": "Financial literacy",
+          "p": "I run a financial literacy account for young people."
         }
       ]
     }
@@ -185,7 +217,8 @@
     "name": "Alexander Wondwossen",
     "role": "AI tools, native Apple apps, and small hardware that talks to AI agents",
     "place": "Toronto",
-    "looking": "Looking for a real part-time job in 2027",
+    "looking": "Looking for a real part-time job from summer 2027",
+    "availability": "After school, weekends and summer. Toronto or remote.",
     "summary": "I build AI tools, native Apple apps, and small hardware that talks to AI agents. I build in public as TheAlxLabs, and I like shipping more than planning.",
     "facts": [
       [

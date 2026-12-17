@@ -1,11 +1,16 @@
 /* Full-screen Toronto ASCII skyline above the framed column.
-   The sky script repaints --bg/--fg/--dim/--line/--faint on <html> by time of day. */
+   The sky script repaints --bg/--fg/--dim/--line/--faint on <html> by time of day.
+   It is as wide as the page, not the viewport: 100cqw resolves against <html>
+   (a size container, see globals.css), so a classic scrollbar is left out and
+   the skyline never pushes the page sideways. It is centred on the framed
+   column, which is centred on the page, so it lines up with both edges. */
 .root {
   --inset: 18px;
   position: absolute;
   top: 0;
   left: 50%;
   width: 100vw;
+  width: 100cqw;
   height: 100svh;
   transform: translateX(-50%);
   z-index: 1;
@@ -39,13 +44,14 @@
   /* below the site header, which floats over the top of the skyline */
   top: calc(var(--inset) + 62px);
   right: calc(var(--inset) + 16px);
-  max-width: 60vw;
+  /* the whole width of the frame, and a second line before any of it is cut;
+     on anything wider than a phone it stays one line */
+  max-width: calc(100% - 2 * var(--inset) - 32px);
   padding: 3px 9px;
   border-radius: 3px;
   font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: right;
+  text-wrap: balance;
   color: var(--dim, #8a8a96);
   background: #00000057;
   backdrop-filter: blur(5px);

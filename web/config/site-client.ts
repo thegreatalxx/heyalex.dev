@@ -41,7 +41,6 @@ export const footerClientConfig: FooterConfig = {
   agentLinks: [
     { label: "llms.txt", href: "/llms.txt" },
     { label: "MCP server", href: "/mcp" },
-    { label: "Résumé (text)", href: "/resume" },
   ],
   moreLinks: [
     { label: "About", href: "/about" },

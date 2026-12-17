@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Bricolage_Grotesque, Fraunces, Playfair_Display, Syne } from "next/font/google";
+import {
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  DM_Serif_Display,
+  Fraunces,
+  Playfair_Display,
+  Syne,
+  Unbounded,
+} from "next/font/google";
+import { handwriting } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
 /* The footer's giant word. Every few seconds it crossfades into another
@@ -12,21 +21,31 @@ const bricolage = Bricolage_Grotesque({ weight: "700", subsets: ["latin"], displ
 const fraunces = Fraunces({ weight: "500", subsets: ["latin"], display: "swap", preload: false });
 const syne = Syne({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
 const playfair = Playfair_Display({ weight: "500", style: "italic", subsets: ["latin"], display: "swap", preload: false });
+const unbounded = Unbounded({ weight: "700", subsets: ["latin"], display: "swap", preload: false });
+const bodoni = Bodoni_Moda({ weight: "600", style: "italic", subsets: ["latin"], display: "swap", preload: false });
+const dmSerif = DM_Serif_Display({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
+/* Sans, serif and script take turns, so each change reads as a new face.
+   The mono and the handwriting are the site's own fonts, already loaded. */
 const FACES = [
   "font-sans font-semibold tracking-[-0.045em]",
   cn("font-serif italic tracking-[-0.02em]"),
+  cn(unbounded.className, "tracking-[-0.06em]"),
+  cn(bodoni.className, "tracking-[-0.03em]"),
   cn(bricolage.className, "tracking-[-0.05em]"),
+  cn(handwriting.className, "tracking-[-0.01em]"),
   cn(fraunces.className, "tracking-[-0.03em]"),
+  cn("font-mono font-medium tracking-[-0.06em]"),
   cn(syne.className, "tracking-[-0.04em]"),
+  cn(dmSerif.className, "tracking-[-0.025em]"),
   cn(playfair.className, "tracking-[-0.02em]"),
 ];
 
 const HOLD_MS = 2800;
 const BASE_PX = 100;
 /** Share of the box the word may fill, across and down. */
-const FILL_X = 0.9;
-const FILL_Y = 0.92;
+const FILL_X = 0.96;
+const FILL_Y = 0.95;
 
 export function FooterWordmark({ text }: { text: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -89,7 +108,7 @@ export function FooterWordmark({ text }: { text: string }) {
     <div
       ref={boxRef}
       aria-hidden="true"
-      className="relative mx-auto aspect-[3.4/1] w-full select-none overflow-hidden sm:aspect-[4/1]"
+      className="relative mx-auto aspect-[3/1] max-h-[240px] w-full select-none overflow-hidden sm:aspect-[3.3/1]"
     >
       {FACES.map((face, i) => (
         <div key={i} className="absolute inset-0 flex items-center justify-center">

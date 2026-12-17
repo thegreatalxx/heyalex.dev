@@ -5,7 +5,7 @@ import { PaperFrame } from "@/components/shared/paper-frame";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import { projectsSectionConfig } from "@/config/projects";
 import { socialsConfig } from "@/config/socials";
-import type { Project } from "@/config/types";
+import type { Project, ProjectAsk } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { revealVariants } from "@/lib/motion";
@@ -35,10 +35,6 @@ const quietLinkClass =
   "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 // Alex's own contact links only (config/socials.ts); a missing one is left out.
-const MVP_X_DM_URL = socialsConfig.find(
-  (social) => social.id === "x" && social.enabled !== false,
-)?.href;
-
 const MVP_EMAIL_URL = socialsConfig.find(
   (social) => social.action === "mailto" && social.enabled !== false,
 )?.href;
@@ -163,50 +159,59 @@ export function ProjectContent({
               </Link>
             </Button>
           )}
-          {project.githubUrl && (
-            <Button asChild variant="secondary" className={pillClass}>
-              <Link
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  trackEvent("project_source_code_clicked", {
-                    project_id: project.id,
-                    github_url: project.githubUrl!,
-                  });
-                }}
+          {project.links
+            .filter((link) => link.url !== project.liveUrl)
+            .map((link) => (
+              <Button
+                key={link.url}
+                asChild
+                variant="secondary"
+                className={pillClass}
               >
-                <CodeDoodle className="size-4" />
-                {projectsSectionConfig.sourceButtonLabel}
-              </Link>
-            </Button>
-          )}
+                <Link
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (link.kind === "github") {
+                      trackEvent("project_source_code_clicked", {
+                        project_id: project.id,
+                        github_url: link.url,
+                      });
+                    } else {
+                      trackEvent("project_link_clicked", {
+                        project_id: project.id,
+                        url: link.url,
+                      });
+                    }
+                  }}
+                >
+                  {link.kind === "github" ? (
+                    <CodeDoodle className="size-4" />
+                  ) : (
+                    <ArrowUpRight aria-hidden className="size-3.5" />
+                  )}
+                  {link.label}
+                  <span className="sr-only">, opens in a new tab</span>
+                </Link>
+              </Button>
+            ))}
         </m.div>
+
+        {project.ask && (
+          <m.p
+            variants={itemVariants}
+            className="pt-5 text-[15px] leading-7 text-foreground text-pretty"
+          >
+            <AskLine ask={project.ask} />
+          </m.p>
+        )}
 
         <m.footer
           variants={itemVariants}
           className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed pt-3.5 text-xs text-muted-foreground"
         >
           <span>{projectsSectionConfig.mvpInquiryPrompt}</span>
-          {MVP_X_DM_URL ? (
-            <a
-              href={MVP_X_DM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                trackEvent("mvp_inquiry_clicked", {
-                  source: project.id,
-                  channel: "x",
-                });
-              }}
-              className={quietLinkClass}
-            >
-              {projectsSectionConfig.mvpInquiryActionLabel}
-              <ArrowUpRight aria-hidden className="ml-0.5 inline size-3" />
-              <span className="sr-only">, opens in a new tab</span>
-            </a>
-          ) : null}
-          {MVP_X_DM_URL && MVP_EMAIL_URL ? <span aria-hidden="true">·</span> : null}
           {MVP_EMAIL_URL ? (
             <a
               href={MVP_EMAIL_URL}
@@ -224,5 +229,28 @@ export function ProjectContent({
         </m.footer>
       </article>
     </m.main>
+  );
+}
+
+function AskLine({ ask }: { ask: ProjectAsk }) {
+  const at = ask.text.indexOf(ask.linkText);
+  const link = (
+    <a href={ask.href} className={quietLinkClass}>
+      {ask.linkText}
+    </a>
+  );
+  if (at < 0) {
+    return (
+      <a href={ask.href} className={quietLinkClass}>
+        {ask.text}
+      </a>
+    );
+  }
+  return (
+    <>
+      {ask.text.slice(0, at)}
+      {link}
+      {ask.text.slice(at + ask.linkText.length)}
+    </>
   );
 }

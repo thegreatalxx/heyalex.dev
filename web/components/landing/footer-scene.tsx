@@ -93,15 +93,15 @@ export function FooterScene({ children }: { children?: ReactNode }) {
       <div
         ref={stackRef}
         data-visible={stackVisible ? "true" : undefined}
-        className={`${styles.stack} relative z-10 mx-auto max-w-[var(--frame-max-w)] px-6 pt-14 sm:pt-20`}
+        className={`${styles.stack} relative z-10 mx-auto max-w-[var(--frame-max-w)] px-6 pt-12 sm:pt-14`}
       >
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
           <div data-reveal="" className={styles.item} style={{ "--item-delay": "0ms" } as CSSProperties}>
             <p className="text-balance font-serif text-3xl italic leading-tight text-foreground sm:text-4xl">
               {footerConfig.quote}
             </p>
             <p className="mt-5 max-w-[40ch] text-sm text-muted-foreground">
-              {resume.looking}. {footerConfig.contactLine}
+              {resume.looking}. {resume.availability} {footerConfig.contactLine}
             </p>
             {email ? (
               <a
@@ -115,7 +115,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
 
           <div
             data-reveal=""
-            className={`${styles.item} grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4`}
+            className={`${styles.item} grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4`}
             style={{ "--item-delay": "120ms" } as CSSProperties}
           >
             <Column title={footerConfig.columns.site}>
@@ -160,7 +160,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-dashed py-5 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-dashed py-5 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {resume.name} · {resume.place}
           </p>
@@ -170,7 +170,8 @@ export function FooterScene({ children }: { children?: ReactNode }) {
             </a>
           </p>
         </div>
-        <div className="mt-14">
+        {/* out to the frame's edges (past the column's padding) */}
+        <div className="-mx-6 mt-12 sm:mt-14">
           <FooterWordmark text={footerConfig.wordmark} />
         </div>
       </div>
@@ -192,7 +193,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
         }}
         onPointerLeave={resetEarth}
         onPointerCancel={resetEarth}
-        className={`${styles.earthStage} relative z-[60] -mt-[4vw] h-[200px] select-none overflow-hidden sm:h-[300px] lg:-mt-[min(3.5vw,3rem)]`}
+        className={`${styles.earthStage} relative z-[60] -mt-[4vw] h-[240px] select-none overflow-hidden sm:h-[320px] lg:-mt-[min(3.5vw,3rem)]`}
       >
         <div ref={earthParallaxRef} className={`${styles.earthParallax} relative h-full w-full origin-bottom`}>
           {earthMounted ? <FooterEarth /> : null}

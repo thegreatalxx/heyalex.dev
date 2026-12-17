@@ -127,7 +127,7 @@ export default async function Home() {
     <>
       <main
         id="main-content"
-        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-0 xl:overflow-x-visible"
+        className="relative flex min-h-dvh flex-col gap-y-4 bg-background pt-0"
       >
         <div id="hero" className="bg-background scroll-mt-20">
           <TorontoSkyline />
@@ -158,7 +158,9 @@ export default async function Home() {
             <div
               key={sectionId}
               id={sectionId}
-              className={`relative bg-background scroll-mt-20 ${FULL_ROW.has(sectionId) ? "lg:col-span-2" : leftHalf.has(sectionId) ? "lg:border-r lg:border-dashed" : ""}`}
+              // the sections, not <main>, clip what spills into the gutters below xl, so the
+              // full-bleed skyline in #hero is never cut to the column
+              className={`relative overflow-x-clip bg-background scroll-mt-20 xl:overflow-x-visible ${FULL_ROW.has(sectionId) ? "lg:col-span-2" : leftHalf.has(sectionId) ? "lg:border-r lg:border-dashed" : ""}`}
             >
               {note && <SideNote side={note.side}>{note.text}</SideNote>}
               {content}

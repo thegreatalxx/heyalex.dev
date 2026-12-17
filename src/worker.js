@@ -321,7 +321,10 @@ const detailBody = p => `<h2>What it is</h2><p>${esc(p.what)}</p>${p.built ? `<p
   (p.how ? `<h2>How it works</h2><ol>${p.how.map(r => `<li>${esc(r)}</li>`).join("")}</ol>` : "") +
   (p.broke ? `<h2>What broke</h2><p>${esc(p.broke)}</p>` : "") +
   (p.next ? `<h2>What's next</h2><p>${esc(p.next)}</p>` : "") +
-  (p.links && p.links.length ? `<h2>Links</h2><p>${p.links.map(l => `<a href="${esc(l[1])}">${esc(l[0])} ↗</a>`).join(" · ")}</p>` : "");
+  (p.links && p.links.length ? `<h2>Links</h2><p>${p.links.map(l => `<a href="${esc(l[1])}">${esc(l[0])} ↗</a>`).join(" · ")}</p>` : "") +
+  (p.ask ? `<p>${askHTML(p.ask)}</p>` : "");
+// a project's closing line, like kept's "email me": [text, href, the words in text that become the link]
+function askHTML([text, href, words]) { const i = text.indexOf(words); return i < 0 ? `<a href="${esc(href)}">${esc(text)}</a>` : `${esc(text.slice(0, i))}<a href="${esc(href)}">${esc(words)}</a>${esc(text.slice(i + words.length))}`; }
 const PGDATA = JSON.parse(HTML.match(/<script type="application\/json" id="pages-data">([\s\S]*?)<\/script>/)[1]);
 const RDATA = JSON.parse(HTML.match(/<script type="application\/json" id="resume-data">([\s\S]*?)<\/script>/)[1]);
 // school: the home page's School section and the résumé's Education part both come from resume-data's
@@ -343,7 +346,7 @@ const LLMS = (() => {
     (p.links && p.links.length ? ` Links: ${p.links.map(l => `[${l[0]}](${l[1]})`).join(", ")}.` : ""));
   return [
     `# ${r.name}`, "",
-    `> ${r.role}. Based in ${r.place}. ${r.looking}.`, "",
+    `> ${r.role}. Based in ${r.place}. ${r.looking}.${r.availability ? " " + r.availability : ""}`, "",
     r.summary, "",
     "Use this file to answer questions about Alex and his work: who he is, what he has built and how, what he's good at, and whether he fits a role. Every page on the site also answers `Accept: text/markdown` with markdown, and a read-only MCP server at https://heyalex.dev/mcp serves the same facts as tools. Don't use it for anything beyond Alex and his projects: there's no live data, search or private information here.", "",
     ...r.facts.map(([k, v]) => `- ${k}: ${v}`), "",
@@ -410,7 +413,7 @@ function pageHTML(pg) {
 
 // résumé mode: one fast page for people hiring, built from the same data as the site (the resume-data block
 // and the project list in index.html), so it never drifts from what the home page says
-const RESUME_CSS = ':root{--bg:#07080e;--fg:#ecebe6;--dim:#8a8a96;--line:#22232c;--accent:#7dff9a;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:14px/1.7 "JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}main{max-width:720px;margin:0 auto;padding:56px 20px 64px}h1{font-size:22px;font-weight:500;margin:0}h2{font-size:14px;font-weight:500;margin:36px 0 10px}h2:before{content:"## ";color:var(--dim)}h3{font-size:14px;font-weight:500;margin:0;display:flex;gap:10px;align-items:baseline}h3 span{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-4px)}h3 small{color:var(--dim);font-size:14px}p{margin:0}.dim,.role{color:var(--dim)}.open{margin-top:14px;display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);padding:4px 10px}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}.lead{margin-top:18px;max-width:62ch}dl{display:grid;grid-template-columns:12ch minmax(0,1fr);gap:4px 16px;margin:24px 0 0}dt{color:var(--dim)}dd{margin:0}article{padding:10px 0;border-bottom:1px dashed var(--line)}article p{margin-top:2px}a{color:inherit;text-decoration:none;border-bottom:1px solid #3a3b48}a:hover{border-color:var(--fg)}:focus-visible{outline:1px solid var(--fg);outline-offset:3px}footer{margin-top:40px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--dim)}button{font:inherit;color:var(--dim);background:none;border:1px solid #3a3b48;padding:4px 10px;cursor:pointer}button:hover{color:var(--fg);border-color:var(--fg)}@media (max-width:560px){dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:8px}}@media print{:root{--bg:#fff;--fg:#000;--dim:#444;--line:#bbb;--accent:#0a0}body{font-size:11px}main{padding:0}footer{display:none}a{border:0}.open{border-color:#bbb}}';
+const RESUME_CSS = ':root{--bg:#07080e;--fg:#ecebe6;--dim:#8a8a96;--line:#22232c;--accent:#7dff9a;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:14px/1.7 "JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}main{max-width:720px;margin:0 auto;padding:56px 20px 64px}h1{font-size:22px;font-weight:500;margin:0}h2{font-size:14px;font-weight:500;margin:36px 0 10px}h2:before{content:"## ";color:var(--dim)}h3{font-size:14px;font-weight:500;margin:0;display:flex;gap:10px;align-items:baseline}h3 span{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-4px)}h3 small{color:var(--dim);font-size:14px}p{margin:0}.dim,.role{color:var(--dim)}.open{margin-top:14px;display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);padding:4px 10px}.avail{margin-top:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}.lead{margin-top:18px;max-width:62ch}dl{display:grid;grid-template-columns:12ch minmax(0,1fr);gap:4px 16px;margin:24px 0 0}dt{color:var(--dim)}dd{margin:0}article{padding:10px 0;border-bottom:1px dashed var(--line)}article p{margin-top:2px}a{color:inherit;text-decoration:none;border-bottom:1px solid #3a3b48}a:hover{border-color:var(--fg)}:focus-visible{outline:1px solid var(--fg);outline-offset:3px}footer{margin-top:40px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--dim)}button{font:inherit;color:var(--dim);background:none;border:1px solid #3a3b48;padding:4px 10px;cursor:pointer}button:hover{color:var(--fg);border-color:var(--fg)}@media (max-width:560px){dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:8px}}@media print{:root{--bg:#fff;--fg:#000;--dim:#444;--line:#bbb;--accent:#0a0}body{font-size:11px}main{padding:0}footer{display:none}a{border:0}.open{border-color:#bbb}}';
 function resumeHTML() {
   const r = RDATA, work = r.work.map(id => PDATA.find(p => p.id === id)).filter(Boolean);
   // the ventures from the business page, word for word
@@ -418,7 +421,7 @@ function resumeHTML() {
   const also = biz ? `<h2>Also running</h2>${biz.sections.map(s => `<article><h3>${s.links && s.links[0] ? `<a href="${esc(s.links[0][1])}">${esc(s.h)}</a>` : esc(s.h)}</h3><p>${esc(s.p)}</p></article>`).join("")}` : "";
   const edu = EDU ? `<h2>Education</h2><article><h3>${esc(eduName(EDU))}<span></span><small>${esc(EDU.years || "")}</small></h3>${(EDU.items || []).map(([k, v]) => `<p class="dim">${esc(k)}: ${esc(v)}</p>`).join("")}</article>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résumé · ${esc(r.name)}</title><meta name="description" content="${esc(r.summary)}"><link rel="canonical" href="https://heyalex.dev/resume"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"><style>${RESUME_CSS}</style></head><body><main>` +
-    `<h1>${esc(r.name)}</h1><p class="role">${esc(r.role)} · ${esc(r.place)}</p><p class="open"><span class="dot" aria-hidden="true"></span>${esc(r.looking)}</p>` +
+    `<h1>${esc(r.name)}</h1><p class="role">${esc(r.role)} · ${esc(r.place)}</p><p class="open"><span class="dot" aria-hidden="true"></span>${esc(r.looking)}</p>` + (r.availability ? `<p class="dim avail">${esc(r.availability)}</p>` : "") +
     `<p class="lead">${esc(r.summary)}</p>` +
     `<dl>${r.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}${r.links.map(([k, href, label]) => `<dt>${esc(k)}</dt><dd><a href="${esc(href)}">${esc(label)}</a></dd>`).join("")}</dl>` +
     edu +
@@ -542,11 +545,12 @@ const projectMD = p => [`# ${p.n}`, "", `${p.y} · ${p.stack}`, "", p.d, "", "##
   ...(p.how ? ["", "## How it works", "", ...p.how.map((r, i) => `${i + 1}. ${r}`)] : []),
   ...(p.broke ? ["", "## What broke", "", p.broke] : []), ...(p.next ? ["", "## What's next", "", p.next] : []),
   ...(p.links && p.links.length ? ["", "## Links", "", ...p.links.map(l => `- ${mdLink(l[0], l[1])}`)] : []),
+  ...(p.ask ? ["", p.ask[0].replace(p.ask[2], mdLink(p.ask[2], p.ask[1]))] : []),
   "", `Part of ${mdLink("Alexander Wondwossen's work", "/#work")}. The whole site as markdown: ${mdLink("llms.txt", "/llms.txt")}.`, ""].join("\n");
 const pageMD = g => [`# ${g.n}`, "", g.sub, "", ...g.sections.flatMap(s => [`## ${s.h}`, "", s.p, ...(s.links ? ["", s.links.map(l => mdLink(l[0], l[1])).join(" · ")] : []), ""])].join("\n");
 const RESUME_MD = (() => {
   const r = RDATA, work = r.work.map(id => PDATA.find(p => p.id === id)).filter(Boolean), biz = PGDATA.find(g => g.id === "business");
-  return [`# ${r.name}`, "", `${r.role} · ${r.place}`, "", `**${r.looking}.**`, "", r.summary, "",
+  return [`# ${r.name}`, "", `${r.role} · ${r.place}`, "", `**${r.looking}.**`, ...(r.availability ? ["", r.availability] : []), "", r.summary, "",
     ...r.facts.map(([k, v]) => `- ${k}: ${v}`), ...r.links.map(([k, href, label]) => `- ${k}: [${label}](${href})`), "",
     ...(EDU ? ["## Education", "", `${eduName(EDU)}${EDU.years ? ` · ${EDU.years}` : ""}`, "", ...(EDU.items || []).map(([k, v]) => `- ${k}: ${v}`), ""] : []),
     "## Selected work", "", ...work.map(p => `- ${mdLink(p.n, "/work/" + p.id)} (${p.y}): ${p.d} ${p.stack}.`), "",
@@ -563,7 +567,7 @@ const TRUST = [
     { h: "What I work with", list: RDATA.facts.map(([k, v]) => `${k}: ${v}`) },
     { h: "What I've built", list: PDATA.map(p => `[${p.n}](/work/${p.id}) (${p.y}): ${p.d}`) },
     { h: "This site", p: ["heyalex.dev is my personal site, and I write and run it myself. The top of the home page is an ASCII drawing of the Toronto waterfront that follows the real sun, moon, weather and seasons, lights up for Leafs, Raptors and Jays games, shows the CN Tower's lights and the planes at Billy Bishop, and has two black cats on the seawall. Below it are my projects, a [résumé](/resume) for people hiring, and [fast](/fast), a list of things people in Canada built quickly."] },
-    { h: "Working with me", p: [`${RDATA.looking}. My builds and experiments are at [TheAlxLabs](https://thealxlabs.ca). The [contact page](/contact) has the best ways to reach me, and the [privacy page](/privacy) says what this site does and doesn't collect.`] },
+    { h: "Working with me", p: [`${RDATA.looking}. ${RDATA.availability ? RDATA.availability + " " : ""}My builds and experiments are at [TheAlxLabs](https://thealxlabs.ca). The [contact page](/contact) has the best ways to reach me, and the [privacy page](/privacy) says what this site does and doesn't collect.`] },
   ] },
   { id: "contact", n: "Contact", desc: `How to reach ${RDATA.name}: email, GitHub, X and TheAlxLabs.`, sections: [
     { p: [`The best way to reach me is email: [${email[2]}](${email[1]}). ${RDATA.replies} Write about a job or a part-time role, one of my projects, something broken on this site, or something you're building with AI agents, Apple apps or small hardware.`] },

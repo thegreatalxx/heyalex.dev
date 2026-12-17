@@ -60,6 +60,10 @@ export type EventMap = {
     project_id: string;
     github_url: string;
   };
+  project_link_clicked: {
+    project_id: string;
+    url: string;
+  };
   project_year_toggled: {
     year: number;
     action: "expand" | "collapse";

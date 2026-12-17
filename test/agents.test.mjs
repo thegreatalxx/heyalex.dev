@@ -224,3 +224,39 @@ test("WEB binding: browsers get the Next front end for / and /work/<id>; markdow
   // without the binding nothing changes: the worker still renders the home page itself
   assert.match(await (await call("/")).text(), /^<!doctype html>/i);
 });
+
+// ---- content rules: no payments-business claim, kept's email line, the résumé's availability ----
+
+const mcpText = async (name, args = {}) => (await (await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } })).json()).result.content[0].text;
+
+test("no payments business anywhere: pages, markdown, llms.txt, résumé and mcp", async () => {
+  const bodies = [
+    ...await Promise.all(["/", "/resume", "/business", "/about", "/work/pagecraft"].map(async p => (await call(p)).text())),
+    ...await Promise.all(["/", "/resume", "/business", "/about", "/contact"].map(async p => (await call(p, { headers: md })).text())),
+    await (await call("/llms.txt")).text(),
+    await mcpText("get_profile"), await mcpText("get_resume"),
+    ...await Promise.all(PROJECTS.map(p => mcpText("get_project", { id: p.id }))),
+  ];
+  for (const b of bodies) assert.doesNotMatch(b, /payments? business|selling payments|"Payments"|## Payments|<h2>Payments<\/h2>/i);
+  const biz = PAGES.find(p => p.id === "business");
+  assert.equal(biz.sections[0].h, "Pagecraft Studio", "Pagecraft Studio is the first business section");
+  assert.doesNotMatch(JSON.stringify(biz), /payment/i);
+  const resume = await (await call("/resume", { headers: md })).text();
+  assert.ok(resume.indexOf("- Pagecraft Studio:") < resume.indexOf("- Financial literacy:"));
+});
+
+test("kept ends with an email line, a plain mailto with its subject", async () => {
+  const href = "mailto:hi@heyalex.dev?subject=Kept%20for%20my%20business";
+  const html = await (await call("/work/kept")).text();
+  assert.ok(html.includes(`Want this for your business? <a href="${href}">Email me</a> and I'll tell you when it ships.`));
+  assert.ok((await (await call("/work/kept", { headers: md })).text()).includes(`[Email me](${href})`));
+  assert.doesNotMatch(html.slice(html.indexOf('id="dbody"')), /<form/);
+});
+
+test("résumé: looking for part-time work from summer 2027, with when and where on its own line", async () => {
+  const html = await (await call("/resume")).text(), text = await (await call("/resume", { headers: md })).text();
+  for (const b of [html, text]) {
+    assert.ok(b.includes("Looking for a real part-time job from summer 2027"));
+    assert.ok(b.includes("After school, weekends and summer. Toronto or remote."));
+  }
+});

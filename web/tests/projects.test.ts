@@ -25,3 +25,70 @@ test("Live links are never GitHub or a post on X", () => {
   const conduit = projectsConfig.find((p) => p.id === "conduit")!;
   assert.equal(conduit.liveUrl, undefined);
 });
+
+test("every link shows on its project, with its own label", () => {
+  for (const p of projectsConfig) {
+    const src = source.find((s) => s.id === p.id)!;
+    assert.deepEqual(
+      p.links.map((l) => [l.label, l.url]),
+      src.links,
+      p.id,
+    );
+  }
+  const mono = projectsConfig.find((p) => p.id === "mono")!;
+  assert.deepEqual(
+    mono.links.filter((l) => l.kind === "github").map((l) => l.label),
+    ["Mono for iOS on GitHub", "Mono for macOS on GitHub"],
+  );
+  const conduit = projectsConfig.find((p) => p.id === "conduit")!;
+  assert.deepEqual(conduit.links.map((l) => l.kind), ["social"]);
+});
+
+test("structured data: each project's schema.org type is set explicitly", async () => {
+  const { buildProjectJsonLd } = await import("@/lib/project-json-ld");
+  const entity = (id: string) => {
+    const graph = buildProjectJsonLd(projectsConfig.find((p) => p.id === id)!)["@graph"];
+    const page = graph.find((n) => n["@type"] === "WebPage") as { about: { "@id": string } };
+    const main = graph[1] as Record<string, unknown>;
+    assert.equal(page.about["@id"], main["@id"], `${id}: the page is about its main entity`);
+    return main;
+  };
+  const pick = (e: Record<string, unknown>) => [e["@type"], e.applicationCategory, e.operatingSystem];
+
+  assert.deepEqual(pick(entity("kept")), ["SoftwareApplication", "BusinessApplication", "macOS"]);
+  assert.deepEqual(pick(entity("mono")), ["SoftwareApplication", "UtilitiesApplication", "iPadOS, macOS"]);
+  for (const id of ["architect", "aether-weather", "exif-dashboard"]) {
+    const e = entity(id);
+    assert.equal(e["@type"], "WebApplication", id);
+    assert.equal(e.operatingSystem, "Web", id);
+    assert.match(String(e["@id"]), /#software$/, id);
+  }
+
+  const conduit = entity("conduit");
+  assert.equal(conduit["@type"], "CreativeWork");
+  assert.ok(!("operatingSystem" in conduit) && !("applicationCategory" in conduit));
+  assert.match(String(conduit["@id"]), /#work$/);
+
+  const pagecraft = entity("pagecraft");
+  assert.equal(pagecraft["@type"], "Service");
+  assert.match(String(pagecraft["@id"]), /#service$/);
+  assert.deepEqual(pagecraft.provider, { "@id": "https://heyalex.dev/#person" });
+  assert.ok(!("operatingSystem" in pagecraft) && !("applicationCategory" in pagecraft));
+
+  // repos are SoftwareSourceCode pointing at the app; the app itself has no codeRepository
+  const graph = (id: string) => buildProjectJsonLd(projectsConfig.find((p) => p.id === id)!)["@graph"] as Record<string, unknown>[];
+  for (const p of projectsConfig) {
+    assert.ok(!("codeRepository" in entity(p.id)), p.id);
+    const sources = graph(p.id).filter((n) => n["@type"] === "SoftwareSourceCode");
+    for (const s of sources) assert.deepEqual(s.targetProduct, { "@id": entity(p.id)["@id"] }, p.id);
+  }
+  const mono = graph("mono").filter((n) => n["@type"] === "SoftwareSourceCode");
+  assert.equal(mono.length, 2);
+  assert.equal(new Set(mono.map((n) => n["@id"])).size, 2);
+});
+
+test("kept ends with a plain mailto, subject set", () => {
+  const kept = projectsConfig.find((p) => p.id === "kept")!;
+  assert.equal(kept.ask?.href, "mailto:hi@heyalex.dev?subject=Kept%20for%20my%20business");
+  assert.ok(kept.ask!.text.includes(kept.ask!.linkText));
+});

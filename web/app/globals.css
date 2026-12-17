@@ -331,6 +331,13 @@ body {
     scrollbar-gutter:auto;
 }
 
+/* <html> is the size container for full-bleed pieces such as the skyline:
+   100cqw is the page's width without a classic scrollbar, where 100vw would
+   include it. Unnamed, so it never answers the named @container queries. */
+html {
+  container-type: inline-size;
+}
+
 body:has([data-not-found]) [data-frame-gutters] {
   display: none;
 }

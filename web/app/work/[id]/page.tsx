@@ -4,6 +4,7 @@ import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import type { Project } from "@/config/types";
 import { markdownComponents } from "@/lib/markdown/markdown-components";
+import { buildProjectJsonLd } from "@/lib/project-json-ld";
 import { getNpmWeeklyDownloads } from "@/lib/npm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -21,79 +22,6 @@ function getEnabledProjects(): Project[] {
 
 function getEnabledProject(id: string): Project | undefined {
   return getEnabledProjects().find((p) => p.id === id);
-}
-
-function mapApplicationCategory(category: string): string {
-  const normalized = category.toLowerCase();
-  if (normalized.includes("education")) return "EducationalApplication";
-  if (normalized.includes("developer") || normalized.includes("open source")) {
-    return "DeveloperApplication";
-  }
-  if (normalized.includes("analytics") || normalized.includes("saas")) {
-    return "BusinessApplication";
-  }
-  return "WebApplication";
-}
-
-function buildJsonLd(project: Project) {
-  const pageUrl = `${siteConfig.meta.url}/work/${project.id}`;
-  const title = `${project.title}: ${project.tagline}`;
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: siteConfig.meta.url,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Work",
-            item: `${siteConfig.meta.url}/#projects`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: project.title,
-            item: pageUrl,
-          },
-        ],
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${pageUrl}#software`,
-        name: project.title,
-        description: project.description,
-        url: project.liveUrl ?? pageUrl,
-        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
-        applicationCategory: mapApplicationCategory(project.category),
-        operatingSystem: "Web",
-        ...(project.image ? { image: `${siteConfig.meta.url}${project.image}` } : {}),
-        author: { "@id": `${siteConfig.meta.url}/#person` },
-        datePublished: String(project.year),
-        ...(project.updatedAt ? { dateModified: project.updatedAt } : {}),
-        ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
-        keywords: project.tags.join(", "),
-      },
-      {
-        "@type": "WebPage",
-        "@id": `${pageUrl}#webpage`,
-        url: pageUrl,
-        name: `${title} | ${siteConfig.meta.shortTitle}`,
-        description: project.description,
-        isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
-        about: { "@id": `${pageUrl}#software` },
-        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
-      },
-    ],
-  };
 }
 
 export async function generateStaticParams() {
@@ -177,7 +105,7 @@ export default async function ProjectPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildJsonLd(project)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(buildProjectJsonLd(project)).replace(/</g, "\\u003c"),
         }}
       />
       <MotionProvider>

@@ -1,4 +1,4 @@
-import type { Project } from "@/config/types";
+import type { Project, ProjectLink, ProjectSchema } from "@/config/types";
 import data from "@/config/heyalex.generated.json";
 
 /* Projects come from src/index.html via scripts/sync-heyalex-data.mjs, so the
@@ -9,7 +9,6 @@ export const projectsSectionConfig = {
   liveButtonLabel: "Live",
   sourceButtonLabel: "Source code",
   mvpInquiryPrompt: "Need a website for your business?",
-  mvpInquiryActionLabel: "Pagecraft Studio",
   mvpInquiryEmailLabel: "Email",
 };
 
@@ -20,14 +19,23 @@ type Source = (typeof data.projects)[number] & {
   broke?: string;
   next?: string | null;
   links?: string[][];
+  schema: ProjectSchema;
+  ask?: string[];
 };
 
 const isGitHub = (url: string) => url.startsWith("https://github.com/");
 // a launch post on X is not the product, so it never becomes the "Live" link
 const isSocial = (url: string) => /^https:\/\/(x|twitter)\.com\//.test(url);
 
+const linkKind = (url: string): ProjectLink["kind"] =>
+  isGitHub(url) ? "github" : isSocial(url) ? "social" : "web";
+
 function toProject(p: Source, order: number): Project {
-  const links = (p.links ?? []).map(([, url]) => url);
+  const links: ProjectLink[] = (p.links ?? []).map(([label, url]) => ({
+    label,
+    url,
+    kind: linkKind(url),
+  }));
   const year = Number((p.y.match(/\d{4}/) ?? [""])[0]) || new Date().getFullYear();
   // A case study when the source has the parts, in the same order as the
   // worker's own project pages and markdown.
@@ -47,8 +55,13 @@ function toProject(p: Source, order: number): Project {
     tagline: p.d.replace(/\.$/, ""),
     description: p.what ?? p.d,
     content: content || undefined,
-    liveUrl: links.find((u) => !isGitHub(u) && !isSocial(u)),
-    githubUrl: links.find(isGitHub),
+    liveUrl: links.find((l) => l.kind === "web")?.url,
+    githubUrl: links.find((l) => l.kind === "github")?.url,
+    links,
+    schema: p.schema,
+    ...(p.ask
+      ? { ask: { text: p.ask[0], href: p.ask[1], linkText: p.ask[2] } }
+      : {}),
     tags: p.stack.split(" · "),
     year,
     status: order === 0 ? "building" : "shipped",

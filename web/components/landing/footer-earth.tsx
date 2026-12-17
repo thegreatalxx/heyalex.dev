@@ -8,9 +8,10 @@ const PIXEL_SIZE = 2;
 const ORBIT_DURATION = 32000;
 
 // A full hemisphere: the globe's centre sits on the stage's bottom edge and its
-// radius is the stage height (or half the width, on a stage narrower than 2:1).
+// radius is the stage height. On a stage narrower than about 2:1 (a phone) it is
+// capped at a little over half the width, so the sides run just off the edges.
 function hemisphere(width: number, height: number) {
-  const radius = Math.max(1, Math.min(height, width / 2) - 1);
+  const radius = Math.max(1, Math.min(height, width * 0.56) - 1);
   return { radius, centerY: height };
 }
 

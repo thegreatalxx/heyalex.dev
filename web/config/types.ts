@@ -230,6 +230,34 @@ export interface Testimonial {
 
 export type ProjectStatus = "building" | "new" | "shipped";
 
+/** schema.org type for a project's page, set per project in src/index.html. */
+export type ProjectSchemaType =
+  | "SoftwareApplication"
+  | "WebApplication"
+  | "CreativeWork"
+  | "Service";
+
+export interface ProjectSchema {
+  type: ProjectSchemaType;
+  /** applicationCategory, for software types only */
+  category?: string;
+  /** operatingSystem, for software types only */
+  os?: string;
+}
+
+export interface ProjectLink {
+  label: string;
+  url: string;
+  kind: "github" | "social" | "web";
+}
+
+/** A closing line with one linked phrase, like Kept's "Email me". */
+export interface ProjectAsk {
+  text: string;
+  href: string;
+  linkText: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -243,6 +271,10 @@ export interface Project {
   faviconTone?: "light" | "dark";
   liveUrl?: string;
   githubUrl?: string;
+  /** every link from src/index.html, in order, with its own label */
+  links: ProjectLink[];
+  schema: ProjectSchema;
+  ask?: ProjectAsk;
   npmPackage?: string;
 
   year: number;
