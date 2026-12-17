@@ -1,5 +1,7 @@
 "use client";
 
+import { christmasConfig, isChristmasSeason } from "@/config/christmas";
+
 import { HeaderActions } from "@/components/shared/header-actions";
 import { Logo } from "@/components/shared/logo";
 import { NavAnchor, siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
@@ -8,7 +10,7 @@ import { heroConfig } from "@/config/hero";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -66,9 +68,21 @@ export function SiteHeader() {
         >
           <span aria-hidden="true" className={styles.openDot} />
           {navigationConfig.openToWork.label}
+          <SeasonGreeting />
         </a>
       </nav>
       <HeaderActions />
     </header>
   );
+}
+
+const noSubscribe = () => () => {};
+
+/* " · merry christmas" after the pill's label in season. Decided in the browser
+   (the server's prerendered copy never has it), and left out on phones, where
+   the header has no room for it. */
+function SeasonGreeting() {
+  const show = useSyncExternalStore(noSubscribe, () => isChristmasSeason(), () => false);
+  if (!show) return null;
+  return <span className="hidden sm:inline"> · {christmasConfig.greeting}</span>;
 }

@@ -92,3 +92,17 @@ test("kept ends with a plain mailto, subject set", () => {
   assert.equal(kept.ask?.href, "mailto:hi@heyalex.dev?subject=Kept%20for%20my%20business");
   assert.ok(kept.ask!.text.includes(kept.ask!.linkText));
 });
+
+test("christmas: Nov 15 to Dec 26 in Toronto, the same days as the skyline", async () => {
+  const { isChristmasSeason } = await import("@/config/christmas");
+  // noon UTC is morning in Toronto, so these are the Toronto dates
+  const on = (iso: string) => isChristmasSeason(new Date(`${iso}T17:00:00Z`));
+  assert.equal(on("2026-11-14"), false);
+  assert.equal(on("2026-11-15"), true);
+  assert.equal(on("2026-12-25"), true);
+  assert.equal(on("2026-12-26"), true);
+  assert.equal(on("2026-12-27"), false);
+  assert.equal(on("2027-01-03"), false);
+  // 11pm on Dec 26 in Toronto is already Dec 27 in UTC, and still Christmas here
+  assert.equal(isChristmasSeason(new Date("2026-12-27T04:00:00Z")), true);
+});

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import landPolygons from "@/components/landing/footer-earth-land.json";
+import { isChristmasSeason } from "@/config/christmas";
 
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const PIXEL_SIZE = 2;
@@ -88,6 +89,7 @@ export function FooterEarth() {
       ),
     );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const snowCap = isChristmasSeason();
     let frame = 0;
     let visible = false;
     let lastFrame = 0;
@@ -109,6 +111,7 @@ export function FooterEarth() {
     let spLight = new Float32Array(0);
     let spThreshold = new Float32Array(0);
     let spEdge = new Float32Array(0);
+    let spLat = new Float32Array(0);
 
     const buildSphereLut = (width: number, height: number) => {
       const { radius, centerY } = hemisphere(width, height);
@@ -126,6 +129,7 @@ export function FooterEarth() {
       const tmpLight = new Float32Array(maxPixels);
       const tmpThreshold = new Float32Array(maxPixels);
       const tmpEdge = new Float32Array(maxPixels);
+      const tmpLat = new Float32Array(maxPixels);
 
       let count = 0;
       for (let row = 0; row < height; row++) {
@@ -162,6 +166,7 @@ export function FooterEarth() {
           tmpLight[count] = light;
           tmpThreshold[count] = threshold;
           tmpEdge[count] = edge;
+          tmpLat[count] = latitude;
           count++;
         }
       }
@@ -178,6 +183,7 @@ export function FooterEarth() {
       spLight = tmpLight.subarray(0, count);
       spThreshold = tmpThreshold.subarray(0, count);
       spEdge = tmpEdge.subarray(0, count);
+      spLat = tmpLat.subarray(0, count);
     };
 
     const updateOrbit = () => {
@@ -225,8 +231,12 @@ export function FooterEarth() {
         if (threshold > spEdge[i] * Math.min(1, 0.48 + brightness * 0.75)) continue;
 
         const shade = Math.floor(brightness * 3 + threshold);
+        // At Christmas the far north is white: land from about 50°N, sea ice
+        // from about 68°N, with a wavy edge that turns with the globe.
+        const snowLine = isLand ? 0.87 : 1.19;
+        const snowy = snowCap && spLat[i] > snowLine + Math.sin(longitude * 7) * 0.05;
         const level =
-          clouds > 1.5 && light > 0.58
+          snowy || (clouds > 1.5 && light > 0.58)
             ? 3
             : isLand
               ? Math.min(2, Math.max(1, shade + 1))
@@ -313,7 +323,7 @@ export function FooterEarth() {
       className="pointer-events-none absolute left-1/2 top-0 h-9 w-12"
       style={{ transform: "translate(-120px, 12px) rotate(-28deg)" }}
     >
-      <svg viewBox="0 0 64 48" className="h-full w-full" fill="none">
+  <svg viewBox="0 0 64 48" className="h-full w-full" fill="none">
         <g stroke="rgb(var(--footer-earth-deep))" strokeWidth="1.4" strokeLinejoin="round">
           <path d="M21 26h23" />
           <path d="m3 19 17-3 3 17-17 3zm38-6 17-3 3 17-17 3z" fill="rgb(var(--footer-earth-ocean))" />

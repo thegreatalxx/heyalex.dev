@@ -11,6 +11,7 @@ import {
   Unbounded,
 } from "next/font/google";
 import { handwriting } from "@/lib/fonts";
+import { isChristmasSeason } from "@/config/christmas";
 import { cn } from "@/lib/utils";
 
 /* The footer's giant word. Every few seconds it crossfades into another
@@ -39,7 +40,20 @@ const FACES = [
   cn(syne.className, "tracking-[-0.04em]"),
   cn(dmSerif.className, "tracking-[-0.025em]"),
   cn(playfair.className, "tracking-[-0.02em]"),
+  // Christmas only: red and green letters, second in line so it comes round soon.
+  // Always rendered (the page is prerendered, so the season is known only in the
+  // browser); the cycle skips it outside the season.
+  cn(dmSerif.className, "tracking-[-0.025em]"),
 ];
+const FESTIVE = FACES.length - 1;
+const ORDER = [0, FESTIVE, ...FACES.keys()].filter((i, at, all) => all.indexOf(i) === at);
+const FESTIVE_COLORS = ["#e03131", "#2f9e44"];
+
+function FestiveText({ text }: { text: string }) {
+  return [...text].map((letter, i) => (
+    <span key={i} style={{ color: FESTIVE_COLORS[i % 2] }}>{letter}</span>
+  ));
+}
 
 const HOLD_MS = 2800;
 const BASE_PX = 100;
@@ -51,6 +65,10 @@ export function FooterWordmark({ text }: { text: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const measureRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [index, setIndex] = useState(0);
+  const festive = useRef(false);
+  useEffect(() => {
+    festive.current = isChristmasSeason();
+  }, []);
   const [sizes, setSizes] = useState<number[] | null>(null);
 
   // Fit every face to the box once, and again whenever the box or a font changes.
@@ -89,7 +107,13 @@ export function FooterWordmark({ text }: { text: string }) {
     const start = () => {
       stop();
       if (!visible || document.hidden) return;
-      timer = window.setInterval(() => setIndex((i) => (i + 1) % FACES.length), HOLD_MS);
+      timer = window.setInterval(() => {
+        setIndex((i) => {
+          let at = (ORDER.indexOf(i) + 1) % ORDER.length;
+          if (ORDER[at] === FESTIVE && !festive.current) at = (at + 1) % ORDER.length;
+          return ORDER[at];
+        });
+      }, HOLD_MS);
     };
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -134,7 +158,7 @@ export function FooterWordmark({ text }: { text: string }) {
               transform: i === index ? "scale(1)" : "scale(0.97)",
             }}
           >
-            {text}
+            {i === FESTIVE ? <FestiveText text={text} /> : text}
           </span>
         </div>
       ))}
