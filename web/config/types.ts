@@ -213,7 +213,9 @@ export type SocialIcon =
   | "mail"
   | "web"
   | "instagram"
-  | "coffee";
+  | "coffee"
+  | "claude"
+  | "chatgpt";
 
 export interface Testimonial {
   id: string;

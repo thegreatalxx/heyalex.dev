@@ -1,5 +1,5 @@
 // offline tests for what src/worker.js serves to agents: markdown negotiation (acceptmarkdown.com), the markdown
-// 404, the about/contact/privacy pages, llms.txt's when-to-use guidance, and the read-only mcp server with its
+// 404, the about/contact/privacy pages, llms.txt's when-to-use guidance, and the mcp server with its
 // server card and ai catalog. plain `node --test`, no install, no network; none of these routes touch kv or upstreams.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -128,10 +128,10 @@ test("mcp: initialize, tools/list and tools/call over streamable http", async ()
 
   j = await (await rpc({ jsonrpc: "2.0", id: 3, method: "tools/list" }, { "mcp-protocol-version": "2025-06-18" })).json();
   const names = j.result.tools.map(t => t.name);
-  assert.deepEqual(names, ["get_profile", "list_projects", "get_project", "get_resume"]);
+  assert.deepEqual(names, ["get_profile", "list_projects", "get_project", "get_resume", "send_message"]);
   for (const t of j.result.tools) {
     assert.equal(t.inputSchema.type, "object", t.name);
-    assert.equal(t.annotations.readOnlyHint, true, t.name);
+    assert.equal(t.annotations.readOnlyHint, t.name !== "send_message", t.name);
   }
 
   j = await (await rpc({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "list_projects", arguments: {} } })).json();
@@ -175,6 +175,45 @@ test("mcp: errors, unsupported versions, sse GET and CORS", async () => {
   assert.match(await res.text(), /<title>heyalex\.dev MCP server/);
   res = await call("/mcp", { headers: md });
   assert.match(res.headers.get("content-type"), /^text\/markdown/);
+});
+
+test("mcp send_message: one email to alex, validated, rate limited, capped, and honest about failures", async () => {
+  const kv = new Map(), sent = [], realFetch = globalThis.fetch;
+  let status = 200, allow = true;
+  const env = { RESEND_KEY: "k", PING_LIMIT: { limit: async () => ({ success: allow }) }, STATUS: { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } };
+  const send = async (args, e = env) => (await (await worker.fetch(new Request("https://heyalex.dev/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "send_message", arguments: args } }) }), e, { waitUntil() {} })).json()).result;
+  const realError = console.error;
+  console.error = () => {};
+  globalThis.fetch = async (u, init) => { sent.push({ u, init, body: JSON.parse(init.body) }); return new Response("{}", { status }); };
+  try {
+    let r = await send({ name: "Sam\r\nBcc: x@example.com", message: "hey, coffee?", reply_to: "sam@example.com" });
+    assert.ok(!r.isError);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].u, "https://api.resend.com/emails");
+    assert.deepEqual(sent[0].body.to, ["hi@heyalex.dev"]);
+    assert.equal(sent[0].body.reply_to, "sam@example.com");
+    assert.equal(sent[0].body.subject, "Ping from Sam Bcc: x@example.com", "no line breaks in the subject");
+    assert.ok(sent[0].body.text.startsWith("hey, coffee?") && !("html" in sent[0].body));
+    await send({ name: "Sam", message: "a" }); await send({ name: "Sam", message: "a" });
+    assert.equal(sent[1].init.headers["idempotency-key"], sent[2].init.headers["idempotency-key"], "a retry is the same email");
+    assert.notEqual(sent[0].init.headers["idempotency-key"], sent[1].init.headers["idempotency-key"]);
+
+    sent.length = 0;
+    for (const bad of [undefined, {}, { name: "Sam" }, { message: "hi" }, { name: " ", message: "hi" }, { name: "Sam", message: "x".repeat(4001) }, { name: "Sam", message: "hi", reply_to: "a@b.co, c@d.co" }, { name: "Sam", message: 5 }]) assert.equal((await send(bad)).isError, true, JSON.stringify(bad)?.slice(0, 60));
+    allow = false;
+    assert.equal((await send({ name: "Sam", message: "hi" })).isError, true, "rate limited");
+    allow = true;
+    const day = [...kv.keys()].find(k => k.startsWith("pings:"));
+    assert.equal(kv.get(day), "3");
+    kv.set(day, "40");
+    assert.match((await send({ name: "Sam", message: "hi" })).content[0].text, /full for today/);
+    assert.match((await send({ name: "Sam", message: "hi" }, {})).content[0].text, /hi@heyalex\.dev/, "no key: says to email");
+    assert.equal(sent.length, 0, "none of those sent anything");
+
+    kv.clear(); status = 500;
+    assert.equal((await send({ name: "Sam", message: "hi" })).isError, true, "a failed send is never reported as sent");
+    assert.equal(kv.size, 0);
+  } finally { globalThis.fetch = realFetch; console.error = realError; }
 });
 
 test("mcp discovery: ai catalog at the well-known path points to a valid server card", async () => {

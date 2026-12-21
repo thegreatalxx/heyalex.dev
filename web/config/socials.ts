@@ -67,3 +67,38 @@ export const socialsConfig: SocialLink[] = [
     enabled: true,
   },
 ];
+
+/* Opens a new chat that uses the site's MCP server (send_message, in
+   ../src/worker.js) to message Alex. Assistants can only call it once the
+   server is connected, so the prompt covers that too. */
+const pingPrompt =
+  "Use the MCP server at https://heyalex.dev/mcp to send Alexander Wondwossen a message with its send_message tool. If that server isn't connected here, tell me how to add it, or that I can email hi@heyalex.dev instead. The message is whatever I say next.";
+
+export const pingSectionConfig = {
+  title: "Or ping me via",
+};
+
+export const pingConfig: SocialLink[] = [
+  {
+    id: "ping-claude",
+    platform: "Claude",
+    handle: "message me over MCP",
+    href: `https://claude.ai/new?q=${encodeURIComponent(pingPrompt)}`,
+    icon: "claude",
+    action: "external",
+    tooltipDefault: "Ping me from Claude",
+    order: 1,
+    enabled: true,
+  },
+  {
+    id: "ping-chatgpt",
+    platform: "ChatGPT",
+    handle: "message me over MCP",
+    href: `https://chatgpt.com/?q=${encodeURIComponent(pingPrompt)}`,
+    icon: "chatgpt",
+    action: "external",
+    tooltipDefault: "Ping me from ChatGPT",
+    order: 2,
+    enabled: true,
+  },
+];

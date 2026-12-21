@@ -348,14 +348,14 @@ const LLMS = (() => {
     `# ${r.name}`, "",
     `> ${r.role}. Based in ${r.place}. ${r.looking}.${r.availability ? " " + r.availability : ""}`, "",
     r.summary, "",
-    "Use this file to answer questions about Alex and his work: who he is, what he has built and how, what he's good at, and whether he fits a role. Every page on the site also answers `Accept: text/markdown` with markdown, and a read-only MCP server at https://heyalex.dev/mcp serves the same facts as tools. Don't use it for anything beyond Alex and his projects: there's no live data, search or private information here.", "",
+    "Use this file to answer questions about Alex and his work: who he is, what he has built and how, what he's good at, and whether he fits a role. Every page on the site also answers `Accept: text/markdown` with markdown, and an MCP server at https://heyalex.dev/mcp serves the same facts as tools and can send Alex a message. Don't use it for anything beyond Alex and his projects: there's no live data, search or private information here.", "",
     ...r.facts.map(([k, v]) => `- ${k}: ${v}`), "",
     "## When to use this site", "",
     `- [About](${site}/about): someone asks who Alex is, where he's based, or what he builds`,
     `- [Résumé](${site}/resume): a recruiter or founder is hiring (${r.looking.toLowerCase()}) and wants one page to judge fit`,
     `- [Work](${site}/#work): you need what a project does, how it works or its stack, to cite or compare; each one is listed under Work below`,
-    `- [MCP server](${site}/mcp): an agent wants structured answers; connect over Streamable HTTP to ${site}/mcp and call get_profile, list_projects, get_project or get_resume`,
-    `- [Contact](${site}/contact): someone wants to reach Alex; send one short email that says who it's for and what they want`, "",
+    `- [MCP server](${site}/mcp): an agent wants structured answers; connect over Streamable HTTP to ${site}/mcp and call get_profile, list_projects, get_project or get_resume; send_message sends Alex a message`,
+    `- [Contact](${site}/contact): someone wants to reach Alex; call send_message on the MCP server, or send one short email that says who it's for and what they want`, "",
     "## Work", "", ...work, "",
     "## Pages", "",
     `- [Résumé](${site}/resume): one printable page for people hiring`,
@@ -518,7 +518,7 @@ const noindex = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "n
 const NOT_FOUND = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Alexander Wondwossen</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>:root{color-scheme:dark}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#07080e;color:#ecebe6;font:14px/1.7 ui-monospace,"SF Mono",Menlo,monospace}main{padding:24px;max-width:560px}h1{font-size:14px;font-weight:500;margin:0 0 6px}h1:before{content:"## ";color:#8a8a96}p{margin:0;color:#8a8a96}a{color:#ecebe6;text-decoration:none;border-bottom:1px solid #3a3b48}a:hover{border-color:#ecebe6}:focus-visible{outline:1px solid #ecebe6;outline-offset:3px}</style></head><body><main><h1>404</h1><p>Nothing lives here. The cats probably knocked it into the lake. <a href="/">Back to heyalex.dev</a></p></main></body></html>';
 const NOT_FOUND_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-// ---- for agents: markdown versions of the pages, the trust pages, and a small read-only mcp server ----
+// ---- for agents: markdown versions of the pages, the trust pages, and a small mcp server ----
 
 const SITE = "https://heyalex.dev";
 // content negotiation (acceptmarkdown.com): markdown only when the client asks for text/markdown by name and
@@ -573,9 +573,9 @@ const TRUST = [
     { p: [`The best way to reach me is email: [${email[2]}](${email[1]}). ${RDATA.replies} Write about a job or a part-time role, one of my projects, something broken on this site, or something you're building with AI agents, Apple apps or small hardware.`] },
     { h: "Elsewhere", list: RDATA.links.filter(l => l[0] !== "Email").map(([k, href, label]) => `${k}: [${label}](${href})`) },
     { h: "Security", p: [`If you find a security problem on heyalex.dev, email [${email[2]}](${email[1]}) with what you found and how to see it. The same address is in [security.txt](/.well-known/security.txt). Please don't touch anyone else's data or try to take the site down while you look.`] },
-    { h: "If you're an AI agent", p: [`Read [llms.txt](/llms.txt) first: most questions about my work are answered there, and every page is also available as markdown. If you're writing to me for someone, send one short email that says who you're writing for and what they want. There's also a read-only [MCP server](/mcp).`] },
+    { h: "If you're an AI agent", p: [`Read [llms.txt](/llms.txt) first: most questions about my work are answered there, and every page is also available as markdown. If you're writing to me for someone, send one short message that says who you're writing for and what they want: by email, or with the send_message tool on the [MCP server](/mcp).`] },
   ] },
-  { id: "privacy", n: "Privacy", desc: "What heyalex.dev collects (very little), who else sees your visit, and what stays on your device.", updated: "December 5, 2026", sections: [
+  { id: "privacy", n: "Privacy", desc: "What heyalex.dev collects (very little), who else sees your visit, and what stays on your device.", updated: "December 21, 2026", sections: [
     { p: ["heyalex.dev is a personal site. It has no accounts, no forms, no ads and no cookies, and it doesn't sell or share anything about you. This page lists everything that does happen when you visit."] },
     { h: "Hosting", p: ["The site runs on Cloudflare. Like any web host, Cloudflare handles your IP address, browser user agent and the page you asked for in order to deliver it, and keeps short-lived request logs that I can use to find bugs. I don't combine those logs with anything else or try to work out who you are."] },
     { h: "Analytics", p: ["I use Cloudflare Web Analytics to count page views. It sets no cookies, doesn't fingerprint you, and only shows me totals: how many visits, which pages, which countries and browsers."] },
@@ -585,6 +585,7 @@ const TRUST = [
       "Everything else the scene shows (game scores, CN Tower lights, flights, snow, my music and GitHub activity) is fetched by the server, not by your browser, so those services never see you.",
     ] },
     { h: "The cats", p: ["Petting a cat adds one to a single shared number. To stop one visitor from running the count up, the server remembers your IP address in memory for about a second after each pet. It is never written down."] },
+    { h: "Messages sent through an AI assistant", p: [`If you ask an assistant to message me with the [MCP server](/mcp), the name, message and reply address it sends are emailed to me through Resend, and I keep them like any other email. To stop spam, the server uses the sending IP address to limit how often messages can come in, and counts how many arrive each day. The IP address isn't included in the email or saved with the message.`] },
     { h: "On your device", p: ["If you pause the animation, the site saves that choice in your browser's local storage (the key is hx:pause) so it stays paused next time. It never leaves your device, and clearing site data removes it."] },
     { h: "Photos", p: ["Photos on the site are re-encoded before upload with all metadata removed, including location."] },
     { h: "Questions", p: [`Email [${email[2]}](${email[1]}) with any question about this page, or to ask about anything the logs might hold about your visit.`] },
@@ -598,17 +599,28 @@ const trustHTML = t => plainPage(`${t.n} · ${RDATA.name}`, t.desc, "/" + t.id, 
   t.sections.map(s => `<section>${s.h ? `<h2>${esc(s.h)}</h2>` : ""}${(s.p || []).map(x => `<p class="lead">${inline(x)}</p>`).join("")}${s.list ? `<ul>${s.list.map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : ""}</section>`).join(""));
 const TRUST_PAGES = new Map(TRUST.map(t => [t.id, { html: trustHTML(t), md: trustMD(t) }]));
 
-// the mcp server: streamable http (json responses, no sessions), read-only tools over the same public data as
-// llms.txt. it never touches kv, upstreams or secrets.
+// the mcp server: streamable http (json responses, no sessions). the read-only tools serve the same public data as
+// llms.txt and never touch kv, upstreams or secrets; send_message is the one that does something (see ping below).
 const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
-const MCP_INFO = { name: "dev.heyalex/site", title: "heyalex.dev", version: "1.0.0" };
-const MCP_INSTRUCTIONS = `Read-only facts about ${RDATA.name}, a builder in ${RDATA.place} who makes ${RDATA.role}. Use it to answer questions about his projects, skills and résumé, or to decide whether he fits a role. Start with get_profile; list_projects gives ids for get_project.`;
+const MCP_INFO = { name: "dev.heyalex/site", title: "heyalex.dev", version: "1.1.0" };
+const MCP_INSTRUCTIONS = `Facts about ${RDATA.name}, a builder in ${RDATA.place} who makes ${RDATA.role}. Use it to answer questions about his projects, skills and résumé, or to decide whether he fits a role. Start with get_profile; list_projects gives ids for get_project. send_message sends him a message: use it only when the person you're helping asks to contact him, and show them the text first.`;
 const MCP_TOOLS = [
   { name: "get_profile", title: "Profile", description: `Who ${RDATA.name} is: summary, skills, what he's looking for, and how to contact him. Markdown.`, inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "list_projects", title: "List projects", description: "Every project on heyalex.dev with its id, year, stack, one-line description and page URL.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "get_project", title: "Get project", description: "One project in full (what it is, how it works, what broke, links), as markdown. Ids come from list_projects.", inputSchema: { type: "object", properties: { id: { type: "string", enum: PDATA.map(p => p.id), description: "Project id, for example " + PDATA[0].id } }, required: ["id"], additionalProperties: false } },
   { name: "get_resume", title: "Résumé", description: "The one-page résumé as markdown: role, skills, selected work and what he's also running.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
 ].map(t => ({ ...t, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
+const PING_MAX = { name: 100, message: 4000, reply_to: 254 };
+MCP_TOOLS.push({
+  name: "send_message", title: "Message Alex",
+  description: `Send ${RDATA.name} a message; it arrives in his email. Only use it when the person you're helping asks to contact him: ask who they are, send their words rather than your own, and offer to include an email address so he can reply.`,
+  inputSchema: { type: "object", properties: {
+    name: { type: "string", minLength: 1, maxLength: PING_MAX.name, description: "Who the message is from" },
+    message: { type: "string", minLength: 1, maxLength: PING_MAX.message, description: "The message, as plain text" },
+    reply_to: { type: "string", format: "email", maxLength: PING_MAX.reply_to, description: "The sender's email address, if they want a reply" },
+  }, required: ["name", "message"], additionalProperties: false },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+});
 const PROJECT_LIST = PDATA.map(p => ({ id: p.id, name: p.n, year: p.y, stack: p.stack, description: p.d, url: `${SITE}/work/${p.id}` }));
 function mcpTool(name, args) {
   const text = t => ({ content: [{ type: "text", text: t }] });
@@ -621,9 +633,43 @@ function mcpTool(name, args) {
   }
   return null;
 }
+// send_message: one plain-text email to my own inbox through resend. the recipient is fixed and nothing goes back to
+// the sender, so it can't be used to mail anyone else. assistants share ip addresses, so the per-ip limit (PING_LIMIT)
+// is loose and a daily cap in kv (approximate, kv has no atomic add) protects the inbox and the resend quota.
+const PINGS_A_DAY = 40;
+async function ping(req, env, args) {
+  const say = (t, isError = false) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError } : {}) });
+  const instead = `Email ${email[2]} instead.`;
+  const a = args && typeof args === "object" ? args : {}, str = v => typeof v === "string" ? v.trim() : "";
+  const name = str(a.name).replace(/[\p{Cc}\p{Cf}\u2028\u2029\s]+/gu, " ").trim(), message = str(a.message), replyTo = str(a.reply_to);
+  if (!name || name.length > PING_MAX.name) return say(`"name" is required: who the message is from, up to ${PING_MAX.name} characters.`, true);
+  if (!message || message.length > PING_MAX.message) return say(`"message" is required, up to ${PING_MAX.message} characters.`, true);
+  if (replyTo && (replyTo.length > PING_MAX.reply_to || !/^[^\s@<>,;:"()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(replyTo))) return say('"reply_to" must be one plain email address, or left out.', true);
+  if (!env.RESEND_KEY) return say(`Messages aren't switched on right now. ${instead}`, true);
+  try {
+    if (env.PING_LIMIT && !(await env.PING_LIMIT.limit({ key: req.headers.get("cf-connecting-ip") || "anon" })).success) return say(`Too many messages just now. Try again in a minute, or email ${email[2]}.`, true);
+    const day = "pings:" + new Date().toISOString().slice(0, 10), sent = Number(await env.STATUS.get(day)) || 0;
+    if (sent >= PINGS_A_DAY) return say(`Alex's message box is full for today. ${instead}`, true);
+    const body = JSON.stringify({
+      from: "heyalex.dev ping <ping@heyalex.dev>", to: [email[2]], subject: `Ping from ${name}`,
+      text: `${message}\n\n--\nFrom: ${name}\nReply to: ${replyTo || "no address given"}\nSent by an AI assistant through heyalex.dev/mcp. The name and address are not verified.`,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+    });
+    // the same message twice in a day (an assistant retrying) is delivered once
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)))].map(x => x.toString(16).padStart(2, "0")).join("");
+    const res = await fetch("https://api.resend.com/emails", { method: "POST", headers: { ...UA, authorization: "Bearer " + env.RESEND_KEY, "content-type": "application/json", "idempotency-key": "ping-" + hash }, body, signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error("resend " + res.status);
+    // delivered: a failed count must not read as a failed send
+    await env.STATUS.put(day, String(sent + 1), { expirationTtl: 2 * 86400 }).catch(() => {});
+    return say(`Sent to Alex.${replyTo ? ` He can reply to ${replyTo}.` : " No reply address was included, so he can't write back."}`);
+  } catch (e) {
+    console.error("ping failed:", e && e.message);
+    return say(`The message may not have gone through. ${instead}`, true);
+  }
+}
 const MCP_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, accept, mcp-protocol-version, mcp-session-id, last-event-id", "access-control-expose-headers": "mcp-protocol-version" };
 const rpc = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", ...MCP_CORS } });
-async function mcp(req) {
+async function mcp(req, env) {
   const pv = req.headers.get("mcp-protocol-version");
   if (pv && !MCP_VERSIONS.includes(pv)) return rpc({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `Unsupported MCP-Protocol-Version ${pv}; supported: ${MCP_VERSIONS.join(", ")}` } }, 400);
   if (Number(req.headers.get("content-length")) > 65536) return rpc({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
@@ -640,7 +686,7 @@ async function mcp(req) {
     case "ping": return ok({});
     case "tools/list": return ok({ tools: MCP_TOOLS });
     case "tools/call": {
-      const r = mcpTool(params.name, params.arguments);
+      const r = params.name === "send_message" ? await ping(req, env, params.arguments) : mcpTool(params.name, params.arguments);
       return r ? ok(r) : fail(-32602, `Unknown tool: ${params.name}`);
     }
     default: return fail(-32601, `Method not found: ${msg.method}`);
@@ -650,7 +696,7 @@ async function mcp(req) {
 const SERVER_CARD = JSON.stringify({
   $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   name: MCP_INFO.name, version: MCP_INFO.version, title: MCP_INFO.title,
-  description: `Read-only facts about ${RDATA.name}: profile, projects and résumé.`,
+  description: `${RDATA.name}'s profile, projects and résumé, and a way to message him.`,
   websiteUrl: SITE + "/mcp",
   repository: { url: "https://github.com/thegreatalxx/heyalex.dev", source: "github" },
   icons: [{ src: SITE + "/favicon.svg", mimeType: "image/svg+xml" }],
@@ -666,9 +712,9 @@ function discovery(req, body, type) {
 }
 // GET /mcp from a person or a crawler (anything that isn't asking for an event stream) gets the docs
 const MCP_DOC = {
-  title: "heyalex.dev MCP server", desc: `A read-only MCP server with ${RDATA.name}'s profile, projects and résumé, plus markdown versions of every page.`,
+  title: "heyalex.dev MCP server", desc: `An MCP server with ${RDATA.name}'s profile, projects and résumé, and a tool to send him a message.`,
   md: [`# heyalex.dev MCP server`, "",
-    `A small, read-only [Model Context Protocol](https://modelcontextprotocol.io) server with ${RDATA.name}'s profile, projects and résumé. No key, no account, no rate-limited upstreams: it answers from the same data as the site.`, "",
+    `A small [Model Context Protocol](https://modelcontextprotocol.io) server with ${RDATA.name}'s profile, projects and résumé, and a tool to send him a message. No key, no account: it answers from the same data as the site.`, "",
     "## Connect", "", "- Endpoint: `https://heyalex.dev/mcp` (Streamable HTTP, JSON responses, no sessions)", `- Protocol versions: ${MCP_VERSIONS.join(", ")}`,
     "- Server card: https://heyalex.dev/mcp/server-card (listed in https://heyalex.dev/.well-known/ai-catalog.json)", "",
     "```bash", "claude mcp add --transport http heyalex https://heyalex.dev/mcp", "```", "",
@@ -676,7 +722,8 @@ const MCP_DOC = {
     "## When to use it", "",
     "- Someone asks who Alex is, what he has built, or what he's good at.",
     "- A recruiter or founder wants to know if he fits a part-time role, or wants his résumé.",
-    "- You need the details of one project (how it works, its stack, its links) to cite or compare.", "",
+    "- You need the details of one project (how it works, its stack, its links) to cite or compare.",
+    "- Someone wants to send Alex a message.", "",
     "Not for: anything outside Alex and his work. It has no search, no live data, and nothing private.", "",
     "## Without MCP", "",
     `- ${mdLink("llms.txt", "/llms.txt")}: the whole site as one markdown file.`,
@@ -684,10 +731,10 @@ const MCP_DOC = {
     `- ${mdLink("About", "/about")} · ${mdLink("Contact", "/contact")} · ${mdLink("Privacy", "/privacy")} · ${mdLink("Source on GitHub", "https://github.com/thegreatalxx/heyalex.dev")}`, ""].join("\n"),
 };
 MCP_DOC.html = plainPage(`${MCP_DOC.title} · ${RDATA.name}`, MCP_DOC.desc, "/mcp", `<h1>${esc(MCP_DOC.title)}</h1>` +
-  `<p class="lead">A small, read-only <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server with ${esc(RDATA.name)}'s profile, projects and résumé. No key, no account: it answers from the same data as the site.</p>` +
+  `<p class="lead">A small <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server with ${esc(RDATA.name)}'s profile, projects and résumé, and a tool to send him a message. No key, no account: it answers from the same data as the site.</p>` +
   `<h2>Connect</h2><ul><li>Endpoint: <code>https://heyalex.dev/mcp</code> (Streamable HTTP, JSON responses, no sessions)</li><li>Protocol versions: ${esc(MCP_VERSIONS.join(", "))}</li><li><a href="/mcp/server-card">Server card</a>, listed in the <a href="/.well-known/ai-catalog.json">AI catalog</a></li></ul><pre><code>claude mcp add --transport http heyalex https://heyalex.dev/mcp</code></pre>` +
   `<h2>Tools</h2><ul>${MCP_TOOLS.map(t => `<li><code>${esc(t.name)}</code>: ${esc(t.description)}</li>`).join("")}</ul>` +
-  `<h2>When to use it</h2><ul><li>Someone asks who Alex is, what he has built, or what he's good at.</li><li>A recruiter or founder wants to know if he fits a part-time role, or wants his résumé.</li><li>You need the details of one project (how it works, its stack, its links) to cite or compare.</li></ul><p class="lead">Not for anything outside Alex and his work. It has no search, no live data, and nothing private.</p>` +
+  `<h2>When to use it</h2><ul><li>Someone asks who Alex is, what he has built, or what he's good at.</li><li>A recruiter or founder wants to know if he fits a part-time role, or wants his résumé.</li><li>You need the details of one project (how it works, its stack, its links) to cite or compare.</li><li>Someone wants to send Alex a message.</li></ul><p class="lead">Not for anything outside Alex and his work. It has no search, no live data, and nothing private.</p>` +
   `<h2>Without MCP</h2><ul><li><a href="/llms.txt">llms.txt</a>: the whole site as one markdown file.</li><li>Every page answers <code>Accept: text/markdown</code> with markdown (and <code>Vary: Accept</code>), including this one and the 404 page.</li><li><a href="https://github.com/thegreatalxx/heyalex.dev">Source on GitHub</a></li></ul>`);
 const NOT_FOUND_MD = ["# 404: page not found", "", "Nothing lives at this address on heyalex.dev. It may have moved, or the link has a typo.", "",
   "Try one of these instead:", "", `- ${mdLink("Home", "/")}`, `- ${mdLink("llms.txt", "/llms.txt")}: the whole site as markdown`, `- ${mdLink("Sitemap", "/sitemap.xml")}: every page`, `- ${mdLink("Résumé", "/resume")}`, ""].join("\n");
@@ -801,7 +848,7 @@ export default {
     // the mcp server and its discovery documents
     if (p === "/mcp") {
       if (m === "OPTIONS") return new Response(null, { status: 204, headers: MCP_CORS });
-      if (m === "POST") return mcp(req);
+      if (m === "POST") return mcp(req, env);
       // GET with an event-stream accept is a client opening the optional sse stream, which this server doesn't offer
       if (m === "GET" || m === "HEAD") {
         if (/text\/event-stream/i.test(req.headers.get("accept") || "")) return new Response(null, { status: 405, headers: { allow: "POST, OPTIONS", ...MCP_CORS } });

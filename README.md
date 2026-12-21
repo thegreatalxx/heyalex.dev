@@ -17,7 +17,7 @@ one cloudflare worker serves everything:
 - `/llms.txt` the site as markdown for language models (llmstxt.org), built from the same data blocks as `/resume`, with a "when to use this site" section for agents. school is left out on purpose
 - markdown for agents: `/`, `/resume`, `/work/*`, the standalone pages, `/about`, `/contact`, `/privacy`, `/mcp` and the 404 page answer `Accept: text/markdown` with markdown (and `Vary: Accept`); browsers still get html
 - `/about`, `/contact`, `/privacy` plain pages in résumé style, from the `TRUST` block in `src/worker.js` (update the privacy page if the site starts collecting anything new)
-- `/mcp` a read-only mcp server (streamable http, json responses, no sessions) with `get_profile`, `list_projects`, `get_project`, `get_resume`; a browser GET shows its docs. discovery: `/.well-known/ai-catalog.json` → `/mcp/server-card` (also at `/.well-known/mcp/server-card.json`)
+- `/mcp` an mcp server (streamable http, json responses, no sessions) with `get_profile`, `list_projects`, `get_project`, `get_resume`, and `send_message`, which emails me through resend (needs the `RESEND_KEY` secret; 5 a minute per ip, about 40 a day); a browser GET shows its docs. discovery: `/.well-known/ai-catalog.json` → `/mcp/server-card` (also at `/.well-known/mcp/server-card.json`)
 - `/api/pets` the cats' shared pet counter (kv key `pets`, batched so kv sees a write every few minutes at most)
 - `/api/photos`, `/photo/<id>.jpg` the photo contact sheet (see below)
 - `/api/now` the "currently" line under the hero (kv key `now`, no expiry; POST with the status token)
@@ -66,7 +66,7 @@ npx wrangler dev        # local, needs .dev.vars with LASTFM_KEY and STATUS_TOKE
 npx wrangler deploy     # ships to heyalex.dev
 ```
 
-secrets live in cloudflare, never in this repo: `LASTFM_KEY`, `STATUS_TOKEN`, `GH_TOKEN`.
+secrets live in cloudflare, never in this repo: `LASTFM_KEY`, `STATUS_TOKEN`, `GH_TOKEN`, `RESEND_KEY` (sending access only).
 
 ```bash
 npm test                # offline worker tests, plain node (22.15+), no install needed
