@@ -10,7 +10,6 @@ import { Insights } from "@/components/landing/insights";
 import { TorontoSkyline } from "@/components/landing/toronto-skyline";
 import { TokenBurn } from "@/components/landing/token-burn";
 import { Skills } from "@/components/landing/skills";
-import { PixelDissolve } from "@/components/ui/pixel-dissolve";
 import { SideNote } from "@/components/shared/side-note";
 import { projectsConfig, projectsSectionConfig } from "@/config/projects";
 import { skillsSectionConfig } from "@/config/skills";
@@ -188,10 +187,7 @@ export default async function Home() {
           })),
         ]}
       />
-      <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-[var(--frame-max-w)]">
-        <div aria-hidden="true" className="bottom-blur" />
-        <PixelDissolve />
-      </div>
+      <div aria-hidden="true" className="bottom-fade" />
     </>
   );
 }

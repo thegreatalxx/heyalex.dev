@@ -441,26 +441,32 @@ body:has([data-project-page]) [data-site-surface] {
   /* -------------------------------------------------------------------------
      Bottom fade (app/page.tsx)
 
-     A lightweight gradient fade for the fixed bottom edge, avoiding per-frame
-     backdrop-filter repaints while scrolling. Pairs with PixelDissolve.
+     A gradient fade for the fixed bottom edge, avoiding per-frame
+     backdrop-filter repaints while scrolling. It spans the whole window, so it
+     has no side edges over the full-bleed skyline, and its stops follow an
+     ease curve so no band shows where it starts.
   ------------------------------------------------------------------------- */
-  .bottom-blur {
+  .bottom-fade {
     pointer-events: none;
-    position: absolute;
+    position: fixed;
     inset-inline: 0;
     bottom: 0;
-    z-index: 10;
+    z-index: 50;
     height: calc(80px + env(safe-area-inset-bottom));
     background-image: linear-gradient(
       to bottom,
       transparent 0%,
-      color-mix(in oklab, var(--background) 72%, transparent) 55%,
+      color-mix(in oklab, var(--background) 4%, transparent) 15%,
+      color-mix(in oklab, var(--background) 16%, transparent) 30%,
+      color-mix(in oklab, var(--background) 50%, transparent) 55%,
+      color-mix(in oklab, var(--background) 84%, transparent) 78%,
+      color-mix(in oklab, var(--background) 96%, transparent) 90%,
       var(--background) 100%
     );
   }
 
   @media (width < 48rem) {
-    .bottom-blur {
+    .bottom-fade {
       height: calc(24px + env(safe-area-inset-bottom));
     }
   }
