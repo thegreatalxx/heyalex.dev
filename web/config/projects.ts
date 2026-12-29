@@ -1,5 +1,6 @@
 import type { Project, ProjectLink, ProjectSchema } from "@/config/types";
 import data from "@/config/heyalex.generated.json";
+import { projectImage } from "@/config/project-media";
 
 /* Projects come from src/index.html via scripts/sync-heyalex-data.mjs, so the
    worker's /resume, /llms.txt and /mcp say the same thing as this page. */
@@ -13,14 +14,19 @@ export const projectsSectionConfig = {
 };
 
 type Source = (typeof data.projects)[number] & {
+  built?: string;
   problem?: string;
   who?: string;
+  /** what it believes: one entry is a paragraph, several are a list */
+  philosophy?: string[];
   how?: string[];
   broke?: string;
   next?: string | null;
   links?: string[][];
   schema: ProjectSchema;
   ask?: string[];
+  /** "shipped" when it isn't set */
+  status?: string;
 };
 
 const isGitHub = (url: string) => url.startsWith("https://github.com/");
@@ -41,8 +47,15 @@ function toProject(p: Source, order: number): Project {
   // worker's own project pages and markdown.
   const section = (title: string, body?: string | null) => (body ? `## ${title}\n\n${body}` : "");
   const content = [
+    p.built ? `Built at the ${p.built}.` : "",
     section("The problem", p.problem),
     section("Who it helps", p.who),
+    section(
+      "Philosophy",
+      p.philosophy && p.philosophy.length > 1
+        ? p.philosophy.map((line) => `- ${line}`).join("\n")
+        : p.philosophy?.[0],
+    ),
     section("How it works", p.how?.map((step, i) => `${i + 1}. ${step}`).join("\n")),
     section("What broke", p.broke),
     section("What's next", p.next),
@@ -55,7 +68,10 @@ function toProject(p: Source, order: number): Project {
     tagline: p.d.replace(/\.$/, ""),
     description: p.what ?? p.d,
     content: content || undefined,
-    liveUrl: links.find((l) => l.kind === "web")?.url,
+    ...projectImage(p.id),
+    // a company links to each of its products, so none of them is its "Live" link
+    liveUrl:
+      p.schema.type === "Organization" ? undefined : links.find((l) => l.kind === "web")?.url,
     githubUrl: links.find((l) => l.kind === "github")?.url,
     links,
     schema: p.schema,
@@ -64,7 +80,7 @@ function toProject(p: Source, order: number): Project {
       : {}),
     tags: p.stack.split(" · "),
     year,
-    status: order === 0 ? "building" : "shipped",
+    status: (p.status as Project["status"] | undefined) ?? "shipped",
     category: p.stack.split(" · ")[0],
     order,
     enabled: true,

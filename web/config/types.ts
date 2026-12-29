@@ -237,7 +237,8 @@ export type ProjectSchemaType =
   | "SoftwareApplication"
   | "WebApplication"
   | "CreativeWork"
-  | "Service";
+  | "Service"
+  | "Organization";
 
 export interface ProjectSchema {
   type: ProjectSchemaType;

@@ -3,6 +3,7 @@ import { About } from "@/components/landing/about";
 import { Bookmarks } from "@/components/landing/bookmarks";
 import { Bookshelf } from "@/components/landing/bookshelf";
 import { Certifications } from "@/components/landing/certifications";
+import { FeaturedWork } from "@/components/landing/featured-work";
 import { Footer } from "@/components/landing/footer";
 import { GitHubSection, getGithubCalendar } from "@/components/landing/github-section";
 import { Hero } from "@/components/landing/hero";
@@ -12,6 +13,7 @@ import { TokenBurn } from "@/components/landing/token-burn";
 import { Skills } from "@/components/landing/skills";
 import { SideNote } from "@/components/shared/side-note";
 import { projectsConfig, projectsSectionConfig } from "@/config/projects";
+import { featuredConfig } from "@/config/featured";
 import { skillsSectionConfig } from "@/config/skills";
 import { getEnabledBooks } from "@/config/books";
 import { sectionNotes } from "@/config/section-notes";
@@ -40,8 +42,10 @@ const HomeSectionRail = dynamic(() =>
 
 /* The explorer never reads case-study content, tags, or status, so those
    fields stay on the server instead of crossing the client boundary. */
-const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
-  (project) => ({
+const featuredIds = new Set<string>(featuredConfig.projects.map((p) => p.id));
+const explorerProjects: ProjectExplorerItem[] = projectsConfig
+  .filter((project) => !featuredIds.has(project.id))
+  .map((project) => ({
     id: project.id,
     title: project.title,
     subtitle: project.tagline,
@@ -54,15 +58,14 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
     imageAlt: project.imageAlt,
     enabled: project.enabled,
     order: project.order,
-  }),
-);
+  }));
 
 // Disabled sections (experience, services, workflow, contact) are intentionally
 // omitted here so Turbopack does not include their client chunks in `/` while
 // their sectionFlags remain false. Re-add a factory here when enabling one.
-type GridSection = SectionId | "tokens";
+type GridSection = SectionId | "tokens" | "featured";
 // Sections that take the whole row on wide screens.
-const FULL_ROW = new Set<GridSection>(["about", "tokens", "github", "socials"]);
+const FULL_ROW = new Set<GridSection>(["about", "featured", "tokens", "github", "socials"]);
 
 const staticSections: Partial<
   Record<Exclude<SectionId, "github">, () => ReactElement>
@@ -74,7 +77,7 @@ const staticSections: Partial<
   projects: () => (
     <HomeProjectExplorer
       projects={explorerProjects}
-      title={projectsSectionConfig.title}
+      title={featuredConfig.moreTitle}
     />
   ),
   bookmarks: () => <Bookmarks />,
@@ -106,11 +109,17 @@ export default async function Home() {
   const visibleSections = siteConfig.sectionOrder.filter(
     (id) => siteConfig.sectionFlags[id] && (id !== "github" || showGithub),
   );
-  // The ashy cards get their own full-width band after Stack; on wide screens
-  // the other sections pair up two a row.
-  const gridSections: GridSection[] = visibleSections.flatMap((id) =>
-    id === "skills" ? [id, "tokens" as const] : [id],
-  );
+  // The big project cards come right before the list of the rest, and the ashy
+  // cards close the page; on wide screens the other sections pair up two a row.
+  const gridSections: GridSection[] = [
+    ...visibleSections.flatMap((id) =>
+      id === "projects" ? ["featured" as const, id] : [id],
+    ),
+    "tokens",
+  ];
+  // #projects is where every "Work" link lands, so that's the big cards.
+  const anchor = (id: GridSection) =>
+    id === "featured" ? "projects" : id === "projects" ? "more-work" : id;
   // Which half-width sections start a row, so only those get the divider.
   let column = 0;
   const leftHalf = new Set<GridSection>();
@@ -138,6 +147,8 @@ export default async function Home() {
           const renderSection =
             sectionId === "tokens"
               ? () => <TokenBurn />
+              : sectionId === "featured"
+                ? () => <FeaturedWork />
               : sectionId === "github"
                 ? null
                 : staticSections[sectionId];
@@ -151,12 +162,12 @@ export default async function Home() {
             ) : (
               renderSection!()
             );
-          const note = sectionId === "tokens" ? undefined : sectionNotes[sectionId];
+          const note = sectionId === "tokens" || sectionId === "featured" ? undefined : sectionNotes[sectionId];
 
           return (
             <div
               key={sectionId}
-              id={sectionId}
+              id={anchor(sectionId)}
               // the sections, not <main>, clip what spills into the gutters below xl, so the
               // full-bleed skyline in #hero is never cut to the column
               className={`relative overflow-x-clip bg-background scroll-mt-20 xl:overflow-x-visible ${FULL_ROW.has(sectionId) ? "lg:col-span-2" : leftHalf.has(sectionId) ? "lg:border-r lg:border-dashed" : ""}`}
@@ -173,14 +184,16 @@ export default async function Home() {
         items={[
           { id: "hero", label: "Top" },
           ...gridSections.map((id) => ({
-            id,
+            id: anchor(id),
             label:
               id === "github"
                 ? "GitHub"
                 : id === "tokens"
                   ? "Tokens"
-                : id === "projects"
+                : id === "featured"
                   ? projectsSectionConfig.title
+                : id === "projects"
+                  ? featuredConfig.moreTitle
                   : id === "skills"
                     ? skillsSectionConfig.title
                     : `${id.charAt(0).toUpperCase()}${id.slice(1)}`,

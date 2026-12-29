@@ -284,6 +284,19 @@ test("no payments business anywhere: pages, markdown, llms.txt, résumé and mcp
   assert.ok(resume.indexOf("- Pagecraft Studio:") < resume.indexOf("- Financial literacy:"));
 });
 
+test("a project's philosophy shows on its page, in its markdown and over mcp", async () => {
+  const withOne = PROJECTS.filter(p => p.philosophy);
+  assert.deepEqual(withOne.map(p => p.id), ["no-context", "429", "507", "410", "406"]);
+  for (const p of withOne) {
+    const html = await (await call("/work/" + p.id)).text(), body = html.slice(html.indexOf('id="dbody"'), html.indexOf("</main>"));
+    assert.ok(body.includes("<h2>Philosophy</h2>" + (p.philosophy.length > 1 ? "<ul><li>" : "<p>")), p.id);
+    for (const text of [await (await call("/work/" + p.id, { headers: md })).text(), await mcpText("get_project", { id: p.id })])
+      for (const line of p.philosophy) assert.ok(text.includes("## Philosophy") && text.includes(line), p.id);
+  }
+  const kept = await (await call("/work/kept")).text();
+  assert.ok(!kept.slice(kept.indexOf('id="dbody"'), kept.indexOf("</main>")).includes("Philosophy"));
+});
+
 test("kept ends with an email line, a plain mailto with its subject", async () => {
   const href = "mailto:hi@heyalex.dev?subject=Kept%20for%20my%20business";
   const html = await (await call("/work/kept")).text();

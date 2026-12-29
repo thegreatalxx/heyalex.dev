@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { projectsConfig } from "@/config/projects";
 
 const html = readFileSync(new URL("../../src/index.html", import.meta.url), "utf8");
 const source = JSON.parse(
   /<script type="application\/json" id="projects-data">([\s\S]*?)<\/script>/.exec(html)![1],
-) as { id: string; n: string; links: string[][] }[];
+) as { id: string; n: string; art: string; links: string[][] }[];
 
 test("the Next site lists the same projects, in the same order, as src/index.html", () => {
   assert.deepEqual(
@@ -15,6 +15,34 @@ test("the Next site lists the same projects, in the same order, as src/index.htm
     "run `node scripts/sync-heyalex-data.mjs` after editing src/index.html",
   );
   assert.deepEqual(projectsConfig.map((p) => p.title), source.map((p) => p.n));
+});
+
+test("every project has a scene for its preview in src/index.html", () => {
+  const scenes = html.slice(html.indexOf("const g={"));
+  for (const p of source) assert.match(scenes, new RegExp(`[{,]${p.art}\\(t,c\\)\\{`), p.id);
+});
+
+test("every project has a picture that's described, and a card for shared links", () => {
+  const file = (path: string) => existsSync(new URL(`../public${path}`, import.meta.url));
+  for (const p of projectsConfig) {
+    assert.ok(p.image && file(p.image), `${p.id}: public/images/projects/${p.id}.webp`);
+    assert.ok(p.imageAlt, `${p.id}: a description in config/project-media.ts`);
+    assert.ok(file(`/images/og/${p.id}.png`), `${p.id}: run \`npm run projects:og\``);
+  }
+  assert.ok(file("/images/og/resume.png"));
+});
+
+test("featured projects and build stories point at real projects", async () => {
+  const { featuredConfig } = await import("@/config/featured");
+  const { storiesConfig } = await import("@/config/stories");
+  const ids = new Set(projectsConfig.map((p) => p.id));
+  for (const id of [...featuredConfig.projects.map((p) => p.id), ...storiesConfig.stories.map((s) => s.projectId)])
+    assert.ok(ids.has(id), id);
+  assert.equal(new Set(storiesConfig.stories.map((s) => s.id)).size, storiesConfig.stories.length);
+});
+
+test("only Kept is still being built", () => {
+  assert.deepEqual(projectsConfig.filter((p) => p.status !== "shipped").map((p) => [p.id, p.status]), [["kept", "building"]]);
 });
 
 test("Live links are never GitHub or a post on X", () => {
@@ -74,6 +102,18 @@ test("structured data: each project's schema.org type is set explicitly", async 
   assert.match(String(pagecraft["@id"]), /#service$/);
   assert.deepEqual(pagecraft.provider, { "@id": "https://heyalex.dev/#person" });
   assert.ok(!("operatingSystem" in pagecraft) && !("applicationCategory" in pagecraft));
+
+  const company = entity("no-context");
+  assert.equal(company["@type"], "Organization");
+  assert.match(String(company["@id"]), /#organization$/);
+  assert.deepEqual(company.founder, { "@id": "https://heyalex.dev/#person" });
+  assert.equal(company.url, "https://heyalex.dev/work/no-context");
+  assert.deepEqual(company.sameAs, ["https://github.com/nocontextfound"]);
+  assert.ok(!("author" in company) && !("datePublished" in company));
+  for (const id of ["429", "507", "410", "406"]) {
+    assert.deepEqual([entity(id)["@type"], entity(id).operatingSystem], ["SoftwareApplication", "macOS"], id);
+    assert.equal(entity(id).url, `https://${id}.heyalex.dev`, id);
+  }
 
   // repos are SoftwareSourceCode pointing at the app; the app itself has no codeRepository
   const graph = (id: string) => buildProjectJsonLd(projectsConfig.find((p) => p.id === id)!)["@graph"] as Record<string, unknown>[];

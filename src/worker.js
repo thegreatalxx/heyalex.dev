@@ -318,6 +318,8 @@ const LIST = PDATA.map(p => `<li data-id="${esc(p.id)}"><div class="row"><a clas
 const detailBody = p => `<h2>What it is</h2><p>${esc(p.what)}</p>${p.built ? `<p class="dim">Built at the ${esc(p.built)}.</p>` : ""}` +
   (p.problem ? `<h2>The problem</h2><p>${esc(p.problem)}</p>` : "") +
   (p.who ? `<h2>Who it helps</h2><p>${esc(p.who)}</p>` : "") +
+  // one belief is a paragraph, several are a list
+  (p.philosophy ? `<h2>Philosophy</h2>` + (p.philosophy.length > 1 ? `<ul>${p.philosophy.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : `<p>${esc(p.philosophy[0])}</p>`) : "") +
   (p.how ? `<h2>How it works</h2><ol>${p.how.map(r => `<li>${esc(r)}</li>`).join("")}</ol>` : "") +
   (p.broke ? `<h2>What broke</h2><p>${esc(p.broke)}</p>` : "") +
   (p.next ? `<h2>What's next</h2><p>${esc(p.next)}</p>` : "") +
@@ -420,7 +422,7 @@ function resumeHTML() {
   const biz = PGDATA.find(g => g.id === "business");
   const also = biz ? `<h2>Also running</h2>${biz.sections.map(s => `<article><h3>${s.links && s.links[0] ? `<a href="${esc(s.links[0][1])}">${esc(s.h)}</a>` : esc(s.h)}</h3><p>${esc(s.p)}</p></article>`).join("")}` : "";
   const edu = EDU ? `<h2>Education</h2><article><h3>${esc(eduName(EDU))}<span></span><small>${esc(EDU.years || "")}</small></h3>${(EDU.items || []).map(([k, v]) => `<p class="dim">${esc(k)}: ${esc(v)}</p>`).join("")}</article>` : "";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résumé · ${esc(r.name)}</title><meta name="description" content="${esc(r.summary)}"><link rel="canonical" href="https://heyalex.dev/resume"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"><style>${RESUME_CSS}</style></head><body><main>` +
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résumé · ${esc(r.name)}</title><meta name="description" content="${esc(r.summary)}"><link rel="canonical" href="https://heyalex.dev/resume"><meta property="og:type" content="profile"><meta property="og:url" content="https://heyalex.dev/resume"><meta property="og:title" content="Résumé · ${esc(r.name)}"><meta property="og:description" content="${esc(r.summary)}"><meta property="og:image" content="https://heyalex.dev/images/og/resume.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"><style>${RESUME_CSS}</style></head><body><main>` +
     `<h1>${esc(r.name)}</h1><p class="role">${esc(r.role)} · ${esc(r.place)}</p><p class="open"><span class="dot" aria-hidden="true"></span>${esc(r.looking)}</p>` + (r.availability ? `<p class="dim avail">${esc(r.availability)}</p>` : "") +
     `<p class="lead">${esc(r.summary)}</p>` +
     `<dl>${r.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}${r.links.map(([k, href, label]) => `<dt>${esc(k)}</dt><dd><a href="${esc(href)}">${esc(label)}</a></dd>`).join("")}</dl>` +
@@ -542,6 +544,7 @@ const mdAbs = s => String(s).replace(/\]\(\//g, `](${SITE}/`);
 
 const projectMD = p => [`# ${p.n}`, "", `${p.y} · ${p.stack}`, "", p.d, "", "## What it is", "", p.what, ...(p.built ? ["", `Built at the ${p.built}.`] : []),
   ...(p.problem ? ["", "## The problem", "", p.problem] : []), ...(p.who ? ["", "## Who it helps", "", p.who] : []),
+  ...(p.philosophy ? ["", "## Philosophy", "", ...(p.philosophy.length > 1 ? p.philosophy.map(r => `- ${r}`) : p.philosophy)] : []),
   ...(p.how ? ["", "## How it works", "", ...p.how.map((r, i) => `${i + 1}. ${r}`)] : []),
   ...(p.broke ? ["", "## What broke", "", p.broke] : []), ...(p.next ? ["", "## What's next", "", p.next] : []),
   ...(p.links && p.links.length ? ["", "## Links", "", ...p.links.map(l => `- ${mdLink(l[0], l[1])}`)] : []),
@@ -921,7 +924,7 @@ export default {
     if (pgd) return page(pageMD(pgd), () => pageHTML(pgd), csp);
     if (p === "/robots.txt") return new Response("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://heyalex.dev/sitemap.xml\n", { headers: { "content-type": "text/plain" } });
     if (p === "/llms.txt") return new Response(LLMS, { headers: { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=3600" } });
-    if (p === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://heyalex.dev/</loc></url><url><loc>https://heyalex.dev/resume</loc></url><url><loc>https://heyalex.dev/fast</loc></url><url><loc>https://heyalex.dev/about</loc></url><url><loc>https://heyalex.dev/contact</loc></url><url><loc>https://heyalex.dev/privacy</loc></url><url><loc>https://heyalex.dev/mcp</loc></url><url><loc>https://heyalex.dev/uses</loc></url>' + PROJECTS.map(x => `<url><loc>https://heyalex.dev/work/${x.id}</loc></url>`).join("") + PGDATA.map(x => `<url><loc>https://heyalex.dev/${x.id}</loc></url>`).join("") + '</urlset>', { headers: { "content-type": "application/xml" } });
+    if (p === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://heyalex.dev/</loc></url><url><loc>https://heyalex.dev/resume</loc></url><url><loc>https://heyalex.dev/fast</loc></url><url><loc>https://heyalex.dev/about</loc></url><url><loc>https://heyalex.dev/contact</loc></url><url><loc>https://heyalex.dev/privacy</loc></url><url><loc>https://heyalex.dev/mcp</loc></url><url><loc>https://heyalex.dev/uses</loc></url><url><loc>https://heyalex.dev/stories</loc></url>' + PROJECTS.map(x => `<url><loc>https://heyalex.dev/work/${x.id}</loc></url>`).join("") + PGDATA.map(x => `<url><loc>https://heyalex.dev/${x.id}</loc></url>`).join("") + '</urlset>', { headers: { "content-type": "application/xml" } });
     if (p === "/.well-known/security.txt") return new Response("Contact: mailto:hi@heyalex.dev\nExpires: 2027-10-28T00:00:00Z\n", { headers: { "content-type": "text/plain" } });
     // anything this worker doesn't know (Next's /_next/* bundles, /sky.js, its images) goes to the front end
     if (env.WEB && !md) return fromWeb(req, env, false);

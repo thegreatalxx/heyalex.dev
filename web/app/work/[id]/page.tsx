@@ -1,5 +1,6 @@
 import "@/app/prose.css";
 import { MotionProvider } from "@/components/shared/motion-provider";
+import { ogCard } from "@/config/project-media";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import type { Project } from "@/config/types";
@@ -46,6 +47,7 @@ export async function generateMetadata({
 
   const url = `${siteConfig.meta.url}/work/${project.id}`;
   const title = `${project.title}: ${project.tagline}`;
+  const card = { ...ogCard(project.id), alt: title };
 
   return {
     title,
@@ -65,12 +67,14 @@ export async function generateMetadata({
       title,
       description: project.description,
       siteName: siteConfig.meta.shortTitle,
+      images: [card],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: project.description,
       creator: siteConfig.meta.twitterCreator,
+      images: [card],
     },
   };
 }

@@ -22,6 +22,17 @@ function buildMainEntity(project: Project, pageUrl: string) {
     return { "@type": "Service", "@id": `${pageUrl}#service`, ...common, provider: person };
   }
 
+  if (type === "Organization") {
+    const profiles = project.links.filter((link) => link.kind !== "web").map((link) => link.url);
+    return {
+      "@type": "Organization",
+      "@id": `${pageUrl}#organization`,
+      ...common,
+      founder: person,
+      ...(profiles.length ? { sameAs: profiles } : {}),
+    };
+  }
+
   const dated = {
     author: person,
     datePublished: String(project.year),

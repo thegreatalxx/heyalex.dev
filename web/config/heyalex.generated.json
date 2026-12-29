@@ -1,6 +1,179 @@
 {
   "projects": [
     {
+      "id": "no-context",
+      "n": "No Context",
+      "y": "Dec 2026",
+      "d": "My company. Mac apps named after error messages.",
+      "art": "noctx",
+      "stack": "Mac apps · Swift · SwiftUI · Cloudflare",
+      "what": "My company for small Mac apps. Each one is named after the HTTP error that says what it helps with, answers one question at a glance, and then does something about the answer. There are four so far, all free: 429, 507, 410 and 406 Shoo Happens.",
+      "philosophy": [
+        "The error is the pitch. If a name needs a paragraph to explain, it's the wrong number.",
+        "One question, one job. An app answers its question at a glance, then helps you do something about the answer.",
+        "You stay in charge. The apps do what you set them up to do, and they're made to ask before anything that can't be undone.",
+        "It stays on your Mac, unless you turn on something that sends it, like 410's backups to your own GitHub. By themselves the apps only check for updates, and you can switch that off.",
+        "Honest numbers. An estimate is called an estimate, and when it's too early to tell, the app says so.",
+        "Easy to leave. No lock-in, and no guilt trip on the way out."
+      ],
+      "how": [
+        "429, Too Many Requests: how much of your AI coding limits is left, and when you'll run out.",
+        "507, Insufficient Storage: the day your Mac will be full, and what can go.",
+        "410, Gone: which projects are only on your Mac, backed up to your own GitHub.",
+        "406, Not Acceptable: a pixel cat that sends your distractions away when you tell it to."
+      ],
+      "broke": "There's no paid Apple developer account behind the apps yet, so macOS blocks a downloaded one the first time you open it. Each app has its own website that shows how to open it, or gives you one line to paste in Terminal instead.",
+      "links": [
+        [
+          "429",
+          "https://429.heyalex.dev"
+        ],
+        [
+          "507",
+          "https://507.heyalex.dev"
+        ],
+        [
+          "410",
+          "https://410.heyalex.dev"
+        ],
+        [
+          "406 Shoo Happens",
+          "https://406.heyalex.dev"
+        ],
+        [
+          "No Context on GitHub",
+          "https://github.com/nocontextfound"
+        ]
+      ],
+      "schema": {
+        "type": "Organization"
+      }
+    },
+    {
+      "id": "429",
+      "n": "429",
+      "y": "Dec 2026",
+      "d": "See your AI coding limits before you hit them.",
+      "art": "e429",
+      "stack": "Swift · React · shadcn/ui · SQLite · Cloudflare Workers",
+      "what": "A free Mac app and menu bar widget that shows how much is left of your AI coding tools' limits, when you'll run out, and which session is using them up. Named after the error for Too Many Requests, and part of No Context.",
+      "problem": "AI coding tools have limits, and you usually find out about them by hitting one in the middle of something. Use a few tools and you also have a few different limits and reset times to keep track of.",
+      "who": "Anyone who codes with Claude Code, Codex or other AI tools on a plan with limits. It reads ten tools and runs on macOS 14 and up.",
+      "philosophy": [
+        "A warning only helps while you can still switch. So 429 tells you the hour you'll run out, not just how much is left, and which tool still has room. It also checks its own forecasts against what really happened and shows you how close they were. And if you want your limits on your phone, your Mac locks them before sending them, with a key the server never gets."
+      ],
+      "how": [
+        "It reads the usage logs that ten tools, like Claude Code, Codex, Copilot CLI and OpenCode, already keep on your Mac.",
+        "For the limits it asks each tool's own command, where there is one, so it never touches your sign-ins.",
+        "It forecasts when you'll run out, and with alerts on it warns you first. If you sign in, you can also see your limits on the web and your phone."
+      ],
+      "broke": "The tools change their log formats and delete old logs. So 429 saves every reading in its own history, and says so on the dashboard when Claude's or Codex's format changes.",
+      "links": [
+        [
+          "429 site",
+          "https://429.heyalex.dev"
+        ]
+      ],
+      "schema": {
+        "type": "SoftwareApplication",
+        "category": "DeveloperApplication",
+        "os": "macOS"
+      }
+    },
+    {
+      "id": "507",
+      "n": "507",
+      "y": "Dec 2026",
+      "d": "Know the day your Mac will be full.",
+      "art": "e507",
+      "stack": "Swift · SwiftUI · macOS",
+      "what": "A free Mac app that draws your disk as the lake behind a dam and tells you the day it will be full. It shows what's filling it and who did it, then clears what your Mac can make again. Named after the error for Insufficient Storage, and part of No Context.",
+      "problem": "macOS tells you the disk is full when it's already full, and files a lot of it under \"System Data\". That doesn't say what filled it, or what's safe to delete.",
+      "who": "Anyone whose Mac keeps filling up, and developers most of all: old builds, packages and coding agents take a lot of space. It runs on macOS 15 and up.",
+      "philosophy": [
+        "A date, not a percentage. \"January 8\" tells you when to do something about it, and \"82% full\" doesn't. 507 names what filled the disk, down to the app or the coding agent. And it never picks your own files for you, only what your Mac can make or download again."
+      ],
+      "how": [
+        "It measures the whole disk and draws it as a map, where everything is as big as the space it takes.",
+        "The forecast comes from the last two weeks of free space. When it's too early to tell, it says so.",
+        "Clean only takes things like old builds and caches. They go to the Trash first and can be put back, and deleting them for good takes Touch ID or your password."
+      ],
+      "broke": "My click-through test pressed the buttons through accessibility, which works even where a real click can't reach. Everything passed while every tab was dead. Now it sends real mouse events to the real window.",
+      "links": [
+        [
+          "507 site",
+          "https://507.heyalex.dev"
+        ]
+      ],
+      "schema": {
+        "type": "SoftwareApplication",
+        "category": "UtilitiesApplication",
+        "os": "macOS"
+      }
+    },
+    {
+      "id": "410",
+      "n": "410",
+      "y": "Dec 2026",
+      "d": "Backs up your projects to your own GitHub while you work.",
+      "art": "e410",
+      "stack": "Swift · SwiftUI · Git · GitHub App",
+      "what": "A free Mac app that backs up a folder of projects to your own GitHub, including what you haven't committed, and tells you what's still only on your Mac. Named after the error for Gone, and part of No Context.",
+      "problem": "Work that's only on your Mac is one accident away from gone, and what you haven't committed yet isn't on GitHub. You have to remember to save it, and the day you forget is the day you need it.",
+      "who": "Anyone with a folder full of projects, including ones that aren't on GitHub yet or don't use git. It runs on macOS 15 and up, and needs a GitHub account.",
+      "philosophy": [
+        "A backup you have to remember isn't a backup. So 410 saves by itself, and never changes your project to do it. A backup you've never tried isn't one either, so once a week it gets one back and compares every file. And the backups are normal branches and repos on your own GitHub, so you don't need 410 to read them."
+      ],
+      "how": [
+        "Pick a folder and where backups go: a daily branch, a separate private repo, or just your commits.",
+        "It saves a project after three quiet minutes, from a hidden copy, so your files, branches and commits stay as they are.",
+        "Any of the last 14 days you worked on a project comes back in a new folder, or you can get just one file back."
+      ],
+      "broke": "Every command it ran took about 80 ms, however small, because of how Swift waits for a process to end. Waiting another way took that from 82 ms to 9.",
+      "links": [
+        [
+          "410 site",
+          "https://410.heyalex.dev"
+        ]
+      ],
+      "schema": {
+        "type": "SoftwareApplication",
+        "category": "DeveloperApplication",
+        "os": "macOS"
+      }
+    },
+    {
+      "id": "406",
+      "n": "406 Shoo Happens",
+      "y": "Dec 2026",
+      "d": "A pixel cat for your Mac that does what you tell it, mostly.",
+      "art": "e406",
+      "stack": "Swift · AppKit · SwiftUI · Claude Code",
+      "what": "A free Mac app with a pixel cat that lives on your desktop and takes orders. Say \"lock to this for an hour\" and it sends every other app away until the hour is up. Officially, 406 is Not Acceptable. Part of No Context.",
+      "problem": "You sit down for one thing, and a while later you're in a completely different app. You didn't really decide to go there.",
+      "who": "Anyone who drifts off on their Mac, or would rather tell it what to do than click around. It runs on macOS 15 and up.",
+      "philosophy": [
+        "Focus shouldn't feel like a punishment. When you drift off, the cat walks over and says something, and it only hides that app if you click Shoo it. A lock is something you ask for, and one click gets you out. A good day brings home a feather or a rubber duck, and a bad day takes nothing away. But it will tell you if the day was not acceptable."
+      ],
+      "how": [
+        "Click the cat and type an order: lock to an app, remind me at 5, hide everything else. It reads plain English by itself, on your Mac.",
+        "Tell it what today is for, and after five minutes in something that doesn't belong it walks over to get you.",
+        "If you let it, it can click and type in your windows, with help from Claude Code, Codex or OpenCode for the harder ones. It's made to ask before it sends, buys or deletes anything."
+      ],
+      "broke": "Hiding one app made macOS bring up the next wrong one. Now the cat brings the right app forward first, and then hides the other.",
+      "links": [
+        [
+          "406 site",
+          "https://406.heyalex.dev"
+        ]
+      ],
+      "schema": {
+        "type": "SoftwareApplication",
+        "category": "ProductivityApplication",
+        "os": "macOS"
+      }
+    },
+    {
       "id": "kept",
       "n": "Kept",
       "y": "Nov 2026",
@@ -26,7 +199,8 @@
         "type": "SoftwareApplication",
         "category": "BusinessApplication",
         "os": "macOS"
-      }
+      },
+      "status": "building"
     },
     {
       "id": "conduit",
@@ -186,11 +360,11 @@
     {
       "id": "business",
       "n": "Business",
-      "tag": "Web studio",
-      "sub": "Web studio · Financial literacy",
+      "tag": "Web studio, Mac apps",
+      "sub": "Web studio · Mac apps · Financial literacy",
       "art": "biz",
-      "d": "My web studio and a youth financial literacy account.",
-      "desc": "Alexander Wondwossen's business experience: Pagecraft Studio, his web studio, and a youth financial literacy account.",
+      "d": "My web studio, my Mac app company, and a youth financial literacy account.",
+      "desc": "Alexander Wondwossen's business experience: Pagecraft Studio, his web studio, No Context, his Mac app company, and a youth financial literacy account.",
       "sections": [
         {
           "h": "Pagecraft Studio",
@@ -203,6 +377,32 @@
             [
               "Pagecraft Studio site",
               "https://pagecraft.northcraft.company"
+            ]
+          ]
+        },
+        {
+          "h": "No Context",
+          "p": "My company for small, free Mac apps named after error messages: 429 for AI coding limits, 507 for disk space, 410 for project backups, and 406 Shoo Happens, a pixel cat that takes orders.",
+          "links": [
+            [
+              "No Context",
+              "/work/no-context"
+            ],
+            [
+              "429 site",
+              "https://429.heyalex.dev"
+            ],
+            [
+              "507 site",
+              "https://507.heyalex.dev"
+            ],
+            [
+              "410 site",
+              "https://410.heyalex.dev"
+            ],
+            [
+              "406 Shoo Happens site",
+              "https://406.heyalex.dev"
             ]
           ]
         },
@@ -265,6 +465,8 @@
       ]
     ],
     "work": [
+      "429",
+      "507",
       "kept",
       "conduit",
       "architect",

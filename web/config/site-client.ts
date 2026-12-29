@@ -43,6 +43,7 @@ export const footerClientConfig: FooterConfig = {
     { label: "MCP server", href: "/mcp" },
   ],
   moreLinks: [
+    { label: "Build stories", href: "/stories" },
     { label: "About", href: "/about" },
     { label: "Business", href: "/business" },
     { label: "fast", href: "/fast" },

@@ -91,7 +91,7 @@ export function ProjectContent({
         </m.header>
 
         <m.div variants={itemVariants} className="pt-5">
-          <div className="w-full min-w-[12rem] max-w-[min(100%,calc((100dvh-33rem)*1.6))]">
+          <div className="w-full">
             {project.image && (
             <PaperFrame className="aspect-[16/10] w-full">
               <Image
