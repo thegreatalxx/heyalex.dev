@@ -5,8 +5,8 @@ the framed layout from [Aditya Ojha's portfolio](https://github.com/AdityaKodez/
 (MIT, used with permission; see `LICENSE`), filled with Alex's data.
 
 The main worker in `../src/worker.js` still owns the domain and every API
-(`/api/*`, `/mcp`, `/llms.txt`, `/resume`, `/sitemap.xml`, photos, link
-previews). It forwards only the home page, `/work/<id>` pages and this app's own
+(`/api/*`, `/mcp`, `/llms.txt`, `/sitemap.xml`, photos, link previews). It
+forwards only the home page, `/resume`, `/work/<id>` pages and this app's own
 files here, and only once the `WEB` service binding exists. Agents asking for
 markdown still get it from the main worker.
 
@@ -15,6 +15,7 @@ markdown still get it from the main worker.
 | What | Where |
 |---|---|
 | Projects, résumé, pages | `../src/index.html`, copied by `scripts/sync-heyalex-data.mjs` on every `dev` and `build` |
+| Résumé PDF | `public/alexander-wondwossen-resume.pdf`, drawn by `scripts/build-resume-pdf.mjs` on every `dev` and `build`, so it isn't committed |
 | Skyline | `public/sky.js`, the drawing code from `../src/index.html` without that page's own router (Next does the routing; `tests/sky.test.ts` checks); mounted by `components/landing/toronto-skyline.tsx` |
 | Hero, about, stack, socials | `config/hero.ts`, `config/site.ts`, `config/skills.ts`, `config/socials.ts` |
 | Which sections show | `sectionFlags` in `config/site.ts` |

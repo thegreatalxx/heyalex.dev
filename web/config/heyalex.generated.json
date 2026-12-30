@@ -228,12 +228,15 @@
       "what": "A private AI that lives on a business's own Mac. It learns that one company from its own info and docs, and runs locally on Ollama instead of a monthly AI subscription.",
       "why": "A small business that wants an AI assistant usually pays for one every month, and has to send its own info and docs to a cloud service so the assistant can answer from them. The bill never stops, and the company's customer details, prices and internal docs end up on someone else's servers. Setting up something private instead means picking models, installing tools and wiring up a knowledge base, which most small businesses don't have time for.",
       "who": "One business at a time: each copy learns a single company from its own info and docs, and stays on that company's Mac. It's for a small team that wants answers about its own business without a monthly AI bill: a one-time license instead of a subscription, and models that run locally on Ollama. If they don't want to set it up, I configure the Mac for them and ship it ready to go, and they keep adding to it from a dashboard.",
+      "philosophy": [
+        "What a business knows should stay with the business. So the AI runs on a Mac they own, and their info and docs stay on it. And it's bought once, because an assistant that knows your company shouldn't stop working the month you stop paying."
+      ],
       "how": [
         "Buy a one-time license key and install the Mac app.",
         "A setup wizard asks for the business's info and docs and builds a knowledge base the AI answers from.",
         "Or skip setup: I configure a Mac, ship it, and the company keeps adding to it from a dashboard."
       ],
-      "next": "Launch. It's built; I'm saving up for the Apple developer certificate and the kept.computer domain so I can sign it and ship it.",
+      "next": "Launch. I'm still building it, and saving up for the Apple developer certificate and the kept.computer domain so I can sign it and ship it.",
       "links": [],
       "ask": [
         "Want this for your business? Email me and I'll tell you when it ships.",
@@ -256,6 +259,9 @@
       "stack": "ESP32 buttons · touchscreen · ZimaBoard relay · Whisper · Claude + the Fo MCP server",
       "what": "A desk box for talking to my AI agents without picking up a phone. It started as Fo Voice, a three-button ESP32 remote, and grew a touchscreen and a 3D-printed case.",
       "why": "Asking an AI agent for something usually means picking up a phone, opening an app and typing. I wanted a thing on my desk with a button: hold it, say it, done. The Wajo hackathon gave me three days to find out if that works.",
+      "philosophy": [
+        "Say it back before you do it. Speech to text gets things wrong, and an agent shouldn't act on a guess, so Conduit reads the plan back first. If it didn't catch what you said, it tells you. And you hold a button to talk, so you decide when it listens."
+      ],
       "built": "Wajo GSD hackathon, Oct 17–19, 2026, and I kept going after",
       "how": [
         "Hold Talk and speak. The ESP32 buttons send the audio to a relay running on my ZimaBoard.",
@@ -283,6 +289,9 @@
       "stack": "TypeScript · React · Supabase · OpenRouter",
       "what": "A free AI code reviewer. Paste code, link a GitHub repo, or drop in a folder, and it scores quality, security, performance, and docs, with specific fixes.",
       "why": "A code review needs someone with the time to read your code, and if you build alone there isn't always anyone to ask. Architect is a free first look: what's wrong, how bad it is, and what to change.",
+      "philosophy": [
+        "A score by itself doesn't fix anything, so every review comes with specific fixes. It shouldn't pretend, either: if a project is too big to read whole, the model is told it only saw part of it. And a scanner looks for keys before any code is sent, because a review shouldn't leak your secrets."
+      ],
       "how": [
         "Sign in with GitHub, Google, or email (Supabase, with row-level security).",
         "A GitHub app pulls the repo, and a secret scanner flags keys before anything leaves.",
@@ -312,6 +321,9 @@
       "what": "My web studio. I build fast, AI-ready websites for small businesses: one page or a few, plus an optional monthly care plan for hosting, security, and small edits.",
       "why": "Most local businesses don't lose customers to the shop down the road. They lose them to a phone number that's hard to find, hours that don't match Google, and a site that won't load on a phone. All of that can be fixed, so I fix it, and they see the new site before they pay for it.",
       "who": "Local businesses in and around Toronto that people look up before they call or visit: bakeries, barbers, trades, clinics, restaurants, shops.",
+      "philosophy": [
+        "Show it before you charge for it. A small business shouldn't have to pay a deposit and hope, so they see the site first, and owe nothing if they don't like it. What they pay for is theirs: the domain is in their name, the monthly plan is optional, and there's no contract."
+      ],
       "how": [
         "Tell me about your business. It takes a minute.",
         "I build a free preview of your new site in about a week, and you ask for changes.",
@@ -336,6 +348,9 @@
       "stack": "Swift · SwiftUI · ActivityKit",
       "what": "A brutalist timer and stopwatch: one app for iPad and one for the Mac.",
       "why": "A lot of timer apps come with much more than a timer. I wanted one for focusing that's just big numbers on black, and that keeps going on the Lock Screen or in the menu bar while you do something else.",
+      "philosophy": [
+        "A timer should be the quietest thing on your screen. So it's big numbers, black and white, and nothing decorating them. It also stays out of your way: on the Lock Screen on iPad, and in the menu bar on the Mac, where you can run all of it from the keyboard."
+      ],
       "how": [
         "iPad: built for landscape, with Live Activities so the timer sits on the Lock Screen.",
         "Mac: lives in the menu bar, with full keyboard control and an optional always-on-top window.",
@@ -368,6 +383,9 @@
       "stack": "React · Vite · Tailwind · OpenWeatherMap",
       "what": "A weather app with everything stripped out: pure black or pure white, big numbers, and nothing else.",
       "why": "Most of the time you open a weather app for one number, and maybe the next few hours. So Aether starts with that, in black and white, and the detail behind a number only shows up when you tap it.",
+      "philosophy": [
+        "Take things out until only the weather is left. It's black and white, so there are no colours to decode, and the biggest number is the one you came for. Nothing is gone, though: the detail is one tap away."
+      ],
       "how": [
         "It finds you automatically, or you can search any city.",
         "It shows current conditions, the next 8 hours, and 5 days, from OpenWeatherMap.",
@@ -394,6 +412,9 @@
       "stack": "Python · Streamlit · Plotly · Folium",
       "what": "Drop in a folder of photos and see how you actually shoot.",
       "why": "Every photo already knows how it was taken: the camera, the lens, the settings, the time, and sometimes the place. You just never see that for all your photos at once. This puts it on one page, so you find out what you actually shoot with, not what you think you do.",
+      "philosophy": [
+        "Look at what you did, not what you meant to do. The numbers come from the photos themselves, so you never have to log anything, and it works on old pictures too, as long as they still have their data. It doesn't judge your photos. It shows you the pattern, and you decide what to do with it."
+      ],
       "how": [
         "Upload a ZIP or single photos: JPG, PNG, TIFF, and RAW (CR2, NEF, ARW).",
         "Pillow reads the camera, lens, ISO, aperture, focal length, time, and GPS.",
@@ -439,7 +460,7 @@
         },
         {
           "h": "No Context",
-          "p": "My company for small, free apps named after error messages: 429 for AI coding limits, 507 for disk space, 410 for project backups, 406 Shoo Happens, a pixel cat that takes orders, and 300, which turns any text into a chess game.",
+          "p": "My company for small, free apps named after error messages: 429 for AI coding limits, 507 for disk space, 410 for backups, 406 Shoo Happens, a pixel cat, and 300, which turns text into chess.",
           "links": [
             [
               "No Context",
@@ -484,7 +505,7 @@
     "facts": [
       [
         "Good at",
-        "Shipping AI agent products fast"
+        "Shipping fast: four free Mac apps in December 2026, all online"
       ],
       [
         "Learning",
@@ -535,6 +556,7 @@
       "exif-dashboard",
       "aether-weather"
     ],
+    "building": "Still being built",
     "replies": "Replies usually within a day.",
     "education": {
       "level": "Grade 8",

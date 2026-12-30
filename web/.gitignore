@@ -64,3 +64,6 @@ next-env.d.ts
 # cloudflare
 .open-next
 .wrangler
+
+# drawn on every build by scripts/build-resume-pdf.mjs
+/public/alexander-wondwossen-resume.pdf

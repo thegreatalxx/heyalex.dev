@@ -41,8 +41,9 @@ test("featured projects and build stories point at real projects", async () => {
   assert.equal(new Set(storiesConfig.stories.map((s) => s.id)).size, storiesConfig.stories.length);
 });
 
-test("every project's own page says why it was made", () => {
-  for (const p of projectsConfig) assert.match(p.content ?? "", /^## Why I made it$/m, p.id);
+test("every project's own page says why it was made, and its philosophy", () => {
+  for (const p of projectsConfig)
+    for (const h of [/^## Why I made it$/m, /^## Philosophy$/m]) assert.match(p.content ?? "", h, p.id);
 });
 
 test("clicking a project on the home page opens its own page, not its live site", () => {
@@ -163,4 +164,13 @@ test("christmas: Nov 15 to Dec 26 in Toronto, the same days as the skyline", asy
   assert.equal(on("2027-01-03"), false);
   // 11pm on Dec 26 in Toronto is already Dec 27 in UTC, and still Christmas here
   assert.equal(isChristmasSeason(new Date("2026-12-27T04:00:00Z")), true);
+});
+
+test("the résumé page lists every project and link that resume-data names, in order", async () => {
+  const { resumeConfig } = await import("@/config/resume");
+  const resume = JSON.parse(/<script type="application\/json" id="resume-data">([\s\S]*?)<\/script>/.exec(html)![1]);
+  assert.deepEqual(resumeConfig.work.map((w) => w.project.id), resume.work);
+  assert.deepEqual(resumeConfig.links.map((l) => l.href), resume.links.map((l: string[]) => l[1]));
+  assert.deepEqual(resumeConfig.work.filter((w) => w.note === resume.building).map((w) => w.project.id), ["kept"]);
+  assert.equal(resumeConfig.email, "mailto:hi@heyalex.dev");
 });

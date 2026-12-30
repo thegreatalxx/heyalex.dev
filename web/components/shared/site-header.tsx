@@ -4,7 +4,7 @@ import { christmasConfig, isChristmasSeason } from "@/config/christmas";
 
 import { HeaderActions } from "@/components/shared/header-actions";
 import { Logo } from "@/components/shared/logo";
-import { NavAnchor, siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
+import { siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
 import { navigationConfig } from "@/config/navigation";
 import { heroConfig } from "@/config/hero";
 import { cn } from "@/lib/utils";
@@ -49,19 +49,19 @@ export function SiteHeader() {
           {siteNavigationItems.filter((item) => item.id !== "home").map((item) => {
             const active = isNavigationItemActive(item, pathname);
             return (
-              <NavAnchor
+              <Link
                 key={item.id}
-                item={item}
+                href={item.href}
                 aria-current={active ? "location" : undefined}
                 data-active={active}
                 className={cn(styles.tab, item.id === "components" && styles.accent)}
               >
                 <span className={styles.label}>{item.label.toLowerCase()}</span>
-              </NavAnchor>
+              </Link>
             );
           })}
         </div>
-        <a
+        <Link
           href={navigationConfig.openToWork.href}
           title={heroConfig.description}
           className={styles.openToWork}
@@ -69,7 +69,7 @@ export function SiteHeader() {
           <span aria-hidden="true" className={styles.openDot} />
           {navigationConfig.openToWork.label}
           <SeasonGreeting />
-        </a>
+        </Link>
       </nav>
       <HeaderActions />
     </header>

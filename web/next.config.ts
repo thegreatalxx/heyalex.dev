@@ -67,7 +67,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const origin = process.env.HX_API_ORIGIN;
     if (!origin) return [];
-    return ["/api/:path*", "/mcp", "/mcp/:path*", "/llms.txt", "/resume", "/photos/:path*"].map(
+    return ["/api/:path*", "/mcp", "/mcp/:path*", "/llms.txt", "/photos/:path*"].map(
       (source) => ({ source, destination: `${origin}${source}` }),
     );
   },

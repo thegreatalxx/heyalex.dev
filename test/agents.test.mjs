@@ -246,20 +246,27 @@ test("mcp discovery: ai catalog at the well-known path points to a valid server 
   assert.equal(init.version, card.version);
 });
 
-test("WEB binding: browsers get the Next front end for / and /work/<id>; markdown, apis and the résumé stay here", async () => {
+test("WEB binding: browsers get the Next front end for /, /resume and /work/<id>; markdown and apis stay here", async () => {
   const seen = [];
   const WEB = { fetch: async r => { seen.push(new URL(r.url).pathname); return new Response("next", { headers: { "content-type": "text/html" } }); } };
   const callWeb = (path, init = {}) => worker.fetch(new Request("https://heyalex.dev" + path, init), { WEB }, { waitUntil() {} });
-  for (const path of ["/", `/work/${PROJECTS[0].id}`, "/_next/static/chunks/a.js", "/sky.js"]) {
+  for (const path of ["/", "/resume", "/resume/", `/work/${PROJECTS[0].id}`, "/_next/static/chunks/a.js", "/sky.js"]) {
     assert.equal(await (await callWeb(path)).text(), "next", path);
   }
-  assert.deepEqual(seen, ["/", `/work/${PROJECTS[0].id}`, "/_next/static/chunks/a.js", "/sky.js"]);
+  assert.deepEqual(seen, ["/", "/resume", "/resume/", `/work/${PROJECTS[0].id}`, "/_next/static/chunks/a.js", "/sky.js"]);
   seen.length = 0;
   assert.match(await (await callWeb("/", { headers: md })).text(), /^# Alexander Wondwossen\n/);
   assert.match(await (await callWeb("/llms.txt")).text(), /Alexander Wondwossen/);
-  assert.equal((await callWeb("/resume")).headers.get("content-type").split(";")[0], "text/html");
+  assert.match(await (await callWeb("/resume", { headers: md })).text(), /^# Alexander Wondwossen\n/);
   assert.equal((await callWeb("/nope", { headers: md })).status, 404);
   assert.deepEqual(seen, []);
+  // a front end that doesn't have the résumé yet (mid-deploy) never turns it into a 404
+  const older = { fetch: async () => new Response("no such page", { status: 404, headers: { "content-type": "text/html" } }) };
+  const via = path => worker.fetch(new Request("https://heyalex.dev" + path), { WEB: older }, { waitUntil() {} });
+  const fallback = await via("/resume");
+  assert.equal(fallback.status, 200);
+  assert.match(await fallback.text(), /<h1>Alexander Wondwossen<\/h1>/);
+  assert.equal((await via("/work/nope")).status, 404);
   // without the binding nothing changes: the worker still renders the home page itself
   assert.match(await (await call("/")).text(), /^<!doctype html>/i);
 });
@@ -294,17 +301,14 @@ test("every project says why it was made, on its page, in its markdown and over 
   }
 });
 
-test("a project's philosophy shows on its page, in its markdown and over mcp", async () => {
-  const withOne = PROJECTS.filter(p => p.philosophy);
-  assert.deepEqual(withOne.map(p => p.id), ["no-context", "429", "507", "410", "406", "300"]);
-  for (const p of withOne) {
+test("every project's philosophy shows on its page, in its markdown and over mcp", async () => {
+  for (const p of PROJECTS) {
+    assert.ok(p.philosophy?.length, p.id);
     const html = await (await call("/work/" + p.id)).text(), body = html.slice(html.indexOf('id="dbody"'), html.indexOf("</main>"));
     assert.ok(body.includes("<h2>Philosophy</h2>" + (p.philosophy.length > 1 ? "<ul><li>" : "<p>")), p.id);
     for (const text of [await (await call("/work/" + p.id, { headers: md })).text(), await mcpText("get_project", { id: p.id })])
       for (const line of p.philosophy) assert.ok(text.includes("## Philosophy") && text.includes(line), p.id);
   }
-  const kept = await (await call("/work/kept")).text();
-  assert.ok(!kept.slice(kept.indexOf('id="dbody"'), kept.indexOf("</main>")).includes("Philosophy"));
 });
 
 test("kept ends with an email line, a plain mailto with its subject", async () => {

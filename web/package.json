@@ -8,10 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
-    "prebuild": "node scripts/sync-heyalex-data.mjs",
+    "prebuild": "node scripts/sync-heyalex-data.mjs && node scripts/build-resume-pdf.mjs",
     "projects:icons": "node --experimental-strip-types scripts/sync-project-icons.mjs",
     "projects:og": "node scripts/build-og-cards.mjs",
-    "predev": "node scripts/sync-heyalex-data.mjs",
+    "predev": "node scripts/sync-heyalex-data.mjs && node scripts/build-resume-pdf.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
+    "@react-pdf/renderer": "^4.9.2",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/matter-js": "^0.20.2",

@@ -8,6 +8,6 @@ export const featuredConfig = {
   projects: [
     { id: "no-context", fact: "Five free apps, all online" },
     { id: "conduit", fact: "Started at the Wajo GSD hackathon, October 2026" },
-    { id: "kept", fact: "Built. Not launched yet" },
+    { id: "kept", fact: "Still being built" },
   ],
 } as const;
