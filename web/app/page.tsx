@@ -52,7 +52,9 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig
     year: project.year,
     description: project.description,
     category: project.category,
-    liveUrl: project.liveUrl,
+    // no liveUrl: the explorer would link straight to it and skip the project's
+    // own page, which has the story and the "Live" button
+    href: `/work/${project.id}`,
     githubUrl: project.githubUrl,
     image: project.image,
     imageAlt: project.imageAlt,

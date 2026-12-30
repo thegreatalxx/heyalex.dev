@@ -6,7 +6,7 @@ export const featuredConfig = {
   storiesPrompt: "What went wrong, and how I fixed it:",
   storiesLabel: "build stories",
   projects: [
-    { id: "no-context", fact: "Four free Mac apps, all online" },
+    { id: "no-context", fact: "Five free apps, all online" },
     { id: "conduit", fact: "Started at the Wajo GSD hackathon, October 2026" },
     { id: "kept", fact: "Built. Not launched yet" },
   ],

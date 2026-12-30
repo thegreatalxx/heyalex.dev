@@ -41,6 +41,24 @@ test("featured projects and build stories point at real projects", async () => {
   assert.equal(new Set(storiesConfig.stories.map((s) => s.id)).size, storiesConfig.stories.length);
 });
 
+test("every project's own page says why it was made", () => {
+  for (const p of projectsConfig) assert.match(p.content ?? "", /^## Why I made it$/m, p.id);
+});
+
+test("clicking a project on the home page opens its own page, not its live site", () => {
+  const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const list = home.slice(home.indexOf("const explorerProjects"), home.indexOf("}));"));
+  assert.match(list, /href: `\/work\/\$\{project\.id\}`/);
+  assert.doesNotMatch(list, /project\.liveUrl/);
+});
+
+test("links to another project's page point at a real one", () => {
+  const ids = new Set(projectsConfig.map((p) => p.id));
+  const inner = projectsConfig.flatMap((p) => p.links.filter((l) => l.url.startsWith("/")));
+  assert.equal(inner.length, 5);
+  for (const l of inner) assert.ok(ids.has(l.url.replace("/work/", "")), l.url);
+});
+
 test("only Kept is still being built", () => {
   assert.deepEqual(projectsConfig.filter((p) => p.status !== "shipped").map((p) => [p.id, p.status]), [["kept", "building"]]);
 });

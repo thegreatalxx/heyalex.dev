@@ -15,7 +15,7 @@ export const projectsSectionConfig = {
 
 type Source = (typeof data.projects)[number] & {
   built?: string;
-  problem?: string;
+  why?: string;
   who?: string;
   /** what it believes: one entry is a paragraph, several are a list */
   philosophy?: string[];
@@ -48,7 +48,7 @@ function toProject(p: Source, order: number): Project {
   const section = (title: string, body?: string | null) => (body ? `## ${title}\n\n${body}` : "");
   const content = [
     p.built ? `Built at the ${p.built}.` : "",
-    section("The problem", p.problem),
+    section("Why I made it", p.why),
     section("Who it helps", p.who),
     section(
       "Philosophy",

@@ -4,15 +4,16 @@
       "id": "no-context",
       "n": "No Context",
       "y": "Dec 2026",
-      "d": "My company. Mac apps named after error messages.",
+      "d": "My company. Small apps named after error messages.",
       "art": "noctx",
-      "stack": "Mac apps · Swift · SwiftUI · Cloudflare",
-      "what": "My company for small Mac apps. Each one is named after the HTTP error that says what it helps with, answers one question at a glance, and then does something about the answer. There are four so far, all free: 429, 507, 410 and 406 Shoo Happens.",
+      "stack": "Mac apps · Web · Swift · SwiftUI · Cloudflare",
+      "what": "My company for small apps. Each one is named after the HTTP error that says what it helps with, and does one job. There are five so far, all free: 429, 507, 410 and 406 Shoo Happens for the Mac, and 300, which runs in your browser.",
+      "why": "An error message tells you something went wrong, and not much else. Each No Context app takes one of those numbers and the small, annoying problem behind it, like limits you hit without warning, a disk that's suddenly full, or work that's only in one place. I'd rather make one small app for each of those than one big app that does a bit of everything.",
       "philosophy": [
         "The error is the pitch. If a name needs a paragraph to explain, it's the wrong number.",
         "One question, one job. An app answers its question at a glance, then helps you do something about the answer.",
         "You stay in charge. The apps do what you set them up to do, and they're made to ask before anything that can't be undone.",
-        "It stays on your Mac, unless you turn on something that sends it, like 410's backups to your own GitHub. By themselves the apps only check for updates, and you can switch that off.",
+        "It stays on your Mac, unless you turn on something that sends it, like 410's backups to your own GitHub. By themselves the Mac apps only check for updates, and you can switch that off. 300 does its translating in your browser.",
         "Honest numbers. An estimate is called an estimate, and when it's too early to tell, the app says so.",
         "Easy to leave. No lock-in, and no guilt trip on the way out."
       ],
@@ -20,25 +21,30 @@
         "429, Too Many Requests: how much of your AI coding limits is left, and when you'll run out.",
         "507, Insufficient Storage: the day your Mac will be full, and what can go.",
         "410, Gone: which projects are only on your Mac, backed up to your own GitHub.",
-        "406, Not Acceptable: a pixel cat that sends your distractions away when you tell it to."
+        "406, Not Acceptable: a pixel cat that sends your distractions away when you tell it to.",
+        "300, Multiple Choices: any text as a real chess game, and back."
       ],
-      "broke": "There's no paid Apple developer account behind the apps yet, so macOS blocks a downloaded one the first time you open it. Each app has its own website that shows how to open it, or gives you one line to paste in Terminal instead.",
+      "broke": "There's no paid Apple developer account behind the Mac apps yet, so macOS blocks a downloaded one the first time you open it. Each of them has its own website that shows how to open it, or gives you one line to paste in Terminal instead.",
       "links": [
         [
           "429",
-          "https://429.heyalex.dev"
+          "/work/429"
         ],
         [
           "507",
-          "https://507.heyalex.dev"
+          "/work/507"
         ],
         [
           "410",
-          "https://410.heyalex.dev"
+          "/work/410"
         ],
         [
           "406 Shoo Happens",
-          "https://406.heyalex.dev"
+          "/work/406"
+        ],
+        [
+          "300",
+          "/work/300"
         ],
         [
           "No Context on GitHub",
@@ -57,7 +63,7 @@
       "art": "e429",
       "stack": "Swift · React · shadcn/ui · SQLite · Cloudflare Workers",
       "what": "A free Mac app and menu bar widget that shows how much is left of your AI coding tools' limits, when you'll run out, and which session is using them up. Named after the error for Too Many Requests, and part of No Context.",
-      "problem": "AI coding tools have limits, and you usually find out about them by hitting one in the middle of something. Use a few tools and you also have a few different limits and reset times to keep track of.",
+      "why": "AI coding tools have limits, and you usually find out about them by hitting one in the middle of something. Use a few tools and you also have a few different limits and reset times to keep track of.",
       "who": "Anyone who codes with Claude Code, Codex or other AI tools on a plan with limits. It reads ten tools and runs on macOS 14 and up.",
       "philosophy": [
         "A warning only helps while you can still switch. So 429 tells you the hour you'll run out, not just how much is left, and which tool still has room. It also checks its own forecasts against what really happened and shows you how close they were. And if you want your limits on your phone, your Mac locks them before sending them, with a key the server never gets."
@@ -88,7 +94,7 @@
       "art": "e507",
       "stack": "Swift · SwiftUI · macOS",
       "what": "A free Mac app that draws your disk as the lake behind a dam and tells you the day it will be full. It shows what's filling it and who did it, then clears what your Mac can make again. Named after the error for Insufficient Storage, and part of No Context.",
-      "problem": "macOS tells you the disk is full when it's already full, and files a lot of it under \"System Data\". That doesn't say what filled it, or what's safe to delete.",
+      "why": "macOS tells you the disk is full when it's already full, and files a lot of it under \"System Data\". That doesn't say what filled it, or what's safe to delete.",
       "who": "Anyone whose Mac keeps filling up, and developers most of all: old builds, packages and coding agents take a lot of space. It runs on macOS 15 and up.",
       "philosophy": [
         "A date, not a percentage. \"January 8\" tells you when to do something about it, and \"82% full\" doesn't. 507 names what filled the disk, down to the app or the coding agent. And it never picks your own files for you, only what your Mac can make or download again."
@@ -119,7 +125,7 @@
       "art": "e410",
       "stack": "Swift · SwiftUI · Git · GitHub App",
       "what": "A free Mac app that backs up a folder of projects to your own GitHub, including what you haven't committed, and tells you what's still only on your Mac. Named after the error for Gone, and part of No Context.",
-      "problem": "Work that's only on your Mac is one accident away from gone, and what you haven't committed yet isn't on GitHub. You have to remember to save it, and the day you forget is the day you need it.",
+      "why": "Work that's only on your Mac is one accident away from gone, and what you haven't committed yet isn't on GitHub. You have to remember to save it, and the day you forget is the day you need it.",
       "who": "Anyone with a folder full of projects, including ones that aren't on GitHub yet or don't use git. It runs on macOS 15 and up, and needs a GitHub account.",
       "philosophy": [
         "A backup you have to remember isn't a backup. So 410 saves by itself, and never changes your project to do it. A backup you've never tried isn't one either, so once a week it gets one back and compares every file. And the backups are normal branches and repos on your own GitHub, so you don't need 410 to read them."
@@ -150,7 +156,7 @@
       "art": "e406",
       "stack": "Swift · AppKit · SwiftUI · Claude Code",
       "what": "A free Mac app with a pixel cat that lives on your desktop and takes orders. Say \"lock to this for an hour\" and it sends every other app away until the hour is up. Officially, 406 is Not Acceptable. Part of No Context.",
-      "problem": "You sit down for one thing, and a while later you're in a completely different app. You didn't really decide to go there.",
+      "why": "You sit down for one thing, and a while later you're in a completely different app. You didn't really decide to go there.",
       "who": "Anyone who drifts off on their Mac, or would rather tell it what to do than click around. It runs on macOS 15 and up.",
       "philosophy": [
         "Focus shouldn't feel like a punishment. When you drift off, the cat walks over and says something, and it only hides that app if you click Shoo it. A lock is something you ask for, and one click gets you out. A good day brings home a feather or a rubber duck, and a bad day takes nothing away. But it will tell you if the day was not acceptable."
@@ -158,7 +164,8 @@
       "how": [
         "Click the cat and type an order: lock to an app, remind me at 5, hide everything else. It reads plain English by itself, on your Mac.",
         "Tell it what today is for, and after five minutes in something that doesn't belong it walks over to get you.",
-        "If you let it, it can click and type in your windows, with help from Claude Code, Codex or OpenCode for the harder ones. It's made to ask before it sends, buys or deletes anything."
+        "If you let it, it can click and type in your windows, with help from Claude Code, Codex or OpenCode for the harder ones. It's made to ask before it sends, buys or deletes anything.",
+        "It learns. Say \"learn to tell me the weather\", and Claude Code or Codex on your Mac writes the trick. You decide if it stays. You can also draw or describe a character for it to become, or get a second cat, which does nothing for you."
       ],
       "broke": "Hiding one app made macOS bring up the next wrong one. Now the cat brings the right app forward first, and then hides the other.",
       "links": [
@@ -174,6 +181,44 @@
       }
     },
     {
+      "id": "300",
+      "n": "300",
+      "y": "Dec 2026",
+      "d": "Turn any text into a real chess game, and back.",
+      "art": "e300",
+      "stack": "JavaScript · Canvas · Cloudflare Workers",
+      "what": "A free website that turns any text into a real, legal chess game. Send someone the game or the link, and they get your text back. Named after 300 Multiple Choices, and part of No Context.",
+      "why": "300 means Multiple Choices, and a chess position is exactly that: a list of moves you could make. If picking one of them says a number, a whole game can say a sentence. I like chess, and I wanted to see if any text could become a real game and come back exactly the same. It can.",
+      "who": "Anyone who wants to send a friend a message that looks like a very bad game of chess. And developers: there's a free API that doesn't need a key.",
+      "philosophy": [
+        "Say what it isn't. 300 hides a text, it doesn't lock it, so it tells you not to use it for passwords. It runs in your browser, with no account and no trackers, and nothing you write on the page is sent anywhere. And the way it turns text into moves is frozen, so a game you save today can still be read later."
+      ],
+      "how": [
+        "Say there are 31 moves you could make. Choosing one says a number from 0 to 30. Your text becomes one big number, and every move takes the next piece of it.",
+        "Whoever opens the game sees the same positions, so they get the same numbers, and your text. That's one or two characters for each move of White and Black, up to 50,000 characters.",
+        "A checksum notices a changed or missing move, and says so instead of giving you the wrong text. Games are saved as PGN, the file chess programs use."
+      ],
+      "links": [
+        [
+          "300 site",
+          "https://300.heyalex.dev"
+        ],
+        [
+          "300 API",
+          "https://300.heyalex.dev/api"
+        ],
+        [
+          "300 on GitHub",
+          "https://github.com/nocontextfound/300"
+        ]
+      ],
+      "schema": {
+        "type": "WebApplication",
+        "category": "UtilitiesApplication",
+        "os": "Web"
+      }
+    },
+    {
       "id": "kept",
       "n": "Kept",
       "y": "Nov 2026",
@@ -181,7 +226,7 @@
       "art": "kept",
       "stack": "Swift · macOS · Ollama · local models",
       "what": "A private AI that lives on a business's own Mac. It learns that one company from its own info and docs, and runs locally on Ollama instead of a monthly AI subscription.",
-      "problem": "A small business that wants an AI assistant usually pays for one every month, and has to send its own info and docs to a cloud service so the assistant can answer from them. The bill never stops, and the company's customer details, prices and internal docs end up on someone else's servers. Setting up something private instead means picking models, installing tools and wiring up a knowledge base, which most small businesses don't have time for.",
+      "why": "A small business that wants an AI assistant usually pays for one every month, and has to send its own info and docs to a cloud service so the assistant can answer from them. The bill never stops, and the company's customer details, prices and internal docs end up on someone else's servers. Setting up something private instead means picking models, installing tools and wiring up a knowledge base, which most small businesses don't have time for.",
       "who": "One business at a time: each copy learns a single company from its own info and docs, and stays on that company's Mac. It's for a small team that wants answers about its own business without a monthly AI bill: a one-time license instead of a subscription, and models that run locally on Ollama. If they don't want to set it up, I configure the Mac for them and ship it ready to go, and they keep adding to it from a dashboard.",
       "how": [
         "Buy a one-time license key and install the Mac app.",
@@ -210,6 +255,7 @@
       "art": "conduit",
       "stack": "ESP32 buttons · touchscreen · ZimaBoard relay · Whisper · Claude + the Fo MCP server",
       "what": "A desk box for talking to my AI agents without picking up a phone. It started as Fo Voice, a three-button ESP32 remote, and grew a touchscreen and a 3D-printed case.",
+      "why": "Asking an AI agent for something usually means picking up a phone, opening an app and typing. I wanted a thing on my desk with a button: hold it, say it, done. The Wajo hackathon gave me three days to find out if that works.",
       "built": "Wajo GSD hackathon, Oct 17–19, 2026, and I kept going after",
       "how": [
         "Hold Talk and speak. The ESP32 buttons send the audio to a relay running on my ZimaBoard.",
@@ -236,6 +282,7 @@
       "art": "arch",
       "stack": "TypeScript · React · Supabase · OpenRouter",
       "what": "A free AI code reviewer. Paste code, link a GitHub repo, or drop in a folder, and it scores quality, security, performance, and docs, with specific fixes.",
+      "why": "A code review needs someone with the time to read your code, and if you build alone there isn't always anyone to ask. Architect is a free first look: what's wrong, how bad it is, and what to change.",
       "how": [
         "Sign in with GitHub, Google, or email (Supabase, with row-level security).",
         "A GitHub app pulls the repo, and a secret scanner flags keys before anything leaves.",
@@ -263,6 +310,13 @@
       "art": "page",
       "stack": "Web studio",
       "what": "My web studio. I build fast, AI-ready websites for small businesses: one page or a few, plus an optional monthly care plan for hosting, security, and small edits.",
+      "why": "Most local businesses don't lose customers to the shop down the road. They lose them to a phone number that's hard to find, hours that don't match Google, and a site that won't load on a phone. All of that can be fixed, so I fix it, and they see the new site before they pay for it.",
+      "who": "Local businesses in and around Toronto that people look up before they call or visit: bakeries, barbers, trades, clinics, restaurants, shops.",
+      "how": [
+        "Tell me about your business. It takes a minute.",
+        "I build a free preview of your new site in about a week, and you ask for changes.",
+        "You approve it, then pay once. If you don't like it, you owe nothing. The domain is registered in your name, so the site is yours to keep."
+      ],
       "links": [
         [
           "Pagecraft Studio site",
@@ -281,6 +335,7 @@
       "art": "mono",
       "stack": "Swift · SwiftUI · ActivityKit",
       "what": "A brutalist timer and stopwatch: one app for iPad and one for the Mac.",
+      "why": "A lot of timer apps come with much more than a timer. I wanted one for focusing that's just big numbers on black, and that keeps going on the Lock Screen or in the menu bar while you do something else.",
       "how": [
         "iPad: built for landscape, with Live Activities so the timer sits on the Lock Screen.",
         "Mac: lives in the menu bar, with full keyboard control and an optional always-on-top window.",
@@ -312,6 +367,7 @@
       "art": "aether",
       "stack": "React · Vite · Tailwind · OpenWeatherMap",
       "what": "A weather app with everything stripped out: pure black or pure white, big numbers, and nothing else.",
+      "why": "Most of the time you open a weather app for one number, and maybe the next few hours. So Aether starts with that, in black and white, and the detail behind a number only shows up when you tap it.",
       "how": [
         "It finds you automatically, or you can search any city.",
         "It shows current conditions, the next 8 hours, and 5 days, from OpenWeatherMap.",
@@ -337,6 +393,7 @@
       "art": "exif",
       "stack": "Python · Streamlit · Plotly · Folium",
       "what": "Drop in a folder of photos and see how you actually shoot.",
+      "why": "Every photo already knows how it was taken: the camera, the lens, the settings, the time, and sometimes the place. You just never see that for all your photos at once. This puts it on one page, so you find out what you actually shoot with, not what you think you do.",
       "how": [
         "Upload a ZIP or single photos: JPG, PNG, TIFF, and RAW (CR2, NEF, ARW).",
         "Pillow reads the camera, lens, ISO, aperture, focal length, time, and GPS.",
@@ -360,11 +417,11 @@
     {
       "id": "business",
       "n": "Business",
-      "tag": "Web studio, Mac apps",
-      "sub": "Web studio · Mac apps · Financial literacy",
+      "tag": "Web studio, small apps",
+      "sub": "Web studio · Small apps · Financial literacy",
       "art": "biz",
-      "d": "My web studio, my Mac app company, and a youth financial literacy account.",
-      "desc": "Alexander Wondwossen's business experience: Pagecraft Studio, his web studio, No Context, his Mac app company, and a youth financial literacy account.",
+      "d": "My web studio, my app company, and a youth financial literacy account.",
+      "desc": "Alexander Wondwossen's business experience: Pagecraft Studio, his web studio, No Context, his app company, and a youth financial literacy account.",
       "sections": [
         {
           "h": "Pagecraft Studio",
@@ -382,7 +439,7 @@
         },
         {
           "h": "No Context",
-          "p": "My company for small, free Mac apps named after error messages: 429 for AI coding limits, 507 for disk space, 410 for project backups, and 406 Shoo Happens, a pixel cat that takes orders.",
+          "p": "My company for small, free apps named after error messages: 429 for AI coding limits, 507 for disk space, 410 for project backups, 406 Shoo Happens, a pixel cat that takes orders, and 300, which turns any text into a chess game.",
           "links": [
             [
               "No Context",
@@ -403,6 +460,10 @@
             [
               "406 Shoo Happens site",
               "https://406.heyalex.dev"
+            ],
+            [
+              "300 site",
+              "https://300.heyalex.dev"
             ]
           ]
         },

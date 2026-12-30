@@ -316,7 +316,7 @@ const PROJECTS = PDATA.map(p => ({ id: p.id, name: p.n, desc: p.d }));
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const LIST = PDATA.map(p => `<li data-id="${esc(p.id)}"><div class="row"><a class="n" href="/work/${esc(p.id)}">${esc(p.n)}</a><span class="lead"></span><span class="y">${esc(p.y)}</span></div><p class="desc">${esc(p.d)}</p></li>`).join("");
 const detailBody = p => `<h2>What it is</h2><p>${esc(p.what)}</p>${p.built ? `<p class="dim">Built at the ${esc(p.built)}.</p>` : ""}` +
-  (p.problem ? `<h2>The problem</h2><p>${esc(p.problem)}</p>` : "") +
+  (p.why ? `<h2>Why I made it</h2><p>${esc(p.why)}</p>` : "") +
   (p.who ? `<h2>Who it helps</h2><p>${esc(p.who)}</p>` : "") +
   // one belief is a paragraph, several are a list
   (p.philosophy ? `<h2>Philosophy</h2>` + (p.philosophy.length > 1 ? `<ul>${p.philosophy.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : `<p>${esc(p.philosophy[0])}</p>`) : "") +
@@ -345,7 +345,7 @@ const HOME = HTML.replace('<ul class="list" id="proj"></ul>', () => `<ul class="
 const LLMS = (() => {
   const r = RDATA, site = "https://heyalex.dev";
   const work = PDATA.map(p => `- [${p.n}](${site}/work/${p.id}): ${p.d} (${p.y}; ${p.stack})` +
-    (p.links && p.links.length ? ` Links: ${p.links.map(l => `[${l[0]}](${l[1]})`).join(", ")}.` : ""));
+    (p.links && p.links.length ? ` Links: ${p.links.map(l => `[${l[0]}](${l[1].startsWith("/") ? site + l[1] : l[1]})`).join(", ")}.` : ""));
   return [
     `# ${r.name}`, "",
     `> ${r.role}. Based in ${r.place}. ${r.looking}.${r.availability ? " " + r.availability : ""}`, "",
@@ -543,7 +543,7 @@ const mdLink = (t, u) => `[${t}](${u.startsWith("/") ? SITE + u : u})`;
 const mdAbs = s => String(s).replace(/\]\(\//g, `](${SITE}/`);
 
 const projectMD = p => [`# ${p.n}`, "", `${p.y} · ${p.stack}`, "", p.d, "", "## What it is", "", p.what, ...(p.built ? ["", `Built at the ${p.built}.`] : []),
-  ...(p.problem ? ["", "## The problem", "", p.problem] : []), ...(p.who ? ["", "## Who it helps", "", p.who] : []),
+  ...(p.why ? ["", "## Why I made it", "", p.why] : []), ...(p.who ? ["", "## Who it helps", "", p.who] : []),
   ...(p.philosophy ? ["", "## Philosophy", "", ...(p.philosophy.length > 1 ? p.philosophy.map(r => `- ${r}`) : p.philosophy)] : []),
   ...(p.how ? ["", "## How it works", "", ...p.how.map((r, i) => `${i + 1}. ${r}`)] : []),
   ...(p.broke ? ["", "## What broke", "", p.broke] : []), ...(p.next ? ["", "## What's next", "", p.next] : []),
@@ -610,7 +610,7 @@ const MCP_INSTRUCTIONS = `Facts about ${RDATA.name}, a builder in ${RDATA.place}
 const MCP_TOOLS = [
   { name: "get_profile", title: "Profile", description: `Who ${RDATA.name} is: summary, skills, what he's looking for, and how to contact him. Markdown.`, inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "list_projects", title: "List projects", description: "Every project on heyalex.dev with its id, year, stack, one-line description and page URL.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
-  { name: "get_project", title: "Get project", description: "One project in full (what it is, how it works, what broke, links), as markdown. Ids come from list_projects.", inputSchema: { type: "object", properties: { id: { type: "string", enum: PDATA.map(p => p.id), description: "Project id, for example " + PDATA[0].id } }, required: ["id"], additionalProperties: false } },
+  { name: "get_project", title: "Get project", description: "One project in full (what it is, why he made it, how it works, what broke, links), as markdown. Ids come from list_projects.", inputSchema: { type: "object", properties: { id: { type: "string", enum: PDATA.map(p => p.id), description: "Project id, for example " + PDATA[0].id } }, required: ["id"], additionalProperties: false } },
   { name: "get_resume", title: "Résumé", description: "The one-page résumé as markdown: role, skills, selected work and what he's also running.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
 ].map(t => ({ ...t, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
 const PING_MAX = { name: 100, message: 4000, reply_to: 254 };

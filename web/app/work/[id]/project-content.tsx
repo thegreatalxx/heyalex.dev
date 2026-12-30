@@ -14,7 +14,7 @@ import {
   CodeDoodle,
   handwriting,
 } from "@/components/shared/doodles";
-import { ArrowUpRight } from "@/components/shared/site-icons";
+import { ArrowRight, ArrowUpRight } from "@/components/shared/site-icons";
 import { m, useReducedMotion, type Variants } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -161,7 +161,20 @@ export function ProjectContent({
           )}
           {project.links
             .filter((link) => link.url !== project.liveUrl)
-            .map((link) => (
+            .map((link) => link.url.startsWith("/") ? (
+              // another project's page, like a company's products
+              <Button
+                key={link.url}
+                asChild
+                variant="secondary"
+                className={pillClass}
+              >
+                <Link href={link.url}>
+                  {link.label}
+                  <ArrowRight aria-hidden className="size-3.5" />
+                </Link>
+              </Button>
+            ) : (
               <Button
                 key={link.url}
                 asChild
