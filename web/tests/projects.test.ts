@@ -152,5 +152,6 @@ test("the résumé page lists every project and link that resume-data names, in 
   const resume = JSON.parse(/<script type="application\/json" id="resume-data">([\s\S]*?)<\/script>/.exec(html)![1]);
   assert.deepEqual(resumeConfig.work.map((w) => w.project.id), resume.work);
   assert.deepEqual(resumeConfig.links.map((l) => l.href), resume.links.map((l: string[]) => l[1]));
+  assert.deepEqual(resumeConfig.work.filter((w) => w.note === resume.building).map((w) => w.project.id), ["kept"]);
   assert.equal(resumeConfig.email, "mailto:hi@heyalex.dev");
 });

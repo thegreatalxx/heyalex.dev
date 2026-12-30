@@ -40,7 +40,7 @@ export const resumeConfig = {
     const project = getProjectById(id);
     const source = data.projects.find((p) => p.id === id);
     return project && source
-      ? [{ project, when: source.y, line: source.d, stack: source.stack, built: "built" in source ? source.built : undefined }]
+      ? [{ project, when: source.y, line: source.d, stack: source.stack, note: project.status === "building" ? resume.building : "built" in source ? `Built at the ${source.built}` : undefined }]
       : [];
   }),
   ventures: ((data.pages.find((page) => page.id === "business")?.sections ?? []) as Venture[]).map(

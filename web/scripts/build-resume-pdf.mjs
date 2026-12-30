@@ -39,6 +39,7 @@ const link = (style, src, label) => h(Link, { style, src: new URL(src, site).hre
 const pair = ([label, value]) => h(View, { style: s.pair, key: label }, text(s.label, label), text(s.value, value));
 const section = (title, ...children) => h(View, null, h(Text, { style: s.h2, minPresenceAhead: 40 }, title), ...children);
 
+const note = (p) => (p.status === "building" ? `. ${r.building}.` : p.built ? `. Built at the ${p.built}.` : "");
 const work = r.work.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
 const ventures = pages.find((page) => page.id === "business")?.sections ?? [];
 const edu = r.education;
@@ -61,7 +62,7 @@ const page = h(
           { style: s.item, key: p.id, wrap: false },
           h(View, { style: s.row }, link(s.title, `/work/${p.id}`, p.n), text(s.dim, p.y)),
           text(null, p.d),
-          text(s.dim, p.built ? `${p.stack}. Built at the ${p.built}.` : p.stack),
+          text(s.dim, p.stack + note(p)),
         ),
       ),
     ),

@@ -85,7 +85,7 @@ export default function ResumePage() {
 
       <Section title={resume.headings.work}>
         <ul className="grid gap-x-6 gap-y-8 px-6 py-8 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-2">
-          {resume.work.map(({ project, when, line, stack, built }) => (
+          {resume.work.map(({ project, when, line, stack, note }) => (
             <li key={project.id}>
               <Link
                 href={`/work/${project.id}`}
@@ -109,8 +109,8 @@ export default function ResumePage() {
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{line}</p>
                   <p className="mt-2 font-mono text-xs leading-5 text-muted-foreground">{stack}</p>
-                  {built ? (
-                    <p className="mt-1 font-mono text-xs leading-5 text-muted-foreground">Built at the {built}</p>
+                  {note ? (
+                    <p className="mt-1 font-mono text-xs leading-5 text-muted-foreground">{note}</p>
                   ) : null}
                 </div>
               </Link>

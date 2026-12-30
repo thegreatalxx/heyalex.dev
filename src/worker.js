@@ -428,7 +428,7 @@ function resumeHTML() {
     `<p class="lead">${esc(r.summary)}</p>` +
     `<dl>${r.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}${r.links.map(([k, href, label]) => `<dt>${esc(k)}</dt><dd><a href="${esc(href)}">${esc(label)}</a></dd>`).join("")}</dl>` +
     edu +
-    `<h2>Selected work</h2>${work.map(p => `<article><h3><a href="/work/${esc(p.id)}">${esc(p.n)}</a><span></span><small>${esc(p.y)}</small></h3><p>${esc(p.d)}</p><p class="dim">${esc(p.stack)}${p.built ? ` · Built at the ${esc(p.built)}` : ""}</p></article>`).join("")}` +
+    `<h2>Selected work</h2>${work.map(p => `<article><h3><a href="/work/${esc(p.id)}">${esc(p.n)}</a><span></span><small>${esc(p.y)}</small></h3><p>${esc(p.d)}</p><p class="dim">${esc(p.stack)}${p.built ? ` · Built at the ${esc(p.built)}` : ""}${p.status === "building" ? ` · ${esc(r.building)}` : ""}</p></article>`).join("")}` +
     also +
     `<footer><a href="/">← The waterfront</a><button type="button" id="print">Save as PDF</button><span>${esc(r.replies)}</span></footer>` +
     `</main><script>document.getElementById("print").addEventListener("click",()=>print())</script></body></html>`;
@@ -557,7 +557,7 @@ const RESUME_MD = (() => {
   return [`# ${r.name}`, "", `${r.role} · ${r.place}`, "", `**${r.looking}.**`, ...(r.availability ? ["", r.availability] : []), "", r.summary, "",
     ...r.facts.map(([k, v]) => `- ${k}: ${v}`), ...r.links.map(([k, href, label]) => `- ${k}: [${label}](${href})`), "",
     ...(EDU ? ["## Education", "", `${eduName(EDU)}${EDU.years ? ` · ${EDU.years}` : ""}`, "", ...(EDU.items || []).map(([k, v]) => `- ${k}: ${v}`), ""] : []),
-    "## Selected work", "", ...work.map(p => `- ${mdLink(p.n, "/work/" + p.id)} (${p.y}): ${p.d} ${p.stack}.`), "",
+    "## Selected work", "", ...work.map(p => `- ${mdLink(p.n, "/work/" + p.id)} (${p.y}): ${p.d} ${p.stack}.${p.status === "building" ? ` ${r.building}.` : ""}`), "",
     ...(biz ? ["## Also running", "", ...biz.sections.map(s => `- ${s.h}: ${s.p}`), ""] : []),
     r.replies, ""].join("\n");
 })();

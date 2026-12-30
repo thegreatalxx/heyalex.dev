@@ -188,7 +188,7 @@
         "A setup wizard asks for the business's info and docs and builds a knowledge base the AI answers from.",
         "Or skip setup: I configure a Mac, ship it, and the company keeps adding to it from a dashboard."
       ],
-      "next": "Launch. It's built; I'm saving up for the Apple developer certificate and the kept.computer domain so I can sign it and ship it.",
+      "next": "Launch. I'm still building it, and saving up for the Apple developer certificate and the kept.computer domain so I can sign it and ship it.",
       "links": [],
       "ask": [
         "Want this for your business? Email me and I'll tell you when it ships.",
@@ -423,7 +423,7 @@
     "facts": [
       [
         "Good at",
-        "Shipping AI agent products fast"
+        "Shipping fast: four free Mac apps in December 2026, all online"
       ],
       [
         "Learning",
@@ -474,6 +474,7 @@
       "exif-dashboard",
       "aether-weather"
     ],
+    "building": "Still being built",
     "replies": "Replies usually within a day.",
     "education": {
       "level": "Grade 8",
