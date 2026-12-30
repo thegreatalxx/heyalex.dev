@@ -121,11 +121,7 @@ export function FooterScene({ children }: { children?: ReactNode }) {
             <Column title={footerConfig.columns.site}>
               {siteLinks.map((item) => (
                 <li key={item.id}>
-                  {item.fullPage ? (
-                    <a href={item.href} className={linkClass}>{item.label}</a>
-                  ) : (
-                    <Link href={item.href} className={linkClass}>{item.label}</Link>
-                  )}
+                  <Link href={item.href} className={linkClass}>{item.label}</Link>
                 </li>
               ))}
               {footerConfig.moreLinks.map((link) => (

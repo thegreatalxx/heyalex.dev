@@ -111,6 +111,7 @@ export const siteConfig: PortfolioConfig = {
     },
     sitemap: [
       { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+      { url: `${siteUrl}/resume`, changeFrequency: "monthly", priority: 0.8 },
       { url: `${siteUrl}/uses`, changeFrequency: "monthly", priority: 0.5 },
       { url: `${siteUrl}/stories`, changeFrequency: "monthly", priority: 0.6 },
     ],

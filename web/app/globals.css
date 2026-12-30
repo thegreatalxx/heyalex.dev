@@ -360,6 +360,76 @@ body:has([data-project-page]) [data-site-surface] {
   background: transparent;
 }
 
+/* Résumé on paper: black on white and one page, with none of the site around
+   it. The sky script sets the palette inline on <html>, hence !important. */
+@media print {
+  html:has([data-resume-page]) {
+    --bg: #fff !important;
+    --fg: #000 !important;
+    color-scheme: light !important;
+    /* a size container can't break across pages */
+    container-type: normal;
+    font-size: 11px;
+  }
+
+  html:has([data-resume-page]) :is([data-site-chrome], nextjs-portal) {
+    display: none !important;
+  }
+
+  html:has([data-resume-page]) [data-site-frame] {
+    max-width: none;
+  }
+
+  html:has([data-resume-page]) [data-site-surface] {
+    border: 0;
+    background: none;
+  }
+
+  [data-resume-page] {
+    min-height: 0;
+    padding: 0;
+  }
+
+  [data-resume-page] :is(header, ul, dl, div) {
+    padding-inline: 0;
+  }
+
+  [data-resume-page] > header {
+    padding-bottom: 1rem;
+  }
+
+  [data-resume-page] > div {
+    column-gap: 2rem;
+  }
+
+  [data-resume-page] > section > ul {
+    gap: 0.5rem 2rem;
+    padding-block: 0.5rem 0;
+  }
+
+  [data-resume-page] section {
+    border: 0;
+  }
+
+  [data-resume-page] > div > section > :is(div, ul) {
+    padding-block: 0.5rem 0;
+  }
+
+  [data-resume-page] .section-heading {
+    padding: 0.8rem 0 0.25rem;
+    background: none;
+    font-size: 1.15rem;
+  }
+
+  [data-resume-page] :is(li, dl > div) {
+    break-inside: avoid;
+  }
+
+  [data-resume-page] dl > div {
+    padding-block: 0.35rem;
+  }
+}
+
 @layer components {
   .section-heading {
     @apply text-xl font-semibold border-y border-dashed bg-muted/20 px-6 py-2;

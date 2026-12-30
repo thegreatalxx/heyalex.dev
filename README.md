@@ -12,7 +12,7 @@ one cloudflare worker serves everything:
   - billy bishop's arrivals and departures boards: planes land over the harbour and take off on the real times
   - snow and ice (open-meteo, last 92 days): the first snow of the winter, snow on the roofs and seawall, and harbour ice from freezing degree-days, which the lake dive sees from below
   - github: repos i pushed to in the last 30 days and my recent commit subject lines. when it rains, the rain is those words; the labelled fish in the lake dive are those repos
-- `/resume` résumé mode: one fast, printable page for people hiring, built from the `resume-data` block and the project list in `src/index.html`
+- `/resume` résumé mode: one page for people hiring, built from the `resume-data` block and the project list in `src/index.html`. browsers get the next page (`web/app/resume`) and its one-page pdf, `/alexander-wondwossen-resume.pdf`; this worker keeps a plain version for when the front end is missing
 - `/fast` things people in toronto and the rest of canada did fast, fastest first, from `src/fast.json` (see below)
 - `/llms.txt` the site as markdown for language models (llmstxt.org), built from the same data blocks as `/resume`, with a "when to use this site" section for agents. school is left out on purpose
 - markdown for agents: `/`, `/resume`, `/work/*`, the standalone pages, `/about`, `/contact`, `/privacy`, `/mcp` and the 404 page answer `Accept: text/markdown` with markdown (and `Vary: Accept`); browsers still get html

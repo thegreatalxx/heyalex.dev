@@ -146,3 +146,11 @@ test("christmas: Nov 15 to Dec 26 in Toronto, the same days as the skyline", asy
   // 11pm on Dec 26 in Toronto is already Dec 27 in UTC, and still Christmas here
   assert.equal(isChristmasSeason(new Date("2026-12-27T04:00:00Z")), true);
 });
+
+test("the résumé page lists every project and link that resume-data names, in order", async () => {
+  const { resumeConfig } = await import("@/config/resume");
+  const resume = JSON.parse(/<script type="application\/json" id="resume-data">([\s\S]*?)<\/script>/.exec(html)![1]);
+  assert.deepEqual(resumeConfig.work.map((w) => w.project.id), resume.work);
+  assert.deepEqual(resumeConfig.links.map((l) => l.href), resume.links.map((l: string[]) => l[1]));
+  assert.equal(resumeConfig.email, "mailto:hi@heyalex.dev");
+});

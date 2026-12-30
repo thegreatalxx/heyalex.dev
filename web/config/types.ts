@@ -586,9 +586,6 @@ export interface SiteNavigationItem {
   href: string;
   icon: "home" | "work" | "resume" | "uses";
   order: number;
-  /** Served by the main worker, not Next: render a plain <a> so Next
-   *  doesn't prefetch it as an RSC route (that request 404s). */
-  fullPage?: boolean;
 }
 
 export interface PortfolioConfig {
